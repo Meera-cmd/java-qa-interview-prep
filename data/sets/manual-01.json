@@ -23,7 +23,7 @@
  "topics": [
   "Decision tables and state transitions",
   "Equivalence partitioning and boundary values",
-  "Testing vs checking",
+  "Testing vs checking, and 100% coverage",
   "Testing with no requirements and a deadline"
  ],
  "pdf": "pdf/sets/manual-01.pdf",
@@ -106,7 +106,7 @@
    "topic": "Testing vs checking, and 100% coverage",
    "section": "manual",
    "topic_tags": [
-    "Testing vs checking"
+    "Testing vs checking, and 100% coverage"
    ],
    "question": "A manager says: \"We have 100% test case pass rate and 100% requirement coverage, so the release is bug-free.\" How do you respond?",
    "interview_answer": "Respectfully, that's not a safe conclusion:\n1. Testing shows the presence of defects, not their absence (an ISTQB principle).\n2. Requirement coverage measures what we planned to check against the documented requirements. Unstated requirements (performance, security, usability, compatibility, error handling) and ambiguous ones are often uncovered.\n3. A 100% pass rate can mean the tests are too shallow, outdated or confirmatory (the pesticide paradox: repeated tests stop finding new bugs).\n4. Pass rates say nothing about the risk distribution.\n\nI'd present what we tested, how deeply, what's untested, the known open issues with their impact, and the residual risk, so the release decision is informed.",

@@ -25,7 +25,7 @@
   "Pure-Java core",
   "Scaling Selenium Grid 4 with Docker",
   "Select class and dropdowns",
-  "getText"
+  "getText() returns empty"
  ],
  "pdf": "pdf/sets/selenium-04.pdf",
  "data": "data/sets/selenium-04.json",
@@ -138,7 +138,7 @@
    "topic": "getText() returns empty: hidden text and attributes vs properties",
    "section": "selenium",
    "topic_tags": [
-    "getText"
+    "getText() returns empty"
    ],
    "question": "`element.getText()` returns an empty string for an element whose text you can clearly see in DevTools, and `getAttribute(\"value\")` returns the typed text of an input even though the HTML source shows `value=\"\"`. Explain both behaviours, and the difference between `getAttribute`, `getDomAttribute` and `getDomProperty`.",
    "interview_answer": "`getText()` returns the rendered, visible text, as a user would see it. If the element is hidden (`display:none`, `visibility:hidden`, zero size, collapsed, off-screen in some cases), it returns \"\". The text exists in the DOM but isn't visible. To read hidden text I use `getAttribute(\"textContent\")` or `getDomProperty(\"textContent\")` (or `innerText`), while being aware that I'm then asserting something the user can't see.\n\nFor inputs, the HTML attribute `value` is the initial value, while the DOM property `value` is the live current value. `getAttribute()` is a \"best guess\" helper that returns the property when one exists, so it shows the typed text.\n\nIn Selenium 4: `getDomAttribute(\"value\")` gives exactly the HTML attribute (the initial value), and `getDomProperty(\"value\")` gives the live property. I use those when precision matters, for example `checked` and `href` (resolved absolute vs raw relative).",

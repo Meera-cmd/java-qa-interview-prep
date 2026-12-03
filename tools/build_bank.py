@@ -136,6 +136,7 @@ def build_question(q, set_id, n, topic_id, errors):
     if q["type"] not in TYPES: errors.append(f"{where}: bad type {q['type']}")
     for k in ("Q", "A", "E"):
         if not clean(q[k]): errors.append(f"{where}: missing {k}")
+        elif "TODO" in clean(q[k]): errors.append(f"{where}: {k} still contains a TODO placeholder (from generate_day.py)")
     blocks = q.get("_blocks", [])
     html_snip = next((b for t, b in blocks if t == "html"), None)
     harness = next((b for t, b in blocks if t == "harness"), None)
@@ -146,7 +147,7 @@ def build_question(q, set_id, n, topic_id, errors):
     o = {
         "key": f"{set_id}:{n}", "id": n, "tier": q["tier"], "type": q["type"], "topic": q["topic"],
         "section": q.get("SECTION") or topic_id,
-        "topic_tags": [re.split(r"[,:;(]", q["topic"])[0].strip()],
+        "topic_tags": [re.split(r"[:;]", q["topic"])[0].strip()],
         "question": clean(q["Q"]), "interview_answer": clean(q["A"]), "explanation": clean(q["E"]),
         "solution_code": code, "code_lang": lang, "complexity": q.get("CX"),
         "sources": [s.strip() for s in q.get("SRC", "").split(",") if s.strip()],
@@ -192,11 +193,20 @@ def render_pdf(s, pdf_path):
     from pygments.formatters import HtmlFormatter
     fmt = HtmlFormatter(style="friendly")
     e = lambda x: html.escape(x or "")
-    para = lambda x: "".join(f"<p>{e(p).replace(chr(10), '<br>')}</p>" for p in re.split(r"\n\s*\n", x or "") if p.strip())
     def hl(code, lang):
         try: lx = get_lexer_by_name(lang or "text")
         except Exception: lx = TextLexer()
         return highlight(code or "", lx, fmt)
+    inl = lambda t: re.sub(r"\*\*([^*\n]+)\*\*", r"<b>\1</b>", re.sub(r"`([^`\n]+)`", r"<code>\1</code>", e(t)))
+    def text_block(x):
+        return "".join(f"<p>{inl(p).replace(chr(10), '<br>')}</p>" for p in re.split(r"\n\s*\n", x or "") if p.strip())
+    def para(x):
+        parts = re.split(r"```(\w*)\n([\s\S]*?)```", x or "")
+        out = []
+        for i in range(0, len(parts), 3):
+            out.append(text_block(parts[i]))
+            if i + 2 < len(parts): out.append(hl(parts[i + 2].rstrip("\n"), parts[i + 1] or "text"))
+        return "".join(out)
     qs = s["questions"]
     rows = "".join(f"<tr><td>Q{q['id']}</td><td>{e(q['tier'].title())}</td><td>{e(q['type'].title())}</td><td>{e(q['topic'])}</td></tr>" for q in qs)
     body = []
@@ -222,6 +232,7 @@ def render_pdf(s, pdf_path):
     doc = f"""<!doctype html><html><head><meta charset="utf-8"><title>{e(s['title'])}</title><style>
       @page {{ size: A4; margin: 16mm 14mm; }}
       body {{ font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 10.5pt; color:#1c2333; line-height:1.45 }}
+      p code {{ background:#eef1f6; padding:0 3px; border-radius:3px; font-size:.9em; font-family:'DejaVu Sans Mono', monospace }}
       h1 {{ font-size: 19pt; margin:0 0 4px; color:#0b3d91 }} .sub {{ color:#555; margin-bottom:14px }}
       h2 {{ color:#0b3d91; border-bottom:2px solid #0b3d91; padding-bottom:3px; margin-top:22px }}
       h3 {{ margin:16px 0 2px; font-size:13pt }} h4 {{ margin:10px 0 3px; color:#0b3d91; font-size:10.5pt }}

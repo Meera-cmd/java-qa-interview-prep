@@ -22,7 +22,7 @@
  },
  "topics": [
   "Headless mode and browser options",
-  "PageFactory proxies",
+  "PageFactory proxies, @CacheLookup and stale elements",
   "Pure-Java core",
   "Selenium vs Playwright",
   "Visible submit button inside a fieldset by legend"
@@ -138,7 +138,7 @@
    "topic": "PageFactory proxies, @CacheLookup and stale elements",
    "section": "selenium",
    "topic_tags": [
-    "PageFactory proxies"
+    "PageFactory proxies, @CacheLookup and stale elements"
    ],
    "question": "A page object uses `@FindBy(css = \".cart-count\") @CacheLookup WebElement cartCount;` and `PageFactory.initElements(driver, this)`. After adding an item, which re-renders the header, reading `cartCount.getText()` throws `StaleElementReferenceException`. Removing `@CacheLookup` fixes it. Explain why. Is PageFactory recommended today?",
    "interview_answer": "`PageFactory.initElements` doesn't find elements immediately. It injects proxy objects, and every method call on the proxy re-runs `findElement`, so normally you always get a fresh element. `@CacheLookup` tells the proxy to find the element once and reuse it, which is good for static elements but wrong for anything that re-renders. After the header re-render, the cached reference points to a removed node, so it's stale.\n\nRemoving `@CacheLookup` brings back the find-on-every-call behaviour.\n\nToday even the Selenium project calls PageFactory optional and its docs discourage it. Many teams prefer plain `By` locators with explicit waits, which make the find time explicit and avoid the proxy surprises. `AjaxElementLocatorFactory` adds an implicit-style wait inside the proxies, which hides timing and mixes poorly with explicit waits.",

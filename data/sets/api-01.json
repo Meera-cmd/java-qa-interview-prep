@@ -21,7 +21,7 @@
   "locator": 0
  },
  "topics": [
-  "HTTP methods",
+  "HTTP methods, idempotency and status codes",
   "PUT vs PATCH semantics trap",
   "Testing an asynchronous API",
   "What to test in an API beyond the happy path"
@@ -37,7 +37,7 @@
    "topic": "HTTP methods, idempotency and status codes",
    "section": "api",
    "topic_tags": [
-    "HTTP methods"
+    "HTTP methods, idempotency and status codes"
    ],
    "question": "Explain the common HTTP methods, which are safe and which are idempotent, and the status codes you'd expect for create, read, update and delete operations, including errors.",
    "interview_answer": "- GET reads (safe and idempotent).\n- POST creates or performs actions (neither safe nor idempotent by default).\n- PUT replaces a resource fully (idempotent).\n- PATCH updates partially (not guaranteed idempotent).\n- DELETE removes (idempotent: deleting twice leaves the same state, although the second call may return 404).\n- HEAD and OPTIONS are safe.\n\nTypical codes:\n- Create: 201 Created with a Location header (or 200 or 202 for asynchronous processing).\n- Read: 200, or 404 if not found.\n- Update: 200 with a body, or 204 No Content.\n- Delete: 204 (or 200).\n\nErrors: 400 bad request or validation (some APIs use 422), 401 unauthenticated, 403 forbidden (authenticated but not allowed), 404, 405 method not allowed, 409 conflict (duplicates or version conflicts), 415 unsupported media type, 429 too many requests, 500 server error, 502/503/504 gateway or availability problems.",

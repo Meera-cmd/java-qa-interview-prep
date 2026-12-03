@@ -22,7 +22,7 @@
  },
  "topics": [
   "AI pair-testing workflow",
-  "AI-driven evaluation of interview answers",
+  "AI-driven evaluation of interview answers (this app)",
   "Model upgrade broke the tests",
   "Skills a lead automation tester needs in the AI era"
  ],
@@ -83,7 +83,7 @@
    "topic": "AI-driven evaluation of interview answers (this app)",
    "section": "ai",
    "topic_tags": [
-    "AI-driven evaluation of interview answers"
+    "AI-driven evaluation of interview answers (this app)"
    ],
    "question": "Explain how you would design an \"Evaluate with AI\" feature for an interview-practice app: a candidate answers questions, and Gemini scores them. Cover the architecture, prompt, security, cost and testing.",
    "interview_answer": "- Architecture: the static front end calls a serverless function (Supabase Edge Function) with the user's JWT. The function verifies the JWT, loads the attempt and answers under the user's identity, plus the model answers from the question bank, builds the prompt, calls Gemini with a JSON response schema, stores the evaluation (service role, owned by the user, RLS-protected), and returns it.\n- Prompt: role (senior interviewer for a 7–10 year lead automation profile), rubric (correctness, depth, practical experience, communication), per-question reference answers, a required JSON schema (score 0–10, what was good, what was missing, ideal additions; overall rating out of 5, selection probability, topics to improve), low temperature.\n- Security: the API key only lives in the function secrets; RLS isolates the users' data; input size limits; prompt-injection resistance (candidate answers treated as data; schema-enforced output).\n- Cost: a per-user daily cap (count the rows in the last 24 h), a fast model with fallback, truncating very long answers.\n- Testing: unit-test the prompt builder and the parsing; dry-run mode; mock Gemini responses for deterministic tests; a calibration set of answers with human scores; the \"not configured\" path (503) when the key is missing; authorisation tests (user A can't evaluate user B's attempt).",

@@ -21,7 +21,7 @@
   "locator": 0
  },
  "topics": [
-  "Components",
+  "Components, labels and versions",
   "Integrating Jira with test automation reporting",
   "Migrating test cases from spreadsheets/TestLink to Xray",
   "Too many custom fields"
@@ -37,7 +37,7 @@
    "topic": "Components, labels and versions",
    "section": "jira",
    "topic_tags": [
-    "Components"
+    "Components, labels and versions"
    ],
    "question": "How should a QA lead use Jira components, labels, epics and fix versions consistently? What's the difference between components and labels?",
    "interview_answer": "- Components: a controlled, admin-defined list per project (Checkout, Search, Payments). They can have a default assignee or lead. Use them for the product areas: stable, used in reporting and routing.\n- Labels: free-form tags anyone can create. Use them for ad hoc, cross-cutting grouping (`regression`, `customer-reported`, `ui-polish`), but they proliferate and get misspelled, so govern them lightly.\n- Epics: large features or initiatives grouping stories.\n- Fix versions: the release in which the issue will be (or was) delivered. Affects versions: where a bug was found.\n\nConsistency rules: components required for bugs; a short documented label list; fix versions set at triage; affects version set by the reporter.",

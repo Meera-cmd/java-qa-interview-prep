@@ -170,7 +170,7 @@
       "ConcurrentHashMap",
       "ExecutorService",
       "Threads",
-      "volatile"
+      "volatile, synchronized and atomics"
      ],
      "pdf": "pdf/sets/java-05.pdf",
      "data": "data/sets/java-05.json"
@@ -308,7 +308,7 @@
       "Pure-Java core",
       "What's new in Selenium 4",
       "XPath axes",
-      "close"
+      "close() vs quit() and window handles"
      ],
      "pdf": "pdf/sets/selenium-02.pdf",
      "data": "data/sets/selenium-02.json"
@@ -340,7 +340,7 @@
       "Pure-Java core",
       "Upload and download on headless Grid",
       "Wait types",
-      "XPath //div[1] vs"
+      "XPath //div[1] vs (//div)[1]"
      ],
      "pdf": "pdf/sets/selenium-03.pdf",
      "data": "data/sets/selenium-03.json"
@@ -372,7 +372,7 @@
       "Pure-Java core",
       "Scaling Selenium Grid 4 with Docker",
       "Select class and dropdowns",
-      "getText"
+      "getText() returns empty"
      ],
      "pdf": "pdf/sets/selenium-04.pdf",
      "data": "data/sets/selenium-04.json"
@@ -432,11 +432,11 @@
       "locator": 1
      },
      "topics": [
-      "Alerts",
+      "Alerts, windows and tabs",
       "Cross-browser runs on a cloud grid",
       "ElementClickInterceptedException vs ElementNotInteractableException",
       "Product card by title and stock state",
-      "Shadow DOM search helper"
+      "Shadow DOM search helper (display-only)"
      ],
      "pdf": "pdf/sets/selenium-06.pdf",
      "data": "data/sets/selenium-06.json"
@@ -465,7 +465,7 @@
      },
      "topics": [
       "Headless mode and browser options",
-      "PageFactory proxies",
+      "PageFactory proxies, @CacheLookup and stale elements",
       "Pure-Java core",
       "Selenium vs Playwright",
       "Visible submit button inside a fieldset by legend"
@@ -539,7 +539,7 @@
      "topics": [
       "Builder pattern for test data",
       "God-class BaseTest",
-      "Shared layers for UI",
+      "Shared layers for UI, API and DB tests",
       "Strategy pattern in test frameworks"
      ],
      "pdf": "pdf/sets/frameworks-02.pdf",
@@ -569,7 +569,7 @@
      },
      "topics": [
       "DRY vs DAMP in tests",
-      "Data-driven",
+      "Data-driven, keyword-driven, hybrid and BDD frameworks",
       "Facade pattern for business flows",
       "Screenplay pattern vs Page Objects"
      ],
@@ -663,7 +663,7 @@
      "topics": [
       "Component objects",
       "Dependency injection in frameworks",
-      "One framework for web",
+      "One framework for web, mobile and API",
       "Retry analyzers"
      ],
      "pdf": "pdf/sets/frameworks-06.pdf",
@@ -860,7 +860,7 @@
       "@Factory vs @DataProvider",
       "A concurrency bug found with TestNG",
       "Static state and @Factory instances",
-      "invocationCount"
+      "invocationCount, threadPoolSize and timeOut"
      ],
      "pdf": "pdf/sets/testng-05.pdf",
      "data": "data/sets/testng-05.json"
@@ -1189,7 +1189,7 @@
      "topics": [
       "Decision tables and state transitions",
       "Equivalence partitioning and boundary values",
-      "Testing vs checking",
+      "Testing vs checking, and 100% coverage",
       "Testing with no requirements and a deadline"
      ],
      "pdf": "pdf/sets/manual-01.pdf",
@@ -1342,7 +1342,7 @@
       "locator": 0
      },
      "topics": [
-      "API testing without code",
+      "API testing without code (Postman, manual)",
       "Mobile app manual test considerations",
       "Positive bias and test case design",
       "Running UAT with business users"
@@ -1828,7 +1828,7 @@
      },
      "topics": [
       "AI pair-testing workflow",
-      "AI-driven evaluation of interview answers",
+      "AI-driven evaluation of interview answers (this app)",
       "Model upgrade broke the tests",
       "Skills a lead automation tester needs in the AI era"
      ],
@@ -1899,7 +1899,7 @@
       "locator": 0
      },
      "topics": [
-      "Controller",
+      "Controller, agents and executors",
       "H in cron syntax",
       "Managing secrets in pipelines",
       "Triggers and pipeline strategy across environments"
@@ -2098,7 +2098,7 @@
       "Branching strategy for test code alongside product code",
       "Detached HEAD",
       "Merge vs rebase",
-      "Working tree"
+      "Working tree, index and commits"
      ],
      "pdf": "pdf/sets/git-01.pdf",
      "data": "data/sets/git-01.json"
@@ -2387,7 +2387,7 @@
       "Jira automation rules for QA",
       "Linking Jira with CI/CD and Git",
       "Release management in Jira",
-      "Why is the sprint burndown flat"
+      "Why is the sprint burndown flat, then a cliff?"
      ],
      "pdf": "pdf/sets/jira-03.pdf",
      "data": "data/sets/jira-03.json"
@@ -2477,7 +2477,7 @@
       "locator": 0
      },
      "topics": [
-      "Components",
+      "Components, labels and versions",
       "Integrating Jira with test automation reporting",
       "Migrating test cases from spreadsheets/TestLink to Xray",
       "Too many custom fields"
@@ -2551,7 +2551,7 @@
      "topics": [
       "Containerised end-to-end test environment",
       "Dockerfile for a Maven + TestNG test runner",
-      "Image vs container",
+      "Image vs container, and layers",
       "localhost inside containers"
      ],
      "pdf": "pdf/sets/docker-01.pdf",
@@ -2737,7 +2737,7 @@
      "topics": [
       "Chaos engineering basics",
       "Environment parity issues",
-      "Logs",
+      "Logs, metrics and traces for testers",
       "latest tag in test environments"
      ],
      "pdf": "pdf/sets/docker-07.pdf",
@@ -2840,7 +2840,7 @@
      "topics": [
       "Choosing the right card in a dynamic list",
       "Reusing authentication across tests",
-      "Test passes alone",
+      "Test passes alone, fails in suite",
       "Waiting in single-page applications"
      ],
      "pdf": "pdf/sets/webauto-03.pdf",
@@ -3003,7 +3003,7 @@
       "locator": 0
      },
      "topics": [
-      "HTTP methods",
+      "HTTP methods, idempotency and status codes",
       "PUT vs PATCH semantics trap",
       "Testing an asynchronous API",
       "What to test in an API beyond the happy path"
@@ -3034,7 +3034,7 @@
       "locator": 0
      },
      "topics": [
-      "Postman collections",
+      "Postman collections, environments and variables",
       "Postman pre-request scripts and token expiry",
       "Postman test scripts",
       "Running Postman collections in CI with Newman"
@@ -3161,7 +3161,7 @@
       "API performance testing basics",
       "Mocking dependencies in API tests",
       "Testing rate limiting",
-      "Testing retries"
+      "Testing retries, timeouts and circuit breakers"
      ],
      "pdf": "pdf/sets/api-06.pdf",
      "data": "data/sets/api-06.json"
@@ -3417,5 +3417,5 @@
   ]
  },
  "total_questions": 454,
- "updated": "2026-12-03T19:15:01+05:30"
+ "updated": "2026-12-03T19:22:11+05:30"
 }

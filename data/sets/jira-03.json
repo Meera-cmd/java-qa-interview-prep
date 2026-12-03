@@ -24,7 +24,7 @@
   "Jira automation rules for QA",
   "Linking Jira with CI/CD and Git",
   "Release management in Jira",
-  "Why is the sprint burndown flat"
+  "Why is the sprint burndown flat, then a cliff?"
  ],
  "pdf": "pdf/sets/jira-03.pdf",
  "data": "data/sets/jira-03.json",
@@ -106,7 +106,7 @@
    "topic": "Why is the sprint burndown flat, then a cliff?",
    "section": "jira",
    "topic_tags": [
-    "Why is the sprint burndown flat"
+    "Why is the sprint burndown flat, then a cliff?"
    ],
    "question": "Your team's sprint burndown is flat for 8 days and drops sharply on the last 2 days. What does this pattern usually indicate, from a QA perspective, and how do you fix it?",
    "interview_answer": "It indicates mini-waterfall behaviour within the sprint: development works on many stories in parallel, and nothing reaches \"done\" until testing happens at the end. Testing is squeezed into the last days, so there are rushed tests, carry-over, defects found late, and burnout. It can also signal stories that are too large, or a \"done\" status gated on a single person (QA sign-off) at the end.\n\nFixes: smaller stories (split vertically); limit the work in progress (swarm on fewer stories); test continuously (QA involved from day 1, desk checks, testing on feature branches or ephemeral environments); automate during the story; track the cycle time per story; and make the testing bottleneck visible on the board (WIP limits on \"Ready for QA\").",

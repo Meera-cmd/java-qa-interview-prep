@@ -24,7 +24,7 @@
   "@Factory vs @DataProvider",
   "A concurrency bug found with TestNG",
   "Static state and @Factory instances",
-  "invocationCount"
+  "invocationCount, threadPoolSize and timeOut"
  ],
  "pdf": "pdf/sets/testng-05.pdf",
  "data": "data/sets/testng-05.json",
@@ -60,7 +60,7 @@
    "topic": "invocationCount, threadPoolSize and timeOut",
    "section": "testng",
    "topic_tags": [
-    "invocationCount"
+    "invocationCount, threadPoolSize and timeOut"
    ],
    "question": "Explain `invocationCount`, `threadPoolSize`, `invocationTimeOut` and `timeOut` on `@Test`. Would you use them for performance testing?",
    "interview_answer": "- `invocationCount = 50` runs the method 50 times.\n- `threadPoolSize = 10` spreads those invocations across 10 threads.\n- `timeOut = 5000` fails a single invocation that takes more than 5 seconds.\n- `invocationTimeOut` caps the total time for all invocations.\n\nGood uses: quick concurrency checks (does the API create duplicate orders when called 10 times in parallel with the same idempotency key?), stability or flakiness probing (run a suspicious test 100 times locally), and guarding against hung tests with `timeOut`.\n\nNot for real performance or load testing. TestNG has no ramp-up control, throughput pacing, percentile reporting or distributed load generation. For that I use JMeter, Gatling or k6, and maybe trigger them from the pipeline with SLAs on p95/p99.",

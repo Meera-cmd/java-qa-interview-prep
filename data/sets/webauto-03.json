@@ -23,7 +23,7 @@
  "topics": [
   "Choosing the right card in a dynamic list",
   "Reusing authentication across tests",
-  "Test passes alone",
+  "Test passes alone, fails in suite",
   "Waiting in single-page applications"
  ],
  "pdf": "pdf/sets/webauto-03.pdf",
@@ -112,7 +112,7 @@
    "topic": "Test passes alone, fails in suite",
    "section": "webauto",
    "topic_tags": [
-    "Test passes alone"
+    "Test passes alone, fails in suite"
    ],
    "question": "A UI test passes when run alone but fails when run as part of the suite (sequentially, not parallel). What are the likely causes?",
    "interview_answer": "State leakage between tests:\n1. Shared browser state when the driver is reused across tests: cookies, localStorage, the logged-in user, the cart contents, an open modal, or the current page not being what the test assumes.\n2. Shared backend data: a previous test modified or deleted the data this test expects (the same user, product stock, coupon already used).\n3. Static or singleton state in the framework (cached page objects with stale elements, a static test context).\n4. Order-dependent setup: this test relies on something another test created when run alone... or the reverse.\n5. Resource exhaustion over a long run (memory leaks in the browser, rate limiting by the backend after many logins).\n\nInvestigate: run it after each preceding test (bisect the order), compare the starting state (screenshot at test start), and reset the state per test (a fresh driver or clear cookies and storage, unique data per test).",

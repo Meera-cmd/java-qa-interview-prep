@@ -23,7 +23,7 @@
  "topics": [
   "Chaos engineering basics",
   "Environment parity issues",
-  "Logs",
+  "Logs, metrics and traces for testers",
   "latest tag in test environments"
  ],
  "pdf": "pdf/sets/docker-07.pdf",
@@ -37,7 +37,7 @@
    "topic": "Logs, metrics and traces for testers",
    "section": "docker",
    "topic_tags": [
-    "Logs"
+    "Logs, metrics and traces for testers"
    ],
    "question": "Why should a QA lead care about observability (logs, metrics, traces) in containerised environments, and how do testers use it?",
    "interview_answer": "In microservices on Kubernetes, a failed UI test may be caused by any of several services. Observability lets testers find the root cause quickly instead of filing vague bugs:\n- Logs (centralised in ELK, Loki or Cloud Logging), searched by correlation id or trace id from the response headers.\n- Metrics (Prometheus or Grafana): error rates, latency, resource usage during the test runs (a slow test may mean CPU throttling).\n- Distributed traces (OpenTelemetry, Jaeger, Tempo): follow one request through all the services and see where it failed or slowed down.\n\nTesters capture the trace id in the test reports (from the response headers), link it to the trace view in bug reports, and use the dashboards during performance tests and exploratory sessions.",

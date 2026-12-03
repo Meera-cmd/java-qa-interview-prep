@@ -25,7 +25,7 @@
   "Pure-Java core",
   "Upload and download on headless Grid",
   "Wait types",
-  "XPath //div[1] vs"
+  "XPath //div[1] vs (//div)[1]"
  ],
  "pdf": "pdf/sets/selenium-03.pdf",
  "data": "data/sets/selenium-03.json",
@@ -137,7 +137,7 @@
    "topic": "XPath //div[1] vs (//div)[1]",
    "section": "selenium",
    "topic_tags": [
-    "XPath //div[1] vs"
+    "XPath //div[1] vs (//div)[1]"
    ],
    "question": "Given nested markup with several `div`s, what's the difference between `//div[1]`, `(//div)[1]` and `//div[last()]`? Why does `//div[1]` sometimes return several elements?",
    "interview_answer": "`//div[1]` means \"every `div` that is the first `div` child of its parent\". The `[1]` predicate applies per step, to each parent's children, so the expression can match several elements, one per parent that has div children.\n\n`(//div)[1]` first collects all `div`s in document order and then takes the first one overall: exactly one element.\n\n`//div[last()]` likewise returns the last `div` child of each parent, while `(//div)[last()]` is the very last div in the document.\n\nSo for \"the Nth match overall\" you need the parentheses. In practice I avoid positional locators altogether and anchor on attributes or text instead.",

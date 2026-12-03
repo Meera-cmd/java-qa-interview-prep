@@ -25,7 +25,7 @@
   "ConcurrentHashMap",
   "ExecutorService",
   "Threads",
-  "volatile"
+  "volatile, synchronized and atomics"
  ],
  "pdf": "pdf/sets/java-05.pdf",
  "data": "data/sets/java-05.json",
@@ -111,7 +111,7 @@
    "topic": "volatile, synchronized and atomics",
    "section": "java",
    "topic_tags": [
-    "volatile"
+    "volatile, synchronized and atomics"
    ],
    "question": "Explain `volatile`, `synchronized` and `AtomicInteger`. A shared `static int executedTests` counter incremented from 8 parallel test threads shows 9,960 instead of 10,000. Would making it `volatile` fix it?",
    "interview_answer": "No. `volatile` guarantees visibility and ordering: every read sees the latest write, and there's a happens-before edge between them. It doesn't make compound operations atomic. `count++` is read, add, write, so two threads can read the same value and one increment is lost.\n\nThe fix is `AtomicInteger.incrementAndGet()`, which is lock-free compare-and-set, or `LongAdder` for highly contended counters, or a `synchronized` block. `synchronized` gives both mutual exclusion and visibility but serializes the threads.\n\nI use `volatile` for simple flags written by one thread and read by others, like `volatile boolean stopRequested`.",

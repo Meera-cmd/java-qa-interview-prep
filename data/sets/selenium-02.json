@@ -25,7 +25,7 @@
   "Pure-Java core",
   "What's new in Selenium 4",
   "XPath axes",
-  "close"
+  "close() vs quit() and window handles"
  ],
  "pdf": "pdf/sets/selenium-02.pdf",
  "data": "data/sets/selenium-02.json",
@@ -138,7 +138,7 @@
    "topic": "close() vs quit() and window handles",
    "section": "selenium",
    "topic_tags": [
-    "close"
+    "close() vs quit() and window handles"
    ],
    "question": "A test opens a second tab by clicking a link, calls `driver.close()` to close it, then tries `driver.findElement(...)` on the original tab and gets `NoSuchWindowException`. Why? And is `driver.getWindowHandles()` ordered so that the new tab is always last?",
    "interview_answer": "`close()` closes the current window, but the driver's focus doesn't automatically move back to another window. The session's current window handle now points at a closed window, so the next command fails. You must `switchTo().window(originalHandle)` after closing. `quit()` ends the whole session, closing every window and the driver process.\n\nOn ordering: `getWindowHandles()` returns a `Set<String>`. The W3C spec doesn't guarantee any order, even though Selenium uses a `LinkedHashSet` in practice. The robust pattern is to store the original handle, wait for the window count to increase (`numberOfWindowsToBe(2)`), and pick the handle that isn't the original one.",

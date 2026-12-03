@@ -24,7 +24,7 @@
   "Branching strategy for test code alongside product code",
   "Detached HEAD",
   "Merge vs rebase",
-  "Working tree"
+  "Working tree, index and commits"
  ],
  "pdf": "pdf/sets/git-01.pdf",
  "data": "data/sets/git-01.json",
@@ -37,7 +37,7 @@
    "topic": "Working tree, index and commits",
    "section": "git",
    "topic_tags": [
-    "Working tree"
+    "Working tree, index and commits"
    ],
    "question": "Explain Git's working tree, staging area (index) and repository. What do `git add`, `git commit`, `git restore` and `git reset` move between them?",
    "interview_answer": "- The working tree is the files on disk you edit.\n- The index (staging area) is the snapshot proposed for the next commit.\n- The repository (.git) holds the commits (snapshots), with branches as pointers to commits.\n\nCommands:\n- `git add file` copies the change from the working tree to the index.\n- `git commit` creates a commit from the index and moves the branch pointer.\n- `git restore file` discards working tree changes, restoring from the index. `git restore --staged file` unstages, copying from HEAD to the index and leaving the working tree.\n- `git reset` moves the branch pointer: `--soft` keeps the index and working tree; `--mixed` (default) resets the index; `--hard` resets the index and working tree (it destroys uncommitted changes).",

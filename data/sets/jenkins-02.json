@@ -21,7 +21,7 @@
   "locator": 0
  },
  "topics": [
-  "Controller",
+  "Controller, agents and executors",
   "H in cron syntax",
   "Managing secrets in pipelines",
   "Triggers and pipeline strategy across environments"
@@ -37,7 +37,7 @@
    "topic": "Controller, agents and executors",
    "section": "jenkins",
    "topic_tags": [
-    "Controller"
+    "Controller, agents and executors"
    ],
    "question": "Explain the Jenkins controller, agents, executors and labels. Why shouldn't you run test builds on the controller?",
    "interview_answer": "- The controller (formerly \"master\") schedules builds, serves the UI, stores configuration and plugins, and orchestrates the pipelines.\n- Agents (nodes) are machines or containers that actually execute the build steps. They connect via SSH, JNLP/inbound, or are dynamically provisioned (Kubernetes pods, Docker, EC2).\n- Executors are the slots on a node: how many builds can run concurrently there.\n- Labels tag agents by capability (`linux`, `docker`, `chrome`, `android-emulator`), and the pipelines request them (`agent { label 'docker' }`).\n\nDon't run builds on the controller: security (builds could access the controller's files, secrets and Jenkins internals), stability (heavy test runs, browsers and memory leaks can bring down the whole Jenkins), and scalability. Set the controller's executors to 0.",

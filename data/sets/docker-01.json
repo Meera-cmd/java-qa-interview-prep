@@ -23,7 +23,7 @@
  "topics": [
   "Containerised end-to-end test environment",
   "Dockerfile for a Maven + TestNG test runner",
-  "Image vs container",
+  "Image vs container, and layers",
   "localhost inside containers"
  ],
  "pdf": "pdf/sets/docker-01.pdf",
@@ -37,7 +37,7 @@
    "topic": "Image vs container, and layers",
    "section": "docker",
    "topic_tags": [
-    "Image vs container"
+    "Image vs container, and layers"
    ],
    "question": "Explain the difference between a Docker image and a container, and how image layers work. Why does layer order in a Dockerfile matter for a test-runner image?",
    "interview_answer": "An image is a read-only template made of stacked layers (filesystem diffs) plus metadata (entrypoint, env). A container is a running (or stopped) instance of an image, with a thin writable layer on top. Many containers can share one image.\n\nEach Dockerfile instruction that changes the filesystem (RUN, COPY, ADD) creates a layer, and layers are cached. If a layer changes, all the layers after it are rebuilt.\n\nFor a Maven test-runner image: copy `pom.xml` first and run `mvn dependency:go-offline` (that layer is cached as long as the POM is unchanged), then copy `src/`. Code changes then don't re-download all the dependencies, so builds are much faster.",

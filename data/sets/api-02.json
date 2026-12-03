@@ -21,7 +21,7 @@
   "locator": 0
  },
  "topics": [
-  "Postman collections",
+  "Postman collections, environments and variables",
   "Postman pre-request scripts and token expiry",
   "Postman test scripts",
   "Running Postman collections in CI with Newman"
@@ -37,7 +37,7 @@
    "topic": "Postman collections, environments and variables",
    "section": "api",
    "topic_tags": [
-    "Postman collections"
+    "Postman collections, environments and variables"
    ],
    "question": "How do you organise API tests in Postman for a team? Explain collections, folders, environments and variable scopes.",
    "interview_answer": "- Collections group the requests for an API or product, organised in folders by resource or flow (Auth, Users, Orders), with collection-level auth and scripts.\n- Environments (QA, Staging) hold environment-specific variables: `baseUrl`, the credentials (as secret-type variables, or from a vault integration), ids.\n- Variable scopes, from broadest to narrowest: global, collection, environment, data (from a CSV or JSON in the runner), local. The narrower scope wins.\n- Use `{{baseUrl}}/orders` in requests; set dynamic values in scripts (`pm.environment.set(\"orderId\", pm.response.json().id)`) to chain requests.\n- Share through workspaces (team workspaces with version control or forks and pull requests), or export the collections to Git for CI.",

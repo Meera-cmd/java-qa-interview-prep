@@ -23,7 +23,7 @@
  "topics": [
   "Builder pattern for test data",
   "God-class BaseTest",
-  "Shared layers for UI",
+  "Shared layers for UI, API and DB tests",
   "Strategy pattern in test frameworks"
  ],
  "pdf": "pdf/sets/frameworks-02.pdf",
@@ -83,7 +83,7 @@
    "topic": "Shared layers for UI, API and DB tests",
    "section": "frameworks",
    "topic_tags": [
-    "Shared layers for UI"
+    "Shared layers for UI, API and DB tests"
    ],
    "question": "Your organisation has separate UI, API and DB test projects that duplicate config, data setup and reporting, and drift apart. You're asked to unify them. What architecture do you propose, and how do you migrate without stopping delivery?",
    "interview_answer": "I'd propose a multi-module Maven build (or a set of versioned internal libraries):\n- `core`: config, logging, reporting hooks, retry, utilities.\n- `clients`: API clients and DTOs, ideally generated from OpenAPI.\n- `data`: builders, factories, DB access, cleanup.\n- `ui`: driver management, page and component objects.\n- Test modules (`api-tests`, `ui-tests`, `e2e-tests`) that depend on the shared modules.\n\nUI tests then use the same API clients to create data and the same DB helpers to verify it, with one config model and one Allure report.\n\nMigration via the strangler pattern: extract `core` first, and switch one project at a time behind a feature branch, with its suite run green in CI before merging. I'd keep the old code paths until parity is proven, publish the shared modules with semantic versions, and assign an owner per module. Architecture decisions go into short ADRs so the team understands why.",

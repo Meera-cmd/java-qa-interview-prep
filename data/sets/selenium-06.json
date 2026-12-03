@@ -21,11 +21,11 @@
   "locator": 1
  },
  "topics": [
-  "Alerts",
+  "Alerts, windows and tabs",
   "Cross-browser runs on a cloud grid",
   "ElementClickInterceptedException vs ElementNotInteractableException",
   "Product card by title and stock state",
-  "Shadow DOM search helper"
+  "Shadow DOM search helper (display-only)"
  ],
  "pdf": "pdf/sets/selenium-06.pdf",
  "data": "data/sets/selenium-06.json",
@@ -38,7 +38,7 @@
    "topic": "Alerts, windows and tabs",
    "section": "selenium",
    "topic_tags": [
-    "Alerts"
+    "Alerts, windows and tabs"
    ],
    "question": "How do you handle JavaScript alerts, browser authentication pop-ups and new windows in Selenium? What exception do you get if an alert is open and you try to click on the page?",
    "interview_answer": "- JS alerts, confirms and prompts: `Alert a = wait.until(ExpectedConditions.alertIsPresent()); a.getText(); a.accept();`, or `dismiss()`, or `sendKeys(...)` for prompts. If an alert is open, any other command throws `UnhandledAlertException`. The capability `unhandledPromptBehavior` controls the default (accept, dismiss, or ignore).\n- Basic auth pop-ups aren't JS alerts and can't be handled through `Alert`. Use the BiDi or CDP network authentication handler (`((HasAuthentication) driver).register(...)` in Chromium), or credentials in the URL where allowed.\n- Windows and tabs: keep the original handle, wait for the window count to increase, switch to the new handle, and switch back after `close()`.\n- Native OS dialogs (file pickers, print) are outside the browser DOM. Avoid them by using `sendKeys` on the file input, or tools like AutoIt or Robot only as a last resort.",
@@ -90,7 +90,7 @@
    "topic": "Shadow DOM search helper (display-only)",
    "section": "selenium",
    "topic_tags": [
-    "Shadow DOM search helper"
+    "Shadow DOM search helper (display-only)"
    ],
    "question": "Write a Selenium 4 helper `ShadowDom.find(WebDriver driver, String... cssPath)` that walks a chain of shadow hosts and returns the final element. For example, `find(driver, \"app-shell\", \"checkout-panel\", \"button#pay\")` means: `app-shell`'s shadow root, then `checkout-panel`'s shadow root, then `button#pay`. Include a JavaScript fallback for older browsers, and explain why this can't run on the online Java runner.",
    "interview_answer": "For each CSS segment except the last, I find the host in the current search context (the driver first, then a shadow root) and call `getShadowRoot()` to step inside. On the last segment I `findElement` normally. If `getShadowRoot()` isn't supported (older browsers, or a closed root), I fall back to JS: `return arguments[0].shadowRoot`, or a full JS walk with `querySelector`.\n\nI wrap the whole thing in an explicit wait, because shadow content often renders after the host. Shadow roots accept only CSS selectors, not XPath.\n\nIt can't run on the online Java runner because it needs Selenium jars and a real browser; the logic is shown for review.",

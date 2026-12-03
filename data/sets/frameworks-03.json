@@ -22,7 +22,7 @@
  },
  "topics": [
   "DRY vs DAMP in tests",
-  "Data-driven",
+  "Data-driven, keyword-driven, hybrid and BDD frameworks",
   "Facade pattern for business flows",
   "Screenplay pattern vs Page Objects"
  ],
@@ -37,7 +37,7 @@
    "topic": "Data-driven, keyword-driven, hybrid and BDD frameworks",
    "section": "frameworks",
    "topic_tags": [
-    "Data-driven"
+    "Data-driven, keyword-driven, hybrid and BDD frameworks"
    ],
    "question": "Explain data-driven, keyword-driven, hybrid and BDD frameworks. Which have you built, and when is each appropriate?",
    "interview_answer": "- Data-driven: the same test logic runs with many data sets from external sources (CSV, JSON, Excel, DB, TestNG `@DataProvider`). It's ideal for validation rules or calculations across many inputs.\n- Keyword-driven: tests are written as tables of keywords (`openBrowser`, `enterText`, `click`) interpreted by the framework, so non-programmers can compose tests. It's flexible but tends to become an inner platform that's hard to debug and refactor.\n- Hybrid: combines a code-based POM framework with data-driven and some keyword features. Most real enterprise frameworks are hybrids.\n- BDD: scenarios in Gherkin (Given/When/Then) bound to step definitions, aimed at shared understanding with business people.\n\nI've built a hybrid Selenium/RestAssured framework with TestNG data providers, plus a Cucumber layer for the acceptance scenarios that the product owners review.",

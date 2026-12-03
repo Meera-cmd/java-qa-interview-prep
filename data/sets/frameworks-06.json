@@ -23,7 +23,7 @@
  "topics": [
   "Component objects",
   "Dependency injection in frameworks",
-  "One framework for web",
+  "One framework for web, mobile and API",
   "Retry analyzers"
  ],
  "pdf": "pdf/sets/frameworks-06.pdf",
@@ -83,7 +83,7 @@
    "topic": "One framework for web, mobile and API",
    "section": "frameworks",
    "topic_tags": [
-    "One framework for web"
+    "One framework for web, mobile and API"
    ],
    "question": "The company now ships native Android and iOS apps alongside the web app, and the flows are largely the same: login, search, cart, checkout. Leadership wants one automation framework covering web, mobile (Appium) and API. How do you design it to maximise reuse without making it unmaintainable?",
    "interview_answer": "I'd share everything below the UI and abstract the UI by capability:\n- Shared layers: config, reporting, test data builders, API clients (used for setup and verification on every platform), and the business flows and assertions.\n- Platform layer: an interface per screen or capability, for example `LoginScreen { HomeScreen loginAs(User u); }`, with `WebLoginPage`, `AndroidLoginScreen` and `IosLoginScreen` implementations. Appium's `@AndroidFindBy`/`@iOSXCUITFindBy` or locator maps per platform. A factory picks the implementation based on the `platform` config.\n- Tests are written once against the interfaces: `app.login().loginAs(user).search(\"shoes\")`, and run per platform in the CI matrix.\n- Platform-specific behaviour (gestures, permissions, deep links, native pickers) stays in the platform implementations. Divergent flows get their own tests rather than if/else in shared ones.",
