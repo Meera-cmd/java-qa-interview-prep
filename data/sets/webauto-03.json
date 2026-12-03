@@ -1,0 +1,131 @@
+{
+ "set_id": "webauto-03",
+ "kind": "topic",
+ "topic": "webauto",
+ "topic_name": "Web Automation Scenarios",
+ "day": 3,
+ "title": "Web Automation Scenarios - Day 3: SPAs, auth and state",
+ "label": "Web Automation Scenarios · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 3,
+  "locator": 1
+ },
+ "topics": [
+  "Choosing the right card in a dynamic list",
+  "Reusing authentication across tests",
+  "Test passes alone",
+  "Waiting in single-page applications"
+ ],
+ "pdf": "pdf/sets/webauto-03.pdf",
+ "data": "data/sets/webauto-03.json",
+ "questions": [
+  {
+   "key": "webauto-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Waiting in single-page applications",
+   "section": "webauto",
+   "topic_tags": [
+    "Waiting in single-page applications"
+   ],
+   "question": "In a React or Angular SPA, page loads don't trigger a full navigation, so `pageLoadStrategy` doesn't help. How do you synchronise reliably?",
+   "interview_answer": "Wait for the application states that matter, not for \"page loaded\":\n1. Explicit waits on specific outcomes: an element visible or clickable, specific text present, the URL containing a route, a spinner gone (`invisibilityOfElementLocated`).\n2. App-specific readiness signals: a `data-loaded=\"true\"` attribute set by the developers when data loads, a global flag (`window.__appReady`), or the absence of pending requests if the app exposes a counter.\n3. Network-level waits: Selenium 4 BiDi or CDP network events can wait for specific API responses (for example the `/api/cart` response), or use a proxy.\n4. For Angular, specific stability hooks exist (`window.getAllAngularTestabilities()` with `isStable()`), which is what Protractor used.\n\nAvoid: Thread.sleep, and implicit waits mixed with explicit waits (unpredictable timeouts).",
+   "explanation": "Wait for change, not presence: after \"Apply filter\", the old results are still present, so wait for the result count text to change, or for the stale old element (`stalenessOf(oldFirstRow)`) before reading the new results.\n\nCollaborate with developers on testability: `data-testid` attributes and loading-state attributes save huge amounts of automation effort.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Reusing authentication across tests",
+   "section": "webauto",
+   "topic_tags": [
+    "Reusing authentication across tests"
+   ],
+   "question": "Each of 400 UI tests logs in through the UI (about 8 seconds each), adding nearly an hour to the suite. How do you speed this up without losing coverage?",
+   "interview_answer": "1. Keep a handful of dedicated login tests (the UI flow, errors, lockout, remember-me, SSO).\n2. For all the other tests, authenticate programmatically: call the login API (or the OAuth token endpoint) with RestAssured to get the session cookie or token; open the app domain (any lightweight page, so cookies can be set for that domain); add the cookies (`driver.manage().addCookie`) or set localStorage or sessionStorage through JavaScript; then navigate to the target page directly.\n3. Cache the sessions per user role for the duration of the run (thread-safe), refreshing on expiry, while keeping tests independent (each test has its own data, even if the login is shared).\n4. Use separate users per parallel thread when sessions conflict (single-session-per-user policies).\nSaving: about 7 seconds × 400 tests, nearly 45 minutes.",
+   "explanation": "Playwright's `storageState` formalises this idea (save the authenticated state once, reuse it). In Selenium you implement it manually.\n\nWatch out for HttpOnly cookies: they can be set through WebDriver `addCookie` (unlike JavaScript), but security flags like SameSite and the domain must match.\n\nSSO or MFA: use test identity provider configurations or tokens for automation.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "locator",
+   "topic": "Choosing the right card in a dynamic list",
+   "section": "webauto",
+   "topic_tags": [
+    "Choosing the right card in a dynamic list"
+   ],
+   "question": "In the product grid below, write a locator for the **Add to cart** button of the product **\"Trail Runner X\"** that's **in stock** (there are two cards with that name: one is out of stock). Avoid positional indexes.",
+   "interview_answer": "Combine both conditions on the card (the name and the stock state) in one predicate, then go down to its button:\n`//article[h3[normalize-space()='Trail Runner X'] and span[contains(@class,'in')]]//button[normalize-space()='Add to cart']`\n\nA stricter class match avoids false hits on classes like \"inactive\": `contains(concat(' ',normalize-space(@class),' '),' in ')`. Adding `[not(@disabled)]` on the button doubles as a guard.\n\nIn a page object: `productCard(name, inStock).addToCart()`, with the card found by name and filtered by state.",
+   "explanation": "`contains(@class,'in')` is risky: it matches \"inactive\", \"inline\" and so on. The concat-with-spaces idiom gives an exact class-token match in XPath 1.0 (browsers support only XPath 1.0).\n\nCSS alternative: `article:has(> span.stock.in) button.add`, using the `:has()` relational pseudo-class (supported in modern browsers). But CSS still can't match the title text, so you'd need the SKU or a data attribute.\n\nBest: ask for `data-testid` per product card with the SKU, and fetch the expected in-stock SKU through the API.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<section id=\"results\">\n  <article class=\"card\" data-sku=\"TRX-01\">\n    <h3 class=\"title\">Trail Runner X</h3>\n    <span class=\"stock out\">Out of stock</span>\n    <button class=\"add\" disabled>Add to cart</button>\n  </article>\n  <article class=\"card\" data-sku=\"RDM-77\">\n    <h3 class=\"title\">Road Master</h3>\n    <span class=\"stock in\">In stock</span>\n    <button class=\"add\">Add to cart</button>\n  </article>\n  <article class=\"card\" data-sku=\"TRX-02\">\n    <h3 class=\"title\">Trail Runner X</h3>\n    <span class=\"stock in\">In stock</span>\n    <button class=\"add\">Add to cart</button>\n  </article>\n</section>\n",
+   "target": "article[data-sku=\"TRX-02\"] button.add",
+   "model_locators": [
+    "//article[h3[normalize-space()='Trail Runner X'] and span[contains(@class,'in')]]//button[normalize-space()='Add to cart']",
+    "//article[.//h3[.='Trail Runner X']][.//span[contains(concat(' ',normalize-space(@class),' '),' in ')]]/button[not(@disabled)]"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Test passes alone, fails in suite",
+   "section": "webauto",
+   "topic_tags": [
+    "Test passes alone"
+   ],
+   "question": "A UI test passes when run alone but fails when run as part of the suite (sequentially, not parallel). What are the likely causes?",
+   "interview_answer": "State leakage between tests:\n1. Shared browser state when the driver is reused across tests: cookies, localStorage, the logged-in user, the cart contents, an open modal, or the current page not being what the test assumes.\n2. Shared backend data: a previous test modified or deleted the data this test expects (the same user, product stock, coupon already used).\n3. Static or singleton state in the framework (cached page objects with stale elements, a static test context).\n4. Order-dependent setup: this test relies on something another test created when run alone... or the reverse.\n5. Resource exhaustion over a long run (memory leaks in the browser, rate limiting by the backend after many logins).\n\nInvestigate: run it after each preceding test (bisect the order), compare the starting state (screenshot at test start), and reset the state per test (a fresh driver or clear cookies and storage, unique data per test).",
+   "explanation": "Fresh browser per test is the safest isolation, at some speed cost. Clearing cookies plus localStorage plus navigating to a known start page is a lighter alternative.\n\nRandomising the test order regularly in CI surfaces these dependencies early.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

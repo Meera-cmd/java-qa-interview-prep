@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-07",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 7,
+ "title": "Docker & Kubernetes - Day 7: Observability and chaos for QA",
+ "label": "Docker & Kubernetes · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Chaos engineering basics",
+  "Environment parity issues",
+  "Logs",
+  "latest tag in test environments"
+ ],
+ "pdf": "pdf/sets/docker-07.pdf",
+ "data": "data/sets/docker-07.json",
+ "questions": [
+  {
+   "key": "docker-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Logs, metrics and traces for testers",
+   "section": "docker",
+   "topic_tags": [
+    "Logs"
+   ],
+   "question": "Why should a QA lead care about observability (logs, metrics, traces) in containerised environments, and how do testers use it?",
+   "interview_answer": "In microservices on Kubernetes, a failed UI test may be caused by any of several services. Observability lets testers find the root cause quickly instead of filing vague bugs:\n- Logs (centralised in ELK, Loki or Cloud Logging), searched by correlation id or trace id from the response headers.\n- Metrics (Prometheus or Grafana): error rates, latency, resource usage during the test runs (a slow test may mean CPU throttling).\n- Distributed traces (OpenTelemetry, Jaeger, Tempo): follow one request through all the services and see where it failed or slowed down.\n\nTesters capture the trace id in the test reports (from the response headers), link it to the trace view in bug reports, and use the dashboards during performance tests and exploratory sessions.",
+   "explanation": "Ask developers to propagate a correlation header (`traceparent` per W3C Trace Context). Tests can even inject their own trace ids to tag test traffic.\n\nShift-right testing relies on production observability: synthetic monitors, SLO alerts, canary analysis.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Chaos engineering basics",
+   "section": "docker",
+   "topic_tags": [
+    "Chaos engineering basics"
+   ],
+   "question": "What's chaos engineering? How could a QA team start using it for a Kubernetes-based system?",
+   "interview_answer": "Chaos engineering means deliberately injecting failures (pod crashes, network latency or partition, resource exhaustion, dependency outages) under controlled conditions to verify the system's resilience hypotheses (\"if one orders-api pod dies, checkout error rates stay below 0.1%\").\n\nStarting steps:\n1. Define the steady state (the metrics that indicate normal behaviour).\n2. Form a hypothesis.\n3. Start small in a test or staging environment: kill a pod (`kubectl delete pod`), or add latency to a dependency with tools (LitmusChaos, Chaos Mesh, Gremlin, or Toxiproxy for network faults in tests).\n4. Run the automated tests or load during the experiment, and observe the metrics and alerts.\n5. Fix the weaknesses found (missing retries, timeouts, circuit breakers, alerts), and repeat.\n6. Automate the experiments in CI for critical paths; later consider controlled production experiments with a small blast radius.",
+   "explanation": "Testers bring value through the hypothesis design and verification (what should the user see when the payment service is slow?), and by turning the findings into regression tests.\n\nToxiproxy with Testcontainers enables chaos-style tests at the integration level (latency, connection cut) in ordinary test suites.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Environment parity issues",
+   "section": "docker",
+   "topic_tags": [
+    "Environment parity issues"
+   ],
+   "question": "Tests pass in the Docker Compose environment, but the same features fail in the Kubernetes staging environment. Over a week, you find 6 such discrepancies. How do you systematically achieve better environment parity?",
+   "interview_answer": "1. Categorise the discrepancies: configuration (env vars, feature flags), versions (images or dependencies differ), infrastructure behaviour (ingress timeouts, TLS, path rewrites, CORS), data (seed data vs staging data), scaling (multiple replicas expose session-stickiness or cache-consistency bugs that a single Compose container hides), and resource limits.\n2. Fix at the source: a single source of configuration templated for both (Helm values reused, or generating the Compose file from the same configuration); the same image tags promoted across environments (build once, deploy everywhere); local Kubernetes (kind, k3d, minikube) with the same Helm charts for local and CI testing instead of Compose; multiple replicas in test environments to expose stateful bugs.\n3. Add environment conformance checks: a smoke suite verifying the configuration (versions endpoint, feature flag states, ingress routing) after every deploy.\n4. Document the remaining intentional differences (mocks vs real third parties).",
+   "explanation": "Twelve-Factor app principles (config in the environment, dev/prod parity, stateless processes) are the basis for parity.\n\nMultiple replicas expose real bugs: in-memory sessions, local file uploads, scheduled jobs running on every replica. Good catches for QA.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "latest tag in test environments",
+   "section": "docker",
+   "topic_tags": [
+    "latest tag in test environments"
+   ],
+   "question": "Your test environments deploy images with the `:latest` tag. What problems does this cause for testing, and what should you do instead?",
+   "interview_answer": "Problems:\n1. Non-reproducibility: you can't tell which code version you tested (\"latest\" changes over time), so bug reports and test results can't be tied to a build.\n2. Inconsistent nodes: different Kubernetes nodes may have cached different \"latest\" images (depending on imagePullPolicy).\n3. Accidental upgrades: a restart pulls a new image mid-test-cycle, invalidating test results.\n4. Rollback ambiguity.\n\nInstead: use immutable, unique tags per build (a semantic version plus the git SHA, like `orders-api:4.2.1-a1b2c3d`) or image digests; promote the same tag from QA to staging to production; record the deployed versions in the test reports (a versions endpoint, or the Allure environment); `imagePullPolicy: IfNotPresent` with unique tags.",
+   "explanation": "\"Build once, deploy many\": the artifact tested is exactly the one released. Auditors and incident analyses depend on that traceability.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-04",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 4,
+ "title": "Docker & Kubernetes - Day 4: Images, registries and security",
+ "label": "Docker & Kubernetes · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Docker Hub rate limits broke CI",
+  "Image scanning and supply chain",
+  "Multi-stage builds",
+  "Why is my image 2 GB?"
+ ],
+ "pdf": "pdf/sets/docker-04.pdf",
+ "data": "data/sets/docker-04.json",
+ "questions": [
+  {
+   "key": "docker-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Multi-stage builds",
+   "section": "docker",
+   "topic_tags": [
+    "Multi-stage builds"
+   ],
+   "question": "What's a multi-stage Docker build, and why is it useful, for example for a mock service or test tool image?",
+   "interview_answer": "A multi-stage build uses several `FROM` stages in one Dockerfile. Early stages build things (compile with a JDK and Maven), and the final stage copies only the needed artifacts (the jar) onto a slim runtime base (a JRE or distroless image).\n\nBenefits: much smaller images (no build tools or source code), a reduced attack surface (fewer packages to have CVEs), faster pulls in CI, and a single Dockerfile for both build and runtime.\n\nExample: stage 1 `FROM maven:3.9-eclipse-temurin-17 AS build` runs `mvn package`; stage 2 `FROM eclipse-temurin:17-jre` has `COPY --from=build /app/target/mock.jar /app.jar` and `ENTRYPOINT [\"java\",\"-jar\",\"/app.jar\"]`.",
+   "explanation": "For a test-runner image you usually need Maven at runtime (to run `mvn test`), so multi-stage helps less there. Alternatively, package the tests as an executable jar (TestNG's main class, or the JUnit Platform Console Launcher) and run it on a JRE image.\n\n`--target build` builds a specific stage, which is useful for debugging.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Image scanning and supply chain",
+   "section": "docker",
+   "topic_tags": [
+    "Image scanning and supply chain"
+   ],
+   "question": "What security practices apply to the Docker images used in your test infrastructure (runners, Grid nodes, mocks)?",
+   "interview_answer": "- Use trusted, minimal base images (official images, slim or distroless), and pin versions or digests.\n- Scan the images for vulnerabilities in CI (Trivy, Grype, Snyk, Docker Scout), and fail on critical findings with a fix available.\n- Run containers as non-root, drop capabilities, and use read-only filesystems where possible.\n- No secrets baked into images (they persist in the layers even if deleted later). Inject them at runtime through environment variables or secrets.\n- Use internal registries (Harbor, ECR, Artifactory) with access control, and mirror public images to avoid Docker Hub rate limits and tampering.\n- Generate SBOMs (Syft), and sign the images (cosign) where supply-chain policies require it.\n- Rebuild regularly to pick up base image patches.",
+   "explanation": "Test infrastructure is often overlooked in security reviews, but runners hold credentials and network access to environments, which makes them attractive targets.\n\nUse `docker history --no-trunc image` to see the commands in the layers. That's how leaked secrets in layers are discovered.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Docker Hub rate limits broke CI",
+   "section": "docker",
+   "topic_tags": [
+    "Docker Hub rate limits broke CI"
+   ],
+   "question": "One morning, half the CI jobs fail with \"toomanyrequests: You have reached your pull rate limit\" while pulling selenium and postgres images. How do you fix it now and prevent it in future?",
+   "interview_answer": "Now: authenticate the pulls (`docker login` with a Docker Hub account on the agents gives higher limits; a paid plan or service account removes them); retry the failed jobs after the window resets; temporarily point the jobs at a mirror if one is available.\n\nPrevent:\n1. A pull-through cache or mirror registry (Harbor, Artifactory, Nexus, ECR pull-through cache, or `registry-mirrors` in the Docker daemon config) so each image is pulled from Docker Hub once.\n2. Copy the critical images into the internal registry with pinned tags (selenium/node-chrome:4.x, postgres:16) and reference them from there.\n3. Reuse images on long-lived agents, or pre-bake them in the agent images, and avoid `--pull always` when it's unnecessary.\n4. Monitor the pull counts.",
+   "explanation": "Anonymous pulls are rate-limited per IP. Shared CI egress IPs (NAT) hit the limit quickly because all agents share one IP.\n\nThe same principle applies to Maven Central and npm: proxy them through an internal repository manager for reliability and speed.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Why is my image 2 GB?",
+   "section": "docker",
+   "topic_tags": [
+    "Why is my image 2 GB?"
+   ],
+   "question": "Your test-runner image is 2 GB. List the likely causes and how you shrink it.",
+   "interview_answer": "Likely causes:\n1. A full JDK plus Maven plus browsers plus build tools in one image.\n2. Package manager caches left behind (apt lists, the `.m2` repository with every dependency, npm caches).\n3. Copying the whole context, including `.git`, target/, node_modules and reports (no .dockerignore).\n4. Files deleted in a later layer, which still exist in the earlier layer.\n5. Multiple browser versions, or debugging tools.\n\nShrink it: a `.dockerignore`; clean up within the same RUN (`apt-get install --no-install-recommends ... && rm -rf /var/lib/apt/lists/*`); separate the browsers into Grid images instead of the runner; slimmer bases (eclipse-temurin JRE, alpine where compatible); multi-stage builds; `mvn dependency:go-offline` scoped to the test dependencies only. Inspect it with `docker history` or the `dive` tool.",
+   "explanation": "Size matters: CI pull time, registry storage, and the startup time of ephemeral agents. 2 GB pulled 100 times a day adds up.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

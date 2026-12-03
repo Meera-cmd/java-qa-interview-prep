@@ -1,0 +1,125 @@
+{
+ "set_id": "webauto-05",
+ "kind": "topic",
+ "topic": "webauto",
+ "topic_name": "Web Automation Scenarios",
+ "day": 5,
+ "title": "Web Automation Scenarios - Day 5: Cross-browser and responsive",
+ "label": "Web Automation Scenarios · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Cross-browser strategy",
+  "Flaky suite rescue plan",
+  "Responsive design testing",
+  "StaleElementReferenceException in a loop"
+ ],
+ "pdf": "pdf/sets/webauto-05.pdf",
+ "data": "data/sets/webauto-05.json",
+ "questions": [
+  {
+   "key": "webauto-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Cross-browser strategy",
+   "section": "webauto",
+   "topic_tags": [
+    "Cross-browser strategy"
+   ],
+   "question": "Your product supports Chrome, Edge, Firefox and Safari on desktop, plus mobile Safari and Chrome on Android. How do you decide what to run where, without multiplying the suite by six?",
+   "interview_answer": "1. Use analytics to weight the browsers (for example 68% Chrome, 15% mobile Safari, 8% Edge, 5% Android Chrome, 4% Firefox), and focus on the real user mix.\n2. Run the full regression on the primary browser (Chrome) for every build.\n3. Run a cross-browser subset (the critical journeys plus browser-sensitive features: date pickers, file uploads, payment iframes, CSS layouts, clipboard, media) on the other browsers nightly, in parallel on a cloud or Grid.\n4. Real Safari and iOS through a device cloud or Mac agents (WebKit builds aren't identical to Safari).\n5. Visual and responsive checks at the key breakpoints (mobile, tablet, desktop), with visual AI or screenshot comparison.\n6. Exploratory sessions on the less-covered combinations before major releases.",
+   "explanation": "Browser engines: Chromium (Chrome, Edge, Opera, Samsung Internet), Gecko (Firefox), WebKit (Safari; all browsers on iOS use WebKit). Testing one browser per engine covers most rendering differences, but features and settings still differ (Safari's ITP cookie restrictions).\n\nTrack the browser-specific bug history to adjust the matrix.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Responsive design testing",
+   "section": "webauto",
+   "topic_tags": [
+    "Responsive design testing"
+   ],
+   "question": "How do you automate the testing of a responsive web app (hamburger menu on mobile, multi-column layout on desktop)?",
+   "interview_answer": "1. Viewport-based runs: set the window size (`driver.manage().window().setSize(new Dimension(390, 844))`) or use Chrome's mobile emulation (`mobileEmulation` with a device name or metrics plus the user agent) for the key breakpoints.\n2. Page objects aware of the layout: a `NavigationMenu` interface with desktop and mobile implementations (clicking the hamburger first on mobile), selected by the viewport.\n3. Functional assertions per breakpoint: the menu is accessible, the content isn't cut off (no horizontal scroll: `document.documentElement.scrollWidth <= window.innerWidth`), touch targets are big enough, images are responsive.\n4. Visual testing per breakpoint (Applitools, Percy, or Galen-style layout specs) to catch overlaps and misalignment.\n5. Real-device spot checks (emulation doesn't reproduce touch behaviour, real browser chrome and keyboards, or performance).",
+   "explanation": "Emulation caveat: Chrome's device emulation changes the viewport and user agent, but it's still desktop Chrome. Safari-specific issues won't show up.\n\nLayout bugs are often visual, so functional locators pass while the UI is broken. Visual checks fill that gap.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Flaky suite rescue plan",
+   "section": "webauto",
+   "topic_tags": [
+    "Flaky suite rescue plan"
+   ],
+   "question": "Your 900-test Selenium suite has a 12% failure rate on unchanged code, and the team ignores red builds. Give a concrete 6-week plan to bring the flakiness below 1%.",
+   "interview_answer": "- Week 1, measure: run the suite 5–10 times on the same commit (overnight); compute the per-test failure rates; classify the failure signatures (timeouts, stale elements, intercepted clicks, environment and data errors, assertion mismatches). Typically a Pareto: 10% of the tests cause 80% of the flakes.\n- Week 1–2, contain: quarantine the top offenders (a non-gating job) so the main pipeline becomes trustworthy again; announce the policy.\n- Weeks 2–4, fix the root causes by category:\n  - Synchronisation: replace sleeps and implicit waits with explicit condition waits, add wait-for-change helpers.\n  - Test data: unique data per test, API-based setup, cleanup.\n  - Isolation: a fresh browser or cleared state per test, ThreadLocal drivers, no static state.\n  - Environment: health checks before the run, stubbing unreliable third parties.\n  - Infrastructure: Grid capacity, shm size, browser and driver version alignment.\n- Weeks 4–6, prevent: PR checks (new tests run 5× in CI before merge), code review checklist, flakiness dashboard and per-team ownership, a quarantine SLA.\nMeasure weekly, and celebrate progress.",
+   "explanation": "A typical results narrative: \"flake rate 12% to 0.8% in 6 weeks; build trust restored; triage time down from 3 hours to 20 minutes per day.\"\n\nKey insight: most flakiness is test design or environment, not Selenium itself.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "StaleElementReferenceException in a loop",
+   "section": "webauto",
+   "topic_tags": [
+    "StaleElementReferenceException in a loop"
+   ],
+   "question": "A test iterates over a list of filter checkboxes and clicks each one. After the first click, it throws StaleElementReferenceException. Why, and how do you fix it properly?",
+   "interview_answer": "Clicking a filter triggers a re-render: the framework replaces the DOM nodes, so the WebElement references collected before the loop point to detached nodes. Any subsequent use of them throws a stale exception.\n\nFix: don't hold element references across DOM changes. Collect identifiers instead (the labels or values), then re-find each element inside the loop by its identifier, wait for the update to complete after each click (for example the results count changing, or the old results going stale), then continue:\n```\nList<String> names = filters().stream().map(e -> e.getAttribute(\"value\")).toList();\nfor (String n : names) {\n    WebElement old = firstResult();\n    driver.findElement(By.cssSelector(\"input[value='\" + n + \"']\")).click();\n    wait.until(ExpectedConditions.stalenessOf(old));\n}\n```\nAvoid catching the exception and blindly retrying without understanding the re-render. That can produce double-clicks.",
+   "explanation": "PageFactory proxies (`@FindBy`) re-find the elements on each access, which reduces staleness for single elements, but cached lists (`@CacheLookup`) and loops over collected lists still go stale.\n\nA stale exception is a signal that the app changed the DOM. Use it to design better wait conditions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

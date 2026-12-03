@@ -1,0 +1,125 @@
+{
+ "set_id": "webauto-07",
+ "kind": "topic",
+ "topic": "webauto",
+ "topic_name": "Web Automation Scenarios",
+ "day": 7,
+ "title": "Web Automation Scenarios - Day 7: Architecture-level web automation",
+ "label": "Web Automation Scenarios · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Automating CAPTCHA",
+  "Choosing what to automate at the UI level",
+  "Migrating a Selenium suite to Selenium 4 + Grid 4",
+  "Test data strategy for UI suites"
+ ],
+ "pdf": "pdf/sets/webauto-07.pdf",
+ "data": "data/sets/webauto-07.json",
+ "questions": [
+  {
+   "key": "webauto-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Choosing what to automate at the UI level",
+   "section": "webauto",
+   "topic_tags": [
+    "Choosing what to automate at the UI level"
+   ],
+   "question": "A product manager asks you to automate \"all 600 manual test cases\" for the web app through the UI. How do you decide what actually goes into UI automation?",
+   "interview_answer": "Classify each case by value and the right layer:\n1. UI automation candidates: critical user journeys end to end (sign-up, search to checkout, payment, order tracking), high-traffic and revenue-related flows, cross-browser-sensitive features, and flows that have broken before.\n2. Push down to the API or component level: business rules and validations (pricing, discounts, eligibility), permutations of data, error handling, and calculations. They're faster and more stable there.\n3. Keep manual or exploratory: usability and look-and-feel, rarely used admin features, one-off migration checks, highly volatile UI in active redesign.\n4. Delete or merge: duplicate and obsolete cases.\n\nThe result is typically 80–150 UI tests, a few hundred API tests, and the rest exploratory or retired, with a coverage map showing every important behaviour verified somewhere.",
+   "explanation": "Use a scoring model: risk × frequency of execution × stability of the feature ÷ automation cost. Make the decision transparent to the PM.\n\nUI test budget mindset: each UI test costs maintenance and run time. Spend it where only the UI can give the confidence.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Test data strategy for UI suites",
+   "section": "webauto",
+   "topic_tags": [
+    "Test data strategy for UI suites"
+   ],
+   "question": "UI tests in your suite share 10 fixed test accounts, and fail randomly when tests run in parallel or someone changes the accounts manually. Design a better test data strategy.",
+   "interview_answer": "1. Create the data per test through APIs (or DB seed helpers): a new user with the needed attributes (a builder: `aUser().withRole(AGENT).withOrders(2).create()`), unique emails (UUID or timestamp-based, `qa+{uuid}@company.test`).\n2. Read-only reference data (the product catalogue, configuration) is shared, but never modified by tests; it's seeded per environment through versioned scripts.\n3. Resources that must be shared (limited third-party sandbox accounts) are pooled with a lease mechanism: a thread-safe pool hands an account to one test at a time and returns it after.\n4. Cleanup: delete the created data through the API in teardown, or a nightly purge of data tagged as test data (prefix or flag), plus periodic environment resets.\n5. No manual use of the automation accounts (separate accounts for manual testers).",
+   "explanation": "Parallel safety comes primarily from data isolation. Thread-safe drivers alone aren't enough.\n\nData builders with sensible defaults keep the tests readable, specifying only what matters for each test.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Migrating a Selenium suite to Selenium 4 + Grid 4",
+   "section": "webauto",
+   "topic_tags": [
+    "Migrating a Selenium suite to Selenium 4 + Grid 4"
+   ],
+   "question": "You have a 1,200-test Selenium 3 suite (DesiredCapabilities, the old WebDriverWait constructors, PhantomJS remnants, Grid 3). Plan the upgrade to Selenium 4 and Grid 4.",
+   "interview_answer": "1. Inventory the deprecated usage: grep or OpenRewrite for `DesiredCapabilities`, `new WebDriverWait(driver, 10)` (the int timeout), `findElementBy*` methods, `TouchActions`, the `FirefoxDriver` legacy options, PhantomJS, custom Grid 3 node config JSON, `JsonWireProtocol` assumptions.\n2. Upgrade the dependencies (selenium-java 4.x; remove WebDriverManager if adopting Selenium Manager, which resolves drivers automatically) on a branch; fix the compile errors with the OpenRewrite Selenium recipes: Options classes (ChromeOptions) instead of DesiredCapabilities, `Duration`-based waits, `By` locators.\n3. W3C compliance: remove the non-W3C capabilities, or prefix vendor ones (`goog:chromeOptions`, `se:...`); check custom actions code.\n4. Grid 4: deploy with Docker or Helm (standalone, hub-node or distributed), new TOML or CLI configuration, the observability features; point the suite at it and verify parallel capacity.\n5. Adopt the new features gradually: relative locators, the `newWindow` API, BiDi network or console capture for failure evidence, element screenshots.\n6. Validation: run the old and new versions in parallel for a week, compare the pass rates and durations, then cut over.",
+   "explanation": "Selenium Manager (built in since 4.6) downloads the matching drivers and even browsers. It simplifies CI images.\n\nExpect some behaviour differences (W3C actions, the exception types). Budget time for the flaky tests surfaced during the migration.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Automating CAPTCHA",
+   "section": "webauto",
+   "topic_tags": [
+    "Automating CAPTCHA"
+   ],
+   "question": "The sign-up page has a CAPTCHA (reCAPTCHA v2). The team asks you to \"automate solving it\". What's your answer?",
+   "interview_answer": "CAPTCHAs are designed to block automation, so trying to solve them programmatically (image recognition services, or paying solving farms) is fragile, often against the provider's terms, and defeats the purpose. The right approach for testing:\n1. In test environments, disable the CAPTCHA or use the provider's test keys. Google reCAPTCHA provides official test site and secret keys that always pass verification, and the backend accepts them only in non-production configurations.\n2. Or add a server-side bypass for whitelisted test accounts or IPs in test environments only, never deployable to production.\n3. Test the CAPTCHA integration itself separately: the widget renders, the backend rejects missing or invalid tokens (an API test), and the token verification failure path shows an error. A short manual check in production-like environments.",
+   "explanation": "reCAPTCHA v3 (score-based, invisible) can score automated browsers low. Use test keys or configure the score thresholds in test environments.\n\nThis answer shows judgement: interviewers check whether you'd waste effort or compromise security.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

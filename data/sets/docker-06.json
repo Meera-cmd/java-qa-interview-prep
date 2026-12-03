@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-06",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 6,
+ "title": "Docker & Kubernetes - Day 6: Kubernetes for test environments",
+ "label": "Docker & Kubernetes · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Helm basics",
+  "Resource requests/limits and flaky tests",
+  "Secrets in Kubernetes are base64",
+  "Testing a Kubernetes rolling deployment"
+ ],
+ "pdf": "pdf/sets/docker-06.pdf",
+ "data": "data/sets/docker-06.json",
+ "questions": [
+  {
+   "key": "docker-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Helm basics",
+   "section": "docker",
+   "topic_tags": [
+    "Helm basics"
+   ],
+   "question": "What's Helm, and how does it help QA teams manage test environments on Kubernetes?",
+   "interview_answer": "Helm is a package manager for Kubernetes. Charts are templated sets of manifests with configurable `values.yaml`. `helm install/upgrade --install release chart -f values-qa.yaml` deploys them; `helm rollback` reverts them; `helm uninstall` removes them.\n\nFor QA: deploy the whole app stack per environment or PR with different values (image tags under test, test feature flags, smaller resources, mock endpoints instead of the real third parties); deploy test infrastructure (the Selenium Grid chart, WireMock, Allure server); reproducible environments (\"deploy exactly version 4.2.1 of all services into namespace qa-4-2-1 for regression\"); and fast teardown.",
+   "explanation": "`helm template` renders the manifests locally, which is useful for reviewing what will be deployed.\n\n`helm test` runs test pods defined in the chart (simple smoke checks after install).\n\nGitOps (Argo CD, Flux) often manages Helm releases declaratively from Git, so environment changes are reviewed through PRs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Resource requests/limits and flaky tests",
+   "section": "docker",
+   "topic_tags": [
+    "Resource requests/limits and flaky tests"
+   ],
+   "question": "How can Kubernetes resource requests and limits cause flaky UI or performance tests, and how do you configure the test workloads properly?",
+   "interview_answer": "- CPU limits cause throttling (CFS quotas): a browser or app pod hitting its CPU limit gets throttled, so pages render slowly, waits time out, and tests fail intermittently under parallel load.\n- Memory limits cause OOMKills (exit 137): Chrome tabs exceed the limit, and sessions die mid-test (\"session deleted because of page crash\").\n- Requests that are too low lead to overcommitted nodes (noisy neighbours), so performance varies between runs.\n- /dev/shm too small means Chrome crashes.\n\nConfigure: realistic requests close to the actual usage (measure with `kubectl top` or Prometheus), memory limits with headroom (Chrome is about 1–2 GB per session), CPU limits possibly removed or generous for browser pods (requests guarantee a share), an emptyDir with medium Memory for /dev/shm, one session per browser pod, and dedicated node pools (taints and tolerations) for test workloads so they don't compete with other services. For performance tests, use isolated, stable infrastructure, or the results are meaningless.",
+   "explanation": "Check the throttling metrics (`container_cpu_cfs_throttled_seconds_total`) when tests are slow only in the cluster.\n\nQoS classes: Guaranteed (requests = limits), Burstable, BestEffort. Under pressure, BestEffort pods are evicted first, which could kill test pods.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Testing a Kubernetes rolling deployment",
+   "section": "docker",
+   "topic_tags": [
+    "Testing a Kubernetes rolling deployment"
+   ],
+   "question": "The team wants to verify that deployments cause zero downtime: rolling updates of the orders-api must not fail customer requests. How do you test this?",
+   "interview_answer": "1. Set up a continuous synthetic load during the deploy: a k6 or Gatling script sending a realistic request mix (reads, writes, long requests) at a steady rate, recording every response code and latency.\n2. Trigger the rollout (`kubectl set image` or `helm upgrade`) of a new version, and also test the rollback.\n3. Assert: zero (or less than a threshold) failed requests or 5xx, latency spikes within the SLO, no duplicate or lost writes (verify the data afterwards), and in-flight requests completing.\n4. Common failure causes to verify: readiness probes that are missing or too optimistic (traffic sent before the app is ready); no graceful shutdown (pods killed while serving, so you need a preStop hook plus `terminationGracePeriodSeconds`, and the app handling SIGTERM by draining connections); `maxUnavailable` too high; backward-incompatible DB migrations breaking the old pods during the rollout.\n5. Automate it as a pipeline stage for critical services, and repeat it with chaos events (pod kills) for resilience.",
+   "explanation": "The expand-and-contract (parallel change) pattern for DB schema changes keeps the old and new versions compatible during rolling updates. That's a frequent source of deploy-time errors.\n\nTools: k6 thresholds (`http_req_failed: rate<0.001`) make the pass or fail automatic in CI.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Secrets in Kubernetes are base64",
+   "section": "docker",
+   "topic_tags": [
+    "Secrets in Kubernetes are base64"
+   ],
+   "question": "A colleague says \"Our test credentials are safe in Kubernetes Secrets because they're encoded.\" Is that right? What should you do?",
+   "interview_answer": "No. Kubernetes Secrets are only base64-encoded, not encrypted. Anyone with read access to the Secret (or to etcd backups, or to the manifests committed in Git) can decode them trivially (`base64 -d`).\n\nDo: enable encryption at rest for etcd (KMS providers on managed clusters); restrict the RBAC so only the needed service accounts and people can read the secrets in a namespace; never commit plain Secret manifests to Git (use Sealed Secrets, SOPS-encrypted files, or the External Secrets Operator pulling from Vault, AWS Secrets Manager or GCP Secret Manager); mount them as files or environment variables only into the pods that need them; rotate them regularly; and avoid printing environment variables in test logs.",
+   "explanation": "Test credentials still matter: they often access real staging data, and are reused across environments. Treat them as real secrets.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

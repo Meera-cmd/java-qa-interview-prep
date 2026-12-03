@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-05",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 5,
+ "title": "Docker & Kubernetes - Day 5: Networking, storage and Compose",
+ "label": "Docker & Kubernetes · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "ENTRYPOINT vs CMD",
+  "Healthchecks and startup order",
+  "Service virtualisation in containers",
+  "Volumes vs bind mounts"
+ ],
+ "pdf": "pdf/sets/docker-05.pdf",
+ "data": "data/sets/docker-05.json",
+ "questions": [
+  {
+   "key": "docker-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Volumes vs bind mounts",
+   "section": "docker",
+   "topic_tags": [
+    "Volumes vs bind mounts"
+   ],
+   "question": "What's the difference between Docker volumes and bind mounts? Which do you use for test reports, database data and test code during local development?",
+   "interview_answer": "- Bind mounts map a host path into the container (`-v $PWD/reports:/tests/target`). The host controls the content, and it's great for getting files out (reports) or in (live code) during development. Path and permission issues can arise across operating systems.\n- Volumes are managed by Docker (`-v pgdata:/var/lib/postgresql/data`), stored in Docker's area, portable, and with better performance on Mac and Windows. Good for persistent service data.\n- tmpfs mounts live in memory only.\n\nUse: bind mounts for test reports and screenshots (so CI can archive them) and for live-editing test code locally; volumes for database data that should survive container restarts (or no volume, for throwaway test DBs that should reset every run).",
+   "explanation": "Permissions: containers running as a non-root user may fail to write to bind-mounted host folders owned by another uid. Match the uids, or adjust the ownership.\n\n`docker compose down -v` removes the named volumes. Use it in CI for clean state between runs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Healthchecks and startup order",
+   "section": "docker",
+   "topic_tags": [
+    "Healthchecks and startup order"
+   ],
+   "question": "Why do tests often fail at the start of a docker compose run even though `depends_on` is configured? How do you fix it properly?",
+   "interview_answer": "`depends_on` (without conditions) only waits for the dependency container to start, not for the service inside to be ready to accept connections. Postgres may still be initialising, the API may still be running migrations, and the Grid nodes may not be registered yet, so the first tests fail with connection refused or 503.\n\nFixes:\n1. Define a `healthcheck` per service (`pg_isready`, `curl -f http://localhost:8080/actuator/health`, the Grid's `/status` showing ready), and use `depends_on: { db: { condition: service_healthy } }`.\n2. Add a readiness wait in the test bootstrap as a safety net: poll the health endpoints with a timeout before the suite starts (fail fast with a clear message: \"orders-api not healthy after 120s\").\n3. For the Grid, wait until the expected number of nodes or slots is available.",
+   "explanation": "`condition: service_completed_successfully` is for one-off init containers (DB migration or seed) that must finish before the app starts.\n\nIn Kubernetes, the equivalents are readiness probes plus init containers; the test Jobs wait on service availability.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Service virtualisation in containers",
+   "section": "docker",
+   "topic_tags": [
+    "Service virtualisation in containers"
+   ],
+   "question": "Your tests depend on 4 third-party APIs (payment, SMS, KYC, maps) whose sandboxes are slow and unreliable, and can't simulate errors. How do you containerise service virtualisation for the test environments?",
+   "interview_answer": "1. Run WireMock (or Mountebank or Hoverfly) containers per dependency in Compose or Kubernetes, with the stub mappings versioned in Git (JSON mappings plus response templates).\n2. Configure the app under test, per environment, to point at the mock URLs (`PAYMENT_BASE_URL=http://payment-mock:8080`).\n3. Cover the scenarios: success, business errors (insufficient funds, KYC rejected), technical errors (500, 503), timeouts and delays (`fixedDelayMilliseconds`), malformed responses, and stateful flows (scenarios in WireMock: pending, then success on the second poll).\n4. Let tests control the mocks dynamically through WireMock's admin API (stub per test: `stubFor(post(\"/charge\").willReturn(...))` with a unique correlation key) and verify the calls (`verify(postRequestedFor(...))`), checking that the app sent the right payload.\n5. Keep the mocks honest: record real sandbox responses periodically (recording mode), and use contract tests (Pact or schema validation against the provider's OpenAPI) so the mocks don't drift from reality.\n6. Keep one real-sandbox integration suite, run less frequently.",
+   "explanation": "Parallel test safety: dynamic stubs per test must be isolated (match on unique ids in the request) so parallel tests don't override each other's stubs.\n\nBenefits: deterministic tests, error-path coverage, speed, and no sandbox costs or rate limits.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "ENTRYPOINT vs CMD",
+   "section": "docker",
+   "topic_tags": [
+    "ENTRYPOINT vs CMD"
+   ],
+   "question": "Explain ENTRYPOINT vs CMD, shell form vs exec form, and what happens with `docker run image --suite regression` for each combination.",
+   "interview_answer": "- ENTRYPOINT defines the executable that always runs. CMD provides default arguments (or a default command if there's no ENTRYPOINT).\n- With `ENTRYPOINT [\"mvn\",\"test\"]` and `CMD [\"-Dsuite=smoke.xml\"]`, running `docker run image` executes `mvn test -Dsuite=smoke.xml`, and `docker run image -Dsuite=regression.xml` replaces only the CMD, so it executes `mvn test -Dsuite=regression.xml`.\n- With only `CMD [\"mvn\",\"test\"]`, `docker run image --suite regression` replaces the whole command with `--suite regression`, which fails (\"executable not found\").\n- Shell form (`ENTRYPOINT mvn test`) runs through `/bin/sh -c`. It ignores the CMD and run arguments, and the shell becomes PID 1, so signals (SIGTERM) aren't forwarded to Java and graceful stops fail.\n\nPrefer exec form. Use a small entrypoint script with `exec \"$@\"` when you need environment variable expansion.",
+   "explanation": "Override the entrypoint at runtime with `docker run --entrypoint sh image`, which is useful for debugging.\n\nIn Kubernetes: `command` overrides ENTRYPOINT and `args` overrides CMD. A frequent confusion in Job manifests for test runners.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

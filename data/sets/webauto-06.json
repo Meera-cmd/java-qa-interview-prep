@@ -1,0 +1,125 @@
+{
+ "set_id": "webauto-06",
+ "kind": "topic",
+ "topic": "webauto",
+ "topic_name": "Web Automation Scenarios",
+ "day": 6,
+ "title": "Web Automation Scenarios - Day 6: Accessibility, performance and security in UI automation",
+ "label": "Web Automation Scenarios · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Automated accessibility checks in UI tests",
+  "Capturing front-end performance in UI tests",
+  "Testing role-based access in the UI",
+  "XSS checks in UI automation"
+ ],
+ "pdf": "pdf/sets/webauto-06.pdf",
+ "data": "data/sets/webauto-06.json",
+ "questions": [
+  {
+   "key": "webauto-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Automated accessibility checks in UI tests",
+   "section": "webauto",
+   "topic_tags": [
+    "Automated accessibility checks in UI tests"
+   ],
+   "question": "How do you add automated accessibility checks to an existing Selenium Java suite without slowing it much?",
+   "interview_answer": "Use axe-core through the Deque `axe-core-selenium` (Java) library: after reaching the key pages or states (home, search results, product, cart, checkout steps, modals open), run `new AxeBuilder().withTags(List.of(\"wcag2a\",\"wcag2aa\",\"wcag21aa\")).analyze(driver)`, then assert there are no violations of critical or serious impact (start there, then tighten), and attach the violation details (rule id, the HTML snippet, the help URL) to the report.\n\nTo limit the cost: run the scans in a dedicated accessibility suite over the key pages (nightly), not in every functional test; exclude third-party widgets you can't fix (`exclude(\"#chat-widget\")`), with tickets raised for them; and baseline the known issues so new violations fail while the known ones are tracked.",
+   "explanation": "Automation catches roughly 30–40% of the WCAG issues. Pair it with manual keyboard and screen-reader testing.\n\nLighthouse CI is an alternative for page-level scores in pipelines.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Capturing front-end performance in UI tests",
+   "section": "webauto",
+   "topic_tags": [
+    "Capturing front-end performance in UI tests"
+   ],
+   "question": "Product wants to track the checkout page's load performance over time using the existing UI automation. How would you do it, and what are the caveats?",
+   "interview_answer": "1. Collect the browser performance data after navigation: the Navigation Timing and Paint Timing APIs through JavaScript (`performance.getEntriesByType('navigation')[0]` for TTFB, domContentLoaded and load; `first-contentful-paint`), Largest Contentful Paint through a PerformanceObserver injected early, and resource timings for slow assets. Selenium 4's CDP/BiDi can also capture network events and metrics in Chromium.\n2. Record the metrics with context (build, environment, browser, network profile) into a time-series store, and chart the trends. Alert on regressions beyond a threshold (for example LCP +20% versus the 7-day median).\n3. Control the conditions: dedicated runs (not parallel functional runs), CPU and network throttling profiles (CDP `Network.emulateNetworkConditions`), a warm vs cold cache stated explicitly, several samples per run (use medians).\nCaveats: UI functional environments are noisy (shared, scaled down), so treat the results as trends, not absolute numbers; use Lighthouse CI or WebPageTest for lab audits, and real user monitoring (RUM) for real user performance.",
+   "explanation": "Core Web Vitals (LCP, INP, which replaced FID in 2024, and CLS) are the user-centric metrics Google uses. Mention INP to show current knowledge.\n\nDon't fail functional builds on noisy performance numbers. Use separate performance gates with tolerance.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Testing role-based access in the UI",
+   "section": "webauto",
+   "topic_tags": [
+    "Testing role-based access in the UI"
+   ],
+   "question": "An admin portal has 5 roles (Super Admin, Admin, Manager, Agent, Viewer) and about 60 permission-controlled actions. How do you automate the verification of role-based access efficiently and securely?",
+   "interview_answer": "1. Model the permission matrix as data (role × action → allowed?), agreed with the product, and stored in a versioned file (CSV or YAML) that is itself reviewed.\n2. API-level tests do the exhaustive verification (5 × 60 = 300 combinations): for each role's token, call each action's endpoint, and assert 2xx or 403 per the matrix. Also test horizontal access (an Agent accessing another team's records by id, which is BOLA), and that the UI-hidden actions are blocked server-side.\n3. UI-level tests verify the visibility rules for a representative sample: each role's menu and buttons match the matrix (one test per role checking all the visible controls against the expected set), and direct URL access to forbidden pages shows the access-denied page.\n4. Data-driven with TestNG DataProviders or Cucumber Examples; users per role created through the API, with credentials from the vault.\n5. Re-run on every permission change; the matrix diff in a PR highlights the intended changes.",
+   "explanation": "Key security point: hiding a button isn't authorisation. The server must enforce it. QA must test the API directly, because attackers bypass the UI.\n\nThe OWASP Top 10 rates Broken Access Control as #1 (2021 list, and still top in the 2025 update).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "XSS checks in UI automation",
+   "section": "webauto",
+   "topic_tags": [
+    "XSS checks in UI automation"
+   ],
+   "question": "Should UI automation check for XSS? How would you include a basic check without turning your functional suite into a security scanner?",
+   "interview_answer": "Yes, for a few high-risk inputs, as a regression guard. Not as a replacement for security testing (DAST tools like ZAP or Burp, SAST, and pen tests).\n\nBasic approach: in fields whose content is displayed back (profile name, comments, product reviews, search terms echoed on the page), submit payloads like `<img src=x onerror=\"window.__xss=1\">` or `\"><svg onload=window.__xss=1>` through the UI or API, then view the pages where the content is rendered (including admin views, where stored XSS is dangerous) and assert: `((JavascriptExecutor) driver).executeScript(\"return window.__xss\")` is null (no script executed); the text is rendered escaped (visible as literal text); and no unexpected alerts appear (handle `UnhandledAlertException`).\n\nRun these in a small security-regression group, with care on shared environments (clean up the payload data).",
+   "explanation": "Use harmless markers (setting a variable) rather than `alert()`, which blocks the browser and complicates the automation.\n\nContext matters: output in HTML attributes, JavaScript strings and URLs needs different escaping. A finding in one context needs developer analysis.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

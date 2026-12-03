@@ -1,0 +1,125 @@
+{
+ "set_id": "webauto-02",
+ "kind": "topic",
+ "topic": "webauto",
+ "topic_name": "Web Automation Scenarios",
+ "day": 2,
+ "title": "Web Automation Scenarios - Day 2: Files, windows and frames",
+ "label": "Web Automation Scenarios · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "File upload in Selenium",
+  "Payment gateway in an iframe and a new window",
+  "Shadow DOM and locators",
+  "Verifying a downloaded report"
+ ],
+ "pdf": "pdf/sets/webauto-02.pdf",
+ "data": "data/sets/webauto-02.json",
+ "questions": [
+  {
+   "key": "webauto-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "File upload in Selenium",
+   "section": "webauto",
+   "topic_tags": [
+    "File upload in Selenium"
+   ],
+   "question": "How do you automate a file upload in Selenium, including on a remote Grid? What if the upload uses a custom drag-and-drop widget without a visible file input?",
+   "interview_answer": "Standard: find the `<input type=\"file\">` (even if it's hidden by CSS, it usually exists) and `sendKeys` the absolute file path. Don't click the button that opens the OS dialog, since WebDriver can't control native dialogs.\n\nOn a remote Grid, the file lives on the test machine, not the browser node. Set `((RemoteWebDriver) driver).setFileDetector(new LocalFileDetector())`, and Selenium uploads the file to the node automatically before `sendKeys`.\n\nDrag-and-drop widgets: most still have a hidden input. Make it interactable through JavaScript (remove `display:none`) and use `sendKeys`. If there's truly no input, simulate a drop event with JavaScript, by creating a `DataTransfer` with a File object and dispatching `drop` on the drop zone.",
+   "explanation": "Verify the outcome, not just the action: the uploaded file name shown, the server response, a preview thumbnail, and the file retrievable (download or API check).\n\nEdge cases: large files (timeouts), invalid types (the error message), multiple files (`sendKeys` with paths joined by `\\n` when the input has `multiple`).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Verifying a downloaded report",
+   "section": "webauto",
+   "topic_tags": [
+    "Verifying a downloaded report"
+   ],
+   "question": "Clicking \"Export\" downloads an Excel report. Automate a verification that the file was downloaded completely and that its content matches the data shown in the UI table.",
+   "interview_answer": "1. Configure the browser's download directory per test (Chrome: `prefs download.default_directory` set to a unique temp folder, `download.prompt_for_download=false`). On a Grid, use Selenium 4's managed downloads (`se:downloadsEnabled` capability, then `driver.getDownloadableFiles()` and `downloadFile()`).\n2. Click Export, then wait for a file with the expected extension whose size is stable and no `.crdownload` or `.part` temp file remains (polling with a timeout).\n3. Parse it with Apache POI (XLSX) or OpenCSV: read the headers and rows.\n4. Read the UI table data (through JavaScript in one call, or the API behind the table) and compare: the row count, the key columns, the totals, the formatting expectations (dates, currency).\n5. Clean up the download folder.\n\nAlternative: verify the export API directly (call the download endpoint with the session cookie through RestAssured and parse the bytes). It's faster and avoids browser download quirks, with one UI test for the button itself.",
+   "explanation": "Comparing data: normalise the formats (the UI shows \"₹1,299.00\", Excel stores 1299). Compare the business values, not the strings.\n\nHeadless Chrome historically needed `Page.setDownloadBehavior` through CDP for downloads. Newer headless modes and Selenium managed downloads simplify this.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Payment gateway in an iframe and a new window",
+   "section": "webauto",
+   "topic_tags": [
+    "Payment gateway in an iframe and a new window"
+   ],
+   "question": "The checkout opens a card form inside a cross-origin iframe, and then 3-D Secure opens in a new window (or a nested iframe). Describe the automation approach and the pitfalls.",
+   "interview_answer": "1. Card iframe: wait for the frame and switch to it (`wait.until(frameToBeAvailableAndSwitchToIt(By.cssSelector(\"iframe[title*='card']\")))`), fill in the sandbox test card fields (sometimes each field is its own iframe, as with Stripe Elements), then `driver.switchTo().defaultContent()`.\n2. 3-D Secure window: store the original window handle, click Pay, wait until the number of windows is 2, switch to the new handle, complete the sandbox OTP page, then switch back to the original handle and wait for the confirmation. For nested 3DS iframes, switch to each level step by step (`parentFrame()` to go up).\n3. Verify the outcome in the UI plus through the API (order status PAID, and the payment record).\n\nPitfalls: stale frame references after re-renders (switch again); forgetting to switch back (later locators fail mysteriously); timing (the 3DS page loads slowly, so wait explicitly); sandbox instability (retry only on known sandbox errors, and keep a stubbed-gateway path for most tests); and the gateway's terms on automated testing in sandboxes.",
+   "explanation": "Selenium 4: `driver.switchTo().newWindow(WindowType.TAB)` opens new tabs, and the handles are strings. Iterate `getWindowHandles()` to find the new one.\n\nMost checkout tests should use a mocked payment provider. Keep a few real-sandbox end-to-end tests for integration confidence.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "webauto-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Shadow DOM and locators",
+   "section": "webauto",
+   "topic_tags": [
+    "Shadow DOM and locators"
+   ],
+   "question": "`driver.findElement(By.cssSelector(\"#promo-code\"))` throws NoSuchElementException, although the field is visible and has that id in DevTools. Inspecting shows it inside `<checkout-panel>` with a `#shadow-root (open)`. How do you locate it, and what are the limitations?",
+   "interview_answer": "Elements inside a shadow root aren't reachable by normal document-level selectors. In Selenium 4: `SearchContext root = driver.findElement(By.cssSelector(\"checkout-panel\")).getShadowRoot(); WebElement promo = root.findElement(By.cssSelector(\"#promo-code\"));`. For nested shadow roots, chain `getShadowRoot()` at each host.\n\nLimitations: only CSS selectors work inside shadow roots (XPath isn't supported in the shadow root search context); closed shadow roots (`mode: 'closed'`) can't be accessed through WebDriver at all, so you need a test hook or ask the developers to use open mode in test builds; and some older drivers lack support (Selenium 3 needed JavaScript `return arguments[0].shadowRoot`).",
+   "explanation": "Playwright pierces open shadow DOM automatically with CSS locators, which is one of its conveniences.\n\nEncapsulate the shadow traversal in page or component objects (`checkoutPanel().promoCode()`), so the tests stay clean.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

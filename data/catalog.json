@@ -2618,11 +2618,362 @@
      ],
      "pdf": "pdf/sets/docker-03.pdf",
      "data": "data/sets/docker-03.json"
+    },
+    {
+     "set_id": "docker-04",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 4,
+     "title": "Docker & Kubernetes - Day 4: Images, registries and security",
+     "label": "Docker & Kubernetes · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Docker Hub rate limits broke CI",
+      "Image scanning and supply chain",
+      "Multi-stage builds",
+      "Why is my image 2 GB?"
+     ],
+     "pdf": "pdf/sets/docker-04.pdf",
+     "data": "data/sets/docker-04.json"
+    },
+    {
+     "set_id": "docker-05",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 5,
+     "title": "Docker & Kubernetes - Day 5: Networking, storage and Compose",
+     "label": "Docker & Kubernetes · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "ENTRYPOINT vs CMD",
+      "Healthchecks and startup order",
+      "Service virtualisation in containers",
+      "Volumes vs bind mounts"
+     ],
+     "pdf": "pdf/sets/docker-05.pdf",
+     "data": "data/sets/docker-05.json"
+    },
+    {
+     "set_id": "docker-06",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 6,
+     "title": "Docker & Kubernetes - Day 6: Kubernetes for test environments",
+     "label": "Docker & Kubernetes · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Helm basics",
+      "Resource requests/limits and flaky tests",
+      "Secrets in Kubernetes are base64",
+      "Testing a Kubernetes rolling deployment"
+     ],
+     "pdf": "pdf/sets/docker-06.pdf",
+     "data": "data/sets/docker-06.json"
+    },
+    {
+     "set_id": "docker-07",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 7,
+     "title": "Docker & Kubernetes - Day 7: Observability and chaos for QA",
+     "label": "Docker & Kubernetes · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Chaos engineering basics",
+      "Environment parity issues",
+      "Logs",
+      "latest tag in test environments"
+     ],
+     "pdf": "pdf/sets/docker-07.pdf",
+     "data": "data/sets/docker-07.json"
+    }
+   ]
+  },
+  {
+   "id": "webauto",
+   "name": "Web Automation Scenarios",
+   "icon": "🌐",
+   "blurb": "Real-world UI automation problems: dynamic content, auth, files, iframes, tables, SPAs, cross-browser and stability.",
+   "order": 13,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "webauto-01",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 1,
+     "title": "Web Automation Scenarios - Day 1: Dynamic pages",
+     "label": "Web Automation Scenarios · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 3,
+      "locator": 1
+     },
+     "topics": [
+      "Automating a login with OTP",
+      "Dynamic ids",
+      "Element is visible but click does nothing",
+      "Infinite scroll product list"
+     ],
+     "pdf": "pdf/sets/webauto-01.pdf",
+     "data": "data/sets/webauto-01.json"
+    },
+    {
+     "set_id": "webauto-02",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 2,
+     "title": "Web Automation Scenarios - Day 2: Files, windows and frames",
+     "label": "Web Automation Scenarios · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "File upload in Selenium",
+      "Payment gateway in an iframe and a new window",
+      "Shadow DOM and locators",
+      "Verifying a downloaded report"
+     ],
+     "pdf": "pdf/sets/webauto-02.pdf",
+     "data": "data/sets/webauto-02.json"
+    },
+    {
+     "set_id": "webauto-03",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 3,
+     "title": "Web Automation Scenarios - Day 3: SPAs, auth and state",
+     "label": "Web Automation Scenarios · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 3,
+      "locator": 1
+     },
+     "topics": [
+      "Choosing the right card in a dynamic list",
+      "Reusing authentication across tests",
+      "Test passes alone",
+      "Waiting in single-page applications"
+     ],
+     "pdf": "pdf/sets/webauto-03.pdf",
+     "data": "data/sets/webauto-03.json"
+    },
+    {
+     "set_id": "webauto-04",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 4,
+     "title": "Web Automation Scenarios - Day 4: Data validation in the UI",
+     "label": "Web Automation Scenarios · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 0,
+      "scenario": 3,
+      "locator": 0
+     },
+     "topics": [
+      "Pure-Java core",
+      "Time-dependent UI tests",
+      "Validating a large data grid against the database",
+      "Verifying sorting and filtering"
+     ],
+     "pdf": "pdf/sets/webauto-04.pdf",
+     "data": "data/sets/webauto-04.json"
+    },
+    {
+     "set_id": "webauto-05",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 5,
+     "title": "Web Automation Scenarios - Day 5: Cross-browser and responsive",
+     "label": "Web Automation Scenarios · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Cross-browser strategy",
+      "Flaky suite rescue plan",
+      "Responsive design testing",
+      "StaleElementReferenceException in a loop"
+     ],
+     "pdf": "pdf/sets/webauto-05.pdf",
+     "data": "data/sets/webauto-05.json"
+    },
+    {
+     "set_id": "webauto-06",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 6,
+     "title": "Web Automation Scenarios - Day 6: Accessibility, performance and security in UI automation",
+     "label": "Web Automation Scenarios · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Automated accessibility checks in UI tests",
+      "Capturing front-end performance in UI tests",
+      "Testing role-based access in the UI",
+      "XSS checks in UI automation"
+     ],
+     "pdf": "pdf/sets/webauto-06.pdf",
+     "data": "data/sets/webauto-06.json"
+    },
+    {
+     "set_id": "webauto-07",
+     "kind": "topic",
+     "topic": "webauto",
+     "topic_name": "Web Automation Scenarios",
+     "day": 7,
+     "title": "Web Automation Scenarios - Day 7: Architecture-level web automation",
+     "label": "Web Automation Scenarios · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Automating CAPTCHA",
+      "Choosing what to automate at the UI level",
+      "Migrating a Selenium suite to Selenium 4 + Grid 4",
+      "Test data strategy for UI suites"
+     ],
+     "pdf": "pdf/sets/webauto-07.pdf",
+     "data": "data/sets/webauto-07.json"
     }
    ]
   }
  ],
  "combined": null,
- "total_questions": 334,
- "updated": "2026-12-03T19:01:03+05:30"
+ "total_questions": 378,
+ "updated": "2026-12-03T19:05:37+05:30"
 }
