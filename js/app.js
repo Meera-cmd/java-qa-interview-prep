@@ -6,7 +6,7 @@
   const TIER_WEIGHT = { easy: 1, moderate: 1.5, difficult: 2, tricky: 2 };
   const MARKS = { confident: '✅ Confident', partial: '🟡 Partial', missed: '❌ Missed' };
   const app = document.getElementById('app');
-  const S = { user: null, index: null, sessions: {}, attempts: null };
+  const S = { user: null, index: null, sessions: {}, attempts: null, ai: null };
 
   // ------------------------------------------------------------------ utils
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,6 +41,59 @@
     const all = await allQuestions(); const m = new Map(all.map(q => [q.key, q]));
     return keys.map(k => m.get(k)).filter(Boolean);
   }
+  async function myAi(force) {
+    if (!S.ai || force) { try { S.ai = await Data.listAiEvaluations(); } catch (e) { console.warn('ai evaluations unavailable', e); S.ai = []; } }
+    return S.ai;
+  }
+  // Effective rating of an attempt: latest AI evaluation (whole attempt) if any, else self-assessment.
+  function effective(a, ai) {
+    const ev = (ai || []).find(x => x.attempt_id === a.id && x.scope === 'attempt');
+    if (ev) return { rating: ev.overall_rating, prob: ev.selection_probability, source: 'ai' };
+    return { rating: a.overall_rating, prob: a.selection_probability, source: 'self' };
+  }
+  const srcLabel = (src) => src === 'ai' ? 'AI evaluation (Gemini)' : 'Self-assessment';
+  const stars = (r) => r == null ? '' : '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(r));
+
+  // ---- AI evaluation rendering
+  function aiPanelHtml(ev) {
+    const weak = (ev.weak_topics || []).map(w => `<li><b>${esc(w.topic)}</b>${w.study ? `: ${esc(w.study)}` : ''}</li>`).join('');
+    const per = (ev.result && ev.result.questions) || [];
+    return `<div class="ai-panel"><div class="ai-head">${badge('ai', 'AI evaluation (Gemini)')}<span class="muted small">${esc(ev.model)} · ${esc(fmtDateTime(ev.created_at))}</span></div>
+      <div class="report-grid">
+        <div class="bigstat"><div class="v">${(+ev.overall_rating).toFixed(1)}<small>/5</small></div><div class="stars">${stars(ev.overall_rating)}</div><div class="k">AI overall rating</div></div>
+        <div class="bigstat"><div class="v">${ev.selection_probability}<small>%</small></div><div class="k">Selection probability</div></div>
+        <div class="bigstat"><div class="v">${per.length ? (per.reduce((s, x) => s + (+x.score || 0), 0) / per.length).toFixed(1) : '-'}<small>/10</small></div><div class="k">Avg question score</div></div>
+      </div>
+      <h4>Summary</h4>${paras(ev.summary)}
+      <div class="two"><div><h4>Weak topics to improve</h4>${weak ? `<ul class="study">${weak}</ul>` : '<span class="muted">None 🎉</span>'}</div>
+      <div><h4>Strong topics</h4><div class="chips">${(ev.strong_topics || []).map(t => `<span class="chip ok">${esc(t)}</span>`).join('') || '<span class="muted">-</span>'}</div></div></div></div>`;
+  }
+  function aiQuestionHtml(x) {
+    const sc = +x.score;
+    return `<div class="ai-q"><div class="ai-head">${badge('ai', 'AI evaluation (Gemini)')}<b class="aiscore ${sc >= 7 ? 'hi' : sc >= 4 ? 'mid' : 'lo'}">${sc.toFixed(1)}/10</b></div>
+      <p><b>👍 Good:</b> ${esc(x.what_was_good)}</p><p><b>⚠ Missing or incorrect:</b> ${esc(x.what_was_missing_or_incorrect)}</p><p><b>⭐ An ideal answer adds:</b> ${esc(x.ideal_answer_adds)}</p></div>`;
+  }
+  function latestQuestionEval(ai, attemptId, key) {
+    const qe = (ai || []).find(e => e.attempt_id === attemptId && e.scope === 'question' && e.question_key === key);
+    const ae = (ai || []).find(e => e.attempt_id === attemptId && e.scope === 'attempt' && ((e.result || {}).questions || []).some(x => x.question_key === key));
+    const pick = [qe, ae].filter(Boolean).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+    return pick ? ((pick.result || {}).questions || []).find(x => x.question_key === key) : null;
+  }
+  async function runEvaluate(btn, attemptId, questionKey, onDone, beforeRun) {
+    const old = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Evaluating with Gemini…';
+    const note = btn.parentElement.querySelector('.ai-note') || btn.parentElement.appendChild(el('<span class="ai-note small"></span>'));
+    note.className = 'ai-note small muted'; note.textContent = 'This can take 10–30 seconds.';
+    try {
+      if (beforeRun) await beforeRun();
+      const r = await Data.evaluate(attemptId, questionKey);
+      S.ai = null; note.textContent = r.remaining_today != null ? `${r.remaining_today} AI evaluations left today` : '';
+      btn.textContent = old; await onDone(r.evaluation);
+    } catch (e) {
+      note.className = 'ai-note small bad-text';
+      note.textContent = (e.code === 'not_configured' || /not configured/i.test(e.message)) ? '⚙ ' + e.message : '⚠ ' + (e.message || 'AI evaluation failed');
+    } finally { btn.disabled = false; btn.textContent = old; }
+  }
+
   async function myAttempts(force) { if (!S.attempts || force) S.attempts = await Data.listAttempts(); return S.attempts; }
 
   // ------------------------------------------------------------------ analysis (self-assessment)
@@ -233,8 +286,9 @@
       try { await Data.updatePassword(new FormData(e.target).get('pw')); toast('Password updated'); location.hash = '#/'; } catch (err) { toast(err.message, 'bad'); } };
   }
 
-  function trendChart(attempts) {
-    const pts = attempts.filter(a => a.status === 'completed' && a.overall_rating != null).sort((a, b) => a.started_at.localeCompare(b.started_at));
+  function trendChart(attempts, ai) {
+    const pts = attempts.filter(a => a.status === 'completed').map(a => { const e = effective(a, ai); return { ...a, overall_rating: e.rating, selection_probability: e.prob, source: e.source }; })
+      .filter(a => a.overall_rating != null).sort((a, b) => a.started_at.localeCompare(b.started_at));
     if (!pts.length) return `<div class="empty">Finish an interview to see your rating trend here.</div>`;
     const W = 640, H = 220, L = 34, R = 34, T = 14, B = 30, n = pts.length;
     const x = (i) => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1));
@@ -245,25 +299,28 @@
     const pline = pts.map((p, i) => p.selection_probability == null ? '' : `${x(i).toFixed(1)},${yp(p.selection_probability).toFixed(1)}`).filter(Boolean).join(' ');
     const grid = [0, 1, 2, 3, 4, 5].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" class="axis" text-anchor="end">${v}</text><text x="${W - R + 6}" y="${y(v) + 4}" class="axis p">${v * 20}%</text>`).join('');
     const labels = pts.map((p, i) => (n <= 10 || i % Math.ceil(n / 10) === 0) ? `<text x="${x(i)}" y="${H - 8}" class="axis" text-anchor="middle">${esc(fmtDate(p.started_at).replace(/ \d{4}$/, ''))}</text>` : '').join('');
-    const dots = pts.map((p, i) => `<a href="#/attempt/${p.id}"><circle cx="${x(i)}" cy="${y(+p.overall_rating)}" r="5" class="dot"><title>${esc(fmtDate(p.started_at))}: ${(+p.overall_rating).toFixed(1)}/5${p.selection_probability != null ? ', ' + p.selection_probability + '% selection' : ''}</title></circle></a>`).join('');
+    const dots = pts.map((p, i) => `<a href="#/attempt/${p.id}"><circle cx="${x(i)}" cy="${y(+p.overall_rating)}" r="5" class="dot ${p.source}"><title>${esc(fmtDate(p.started_at))} (${srcLabel(p.source)}): ${(+p.overall_rating).toFixed(1)}/5${p.selection_probability != null ? ', ' + p.selection_probability + '% selection' : ''}</title></circle></a>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Rating trend">${grid}
       ${probPts.length > 1 ? `<polyline points="${pline}" class="pline"/>` : ''}<path d="${line}" class="rline"/>${dots}${labels}</svg>
-      <div class="legend"><span class="lg r"></span> Rating out of 5 <span class="lg p"></span> Selection probability</div>`;
+      <div class="legend"><span class="lg r"></span> Rating out of 5 <span class="lg p"></span> Selection probability <span class="dotkey self"></span> Self-assessment <span class="dotkey ai"></span> AI evaluation (Gemini)</div>`;
   }
 
-  function attemptRow(a) {
-    const r = a.overall_rating != null ? `<b>${(+a.overall_rating).toFixed(1)}</b>/5` : '-';
-    const p = a.selection_probability != null ? `${a.selection_probability}%` : '-';
+  function attemptRow(a, ai) {
+    const e = effective(a, ai); const tag = e.source === 'ai' ? ' <span class="muted small" title="AI evaluation (Gemini)">🤖</span>' : '';
+    const r = e.rating != null ? `<b>${(+e.rating).toFixed(1)}</b>/5${tag}` : '-';
+    const p = e.prob != null ? `${e.prob}%` : '-';
     return `<tr><td>${esc(fmtDate(a.started_at))}</td><td><a href="#/attempt/${a.id}">${esc(a.title || 'Interview')}</a></td>
       <td>${badge(a.mode, a.mode)}</td><td>${(a.question_keys || []).length}</td>
       <td>${a.status === 'completed' ? badge('done', 'completed') : badge('inprog', 'in progress')}</td><td>${r}</td><td>${p}</td></tr>`;
   }
 
   async function viewDashboard() {
-    const [idx, attempts] = await Promise.all([loadIndex(), myAttempts(true)]);
-    const done = attempts.filter(a => a.status === 'completed' && a.overall_rating != null);
-    const avg = done.length ? (done.reduce((s, a) => s + +a.overall_rating, 0) / done.length).toFixed(1) : '-';
-    const latest = done[0];
+    const [idx, attempts, ai] = await Promise.all([loadIndex(), myAttempts(true), myAi(true)]);
+    const eff = (a) => effective(a, ai);
+    const done = attempts.filter(a => a.status === 'completed' && eff(a).rating != null);
+    const avg = done.length ? (done.reduce((s, a) => s + +eff(a).rating, 0) / done.length).toFixed(1) : '-';
+    const latest = done[0]; const latestEff = latest ? eff(latest) : null;
+    const latestAi = ai.find(e => e.scope === 'attempt');
     const weak = {}; done.slice(0, 5).forEach(a => (a.weak_topics || []).forEach(t => weak[t] = (weak[t] || 0) + 1));
     const weakTop = Object.entries(weak).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => `<span class="chip">${esc(t)}</span>`).join('');
     const inProg = attempts.find(a => a.status === 'in_progress');
@@ -278,15 +335,16 @@
       <section class="stats">
         <div class="stat card"><div class="v">${attempts.length}</div><div class="k">Interviews taken</div></div>
         <div class="stat card"><div class="v">${avg}</div><div class="k">Average rating /5</div></div>
-        <div class="stat card"><div class="v">${latest ? (+latest.overall_rating).toFixed(1) : '-'}</div><div class="k">Latest rating /5</div></div>
-        <div class="stat card"><div class="v">${latest && latest.selection_probability != null ? latest.selection_probability + '%' : '-'}</div><div class="k">Latest selection probability</div></div>
+        <div class="stat card"><div class="v">${latestEff ? (+latestEff.rating).toFixed(1) : '-'}</div><div class="k">Latest rating /5${latestEff ? ' · ' + srcLabel(latestEff.source) : ''}</div></div>
+        <div class="stat card"><div class="v">${latestEff && latestEff.prob != null ? latestEff.prob + '%' : '-'}</div><div class="k">Latest selection probability</div></div>
       </section>
-      <section class="card"><h2>Rating trend</h2>${trendChart(attempts)}
+      ${latestAi ? `<section class="card"><h2>Latest AI evaluation</h2><div class="muted small">${esc((attempts.find(a => a.id === latestAi.attempt_id) || {}).title || 'Interview')} · <a href="#/attempt/${latestAi.attempt_id}">open report</a></div>${aiPanelHtml(latestAi)}</section>` : ''}
+      <section class="card"><h2>Rating trend</h2>${trendChart(attempts, ai)}
         ${weakTop ? `<h3>Topics to improve <span class="muted small">(from your last 5 interviews)</span></h3><div class="chips">${weakTop}</div>` : ''}</section>
       <section class="card"><div class="row-between"><h2>My interviews</h2>
         <label class="btn ghost small">⬆ Import evaluated results (.json)<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
         ${attempts.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th>Date</th><th>Interview</th><th>Mode</th><th>Qs</th><th>Status</th><th>Rating</th><th>Selection</th></tr></thead>
-        <tbody>${attempts.map(attemptRow).join('')}</tbody></table></div>` : `<div class="empty">No interviews yet. Start today's session above.</div>`}
+        <tbody>${attempts.map(a => attemptRow(a, ai)).join('')}</tbody></table></div>` : `<div class="empty">No interviews yet. Start today's session above.</div>`}
       </section>
       <section class="card"><h2>Question bank sessions</h2><div class="tablewrap"><table class="tbl" id="banktbl"><thead><tr><th>Date</th><th>Session</th><th>Questions</th><th>Tiers (E/M/D/T)</th><th>Status</th><th></th></tr></thead><tbody>
         ${idx.sessions.slice().reverse().map(s => {
@@ -448,6 +506,12 @@
       try { for (const [k, patch] of items) answers[k] = await Data.upsertAnswer(attempt.id, k, patch); saveState.textContent = 'All changes saved ✓'; }
       catch (err) { saveState.textContent = 'Save failed: ' + err.message; items.forEach(([k, p]) => pending.set(k, { ...p, ...(pending.get(k) || {}) })); }
     }, 600);
+    const flushNow = async () => {
+      app.querySelectorAll('.runner').forEach(r => { const c = r.closest('.qcard'); if (c && r.getCode) pending.set(c.dataset.key, { ...(pending.get(c.dataset.key) || {}), code: r.getCode() }); });
+      const items = [...pending.entries()]; pending.clear();
+      for (const [k, patch] of items) answers[k] = await Data.upsertAnswer(attempt.id, k, patch);
+      saveState.textContent = 'All changes saved ✓';
+    };
     const save = (k, patch) => { answers[k] = { ...(answers[k] || {}), ...patch }; pending.set(k, { ...(pending.get(k) || {}), ...patch }); saveState.textContent = 'Saving…'; flush(); };
 
     const box = app.querySelector('#qs');
@@ -469,6 +533,10 @@
         save(q.key, { self_mark: b.dataset.mark }); progress();
       });
       if (q.type === 'coding') { const t = card.querySelector('.toggle[data-t="run"]'); setTimeout(() => t.click(), 0); }
+      const aib = el(`<div class="ai-row"><button class="btn ai-btn">✨ Evaluate with AI</button><span class="ai-note small muted"></span><div class="ai-out"></div></div>`);
+      aib.querySelector('button').onclick = (ev) => runEvaluate(ev.currentTarget, attempt.id, q.key,
+        (e) => { const x = ((e.result || {}).questions || []).find(z => z.question_key === q.key); aib.querySelector('.ai-out').innerHTML = x ? aiQuestionHtml(x) : ''; }, flushNow);
+      slot.appendChild(aib);
       box.appendChild(card);
     });
     app.querySelector('#finish').onclick = async () => {
@@ -486,7 +554,7 @@
     };
   }
 
-  function reportPdf(attempt, qs, answers) {
+  function reportPdf(attempt, qs, answers, aiEv) {
     if (!window.jspdf) return null;
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'pt', format: 'a4' });
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 40; let y = M;
@@ -499,7 +567,14 @@
     write(attempt.title || 'Java mock interview', { size: 18, bold: true, color: [11, 61, 145] });
     write(`${fmtDateTime(attempt.started_at)} · ${qs.length} questions · ${attempt.assessed_by === 'interviewer' ? 'interviewer-assessed' : 'self-assessed'}`, { size: 9, color: [100, 100, 100] });
     write(`Rating: ${attempt.overall_rating != null ? (+attempt.overall_rating).toFixed(1) : '-'} / 5     Selection probability: ${attempt.selection_probability ?? '-'}%`, { size: 13, bold: true });
-    if ((attempt.weak_topics || []).length) write('Topics to improve: ' + attempt.weak_topics.join(', '));
+    if (aiEv) {
+      write(`AI evaluation (Gemini ${aiEv.model}): ${(+aiEv.overall_rating).toFixed(1)} / 5, selection probability ${aiEv.selection_probability}%`, { size: 12, bold: true, color: [90, 60, 196] });
+      write(aiEv.summary || '');
+      if ((aiEv.weak_topics || []).length) write('AI - topics to improve: ' + aiEv.weak_topics.map(w => w.topic + (w.study ? ' (' + w.study + ')' : '')).join('; '));
+      if ((aiEv.strong_topics || []).length) write('AI - strong topics: ' + aiEv.strong_topics.join(', '));
+      write('Self-assessment below is separate from the AI evaluation.', { size: 8.5, color: [100, 100, 100] });
+    }
+    if ((attempt.weak_topics || []).length) write('Self-assessment - topics to improve: ' + attempt.weak_topics.join(', '));
     if ((attempt.strong_topics || []).length) write('Strong topics: ' + attempt.strong_topics.join(', '));
     write('Summary', { size: 12, bold: true, color: [11, 61, 145] }); write(attempt.summary || '-');
     qs.forEach((q, i) => {
@@ -510,12 +585,17 @@
       if (a.answer_text) { write('Your answer:', { bold: true, size: 9.5, gap: 1 }); write(a.answer_text, { size: 9.5 }); }
       if (a.code) { write('Your code:', { bold: true, size: 9.5, gap: 1 }); write(a.code, { size: 8, font: 'courier' }); }
       if (a.feedback) { write('Feedback:', { bold: true, size: 9.5, gap: 1 }); write(a.feedback, { size: 9.5 }); }
+      const qa = aiEv && ((aiEv.result || {}).questions || []).find(x => x.question_key === q.key);
+      if (qa) { write(`AI evaluation (Gemini): ${(+qa.score).toFixed(1)}/10`, { bold: true, size: 9.5, gap: 1, color: [90, 60, 196] });
+        write('Good: ' + qa.what_was_good, { size: 9.5, gap: 1 }); write('Missing/incorrect: ' + qa.what_was_missing_or_incorrect, { size: 9.5, gap: 1 }); write('Ideal answer adds: ' + qa.ideal_answer_adds, { size: 9.5 }); }
       write('Interview answer:', { bold: true, size: 9.5, gap: 1 }); write(q.interview_answer, { size: 9.5 });
     });
     return URL.createObjectURL(doc.output('blob'));
   }
 
-  function renderReport(attempt, qs, answers) {
+  async function renderReport(attempt, qs, answers) {
+    let aiList = []; try { aiList = (await Data.listAiEvaluations(attempt.id)) || []; } catch (e) { console.warn(e); }
+    const aiEv = () => aiList.find(e => e.scope === 'attempt');
     const rating = attempt.overall_rating != null ? +attempt.overall_rating : null;
     const stars = rating == null ? '' : '★★★★★'.slice(0, Math.round(rating)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(rating));
     const byTier = TIERS.map(t => { const tq = qs.filter(q => q.tier === t); if (!tq.length) return '';
@@ -529,7 +609,9 @@
         <div class="bigstat"><div class="v">${attempt.selection_probability ?? '-'}<small>%</small></div><div class="k">Selection probability</div></div>
         <div class="bigstat"><div class="v">${attempt.duration_seconds ? Math.round(attempt.duration_seconds / 60) : '-'}<small>min</small></div><div class="k">Time taken</div></div>
       </div>
-      <p class="small muted">${attempt.assessed_by === 'interviewer' ? 'Scored by your interviewer (imported results).' : 'Estimated from your own confident/partial/missed marks and test runs, weighted by difficulty.'}</p>
+      <p class="small muted"><b>Self-assessment</b>: ${attempt.assessed_by === 'interviewer' ? 'scored by your interviewer (imported results).' : 'estimated from your own confident/partial/missed marks and test runs, weighted by difficulty.'}</p>
+      <div class="ai-row big"><button class="btn primary ai-btn" id="aieval">✨ Evaluate with AI</button><span class="ai-note small muted">Gemini acts as a strict senior interviewer and scores every answer.</span></div>
+      <div id="aipanel"></div>
       <h3>Summary</h3>${paras(attempt.summary)}
       <div class="two"><div><h3>Topics to improve</h3><div class="chips">${(attempt.weak_topics || []).map(t => `<span class="chip bad">${esc(t)}</span>`).join('') || '<span class="muted">None 🎉</span>'}</div></div>
         <div><h3>Strong topics</h3><div class="chips">${(attempt.strong_topics || []).map(t => `<span class="chip ok">${esc(t)}</span>`).join('') || '<span class="muted">-</span>'}</div></div></div>
@@ -537,8 +619,12 @@
       <div class="row"><a class="btn primary" id="pdfdl" download="interview-report-${esc(attempt.started_at.slice(0, 10))}.pdf">⬇ Download my report (PDF)</a>
         <button class="btn" id="reopen">Re-open and edit</button><button class="btn ghost" id="del">Delete</button></div></section>
       <h2>Question-by-question</h2><div id="qs"></div>`;
-    const url = reportPdf(attempt, qs, answers); const dl = app.querySelector('#pdfdl');
-    if (url) dl.href = url; else dl.remove();
+    const dl = app.querySelector('#pdfdl');
+    const refreshPdf = () => { const u = reportPdf(attempt, qs, answers, aiEv()); if (u) dl.href = u; else dl.remove(); };
+    refreshPdf();
+    const paintQuestionAi = () => app.querySelectorAll('.qcard').forEach(c => { const x = latestQuestionEval(aiList, attempt.id, c.dataset.key); const o = c.querySelector('.ai-out'); if (o) o.innerHTML = x ? aiQuestionHtml(x) : ''; });
+    const paintAi = () => { const e = aiEv(); app.querySelector('#aipanel').innerHTML = e ? aiPanelHtml(e) : ''; app.querySelector('#aieval').textContent = e ? '✨ Re-evaluate with AI' : '✨ Evaluate with AI'; paintQuestionAi(); refreshPdf(); };
+    app.querySelector('#aieval').onclick = (ev) => runEvaluate(ev.currentTarget, attempt.id, null, async () => { aiList = await Data.listAiEvaluations(attempt.id); paintAi(); });
     const box = app.querySelector('#qs');
     qs.forEach((q, i) => {
       const a = answers[q.key] || {};
@@ -549,9 +635,12 @@
         ${a.answer_text ? `<h4>Your answer</h4>${paras(a.answer_text)}` : ''}
         ${a.code ? `<details><summary>Your code</summary><pre class="code"><code class="language-java">${esc(a.code)}</code></pre></details>` : ''}
         ${a.feedback ? `<h4>Feedback</h4>${paras(a.feedback)}` : ''}</div>`));
+      const aib = el(`<div class="ai-row"><button class="btn ai-btn">✨ Evaluate this question with AI</button><span class="ai-note small muted"></span><div class="ai-out"></div></div>`);
+      aib.querySelector('button').onclick = (ev) => runEvaluate(ev.currentTarget, attempt.id, q.key, async () => { aiList = await Data.listAiEvaluations(attempt.id); paintQuestionAi(); });
+      card.querySelector('.practice-slot').appendChild(aib);
       box.appendChild(card);
     });
-    highlightAll(box);
+    highlightAll(box); paintAi();
     app.querySelector('#reopen').onclick = async () => { await Data.updateAttempt(attempt.id, { status: 'in_progress' }); viewAttempt(attempt.id); };
     app.querySelector('#del').onclick = async () => { if (!confirm('Delete this interview and its answers from your account?')) return; await Data.deleteAttempt(attempt.id); S.attempts = null; location.hash = '#/'; };
   }
@@ -588,7 +677,7 @@
   async function boot() {
     S.user = await Data.user();
     let last = S.user && S.user.id;
-    Data.onAuthChange((u) => { S.user = u; S.attempts = null; if ((u && u.id) !== last) { last = u && u.id; route(); } });
+    Data.onAuthChange((u) => { S.user = u; S.attempts = null; S.ai = null; if ((u && u.id) !== last) { last = u && u.id; route(); } });
     window.addEventListener('hashchange', route);
     route();
   }

@@ -58,6 +58,20 @@
       if (error) throw error; return data;
     }
     async deleteAttempt(id) { const { error } = await this.sb.from('attempts').delete().eq('id', id); if (error) throw error; }
+    async listAiEvaluations(attemptId) {
+      let q = this.sb.from('ai_evaluations').select('*').order('created_at', { ascending: false });
+      if (attemptId) q = q.eq('attempt_id', attemptId);
+      const { data, error } = await q; if (error) throw error; return data;
+    }
+    async evaluate(attemptId, questionKey) {
+      const { data, error } = await this.sb.functions.invoke('evaluate-interview', { body: { attempt_id: attemptId, question_key: questionKey || undefined } });
+      if (error) {
+        let msg = error.message, code = '';
+        try { const j = await error.context.json(); msg = j.message || j.error || msg; code = j.error || ''; } catch (_) {}
+        const e = new Error(msg); e.code = code; throw e;
+      }
+      return data;
+    }
     async upsertAnswer(attemptId, questionKey, patch) {
       const row = { attempt_id: attemptId, question_key: questionKey, ...patch };
       const { data, error } = await this.sb.from('answers').upsert(row, { onConflict: 'attempt_id,question_key' }).select().single();
@@ -92,6 +106,8 @@
     }
     async updateAttempt(id, patch) { const db = this._db(); const a = db.attempts.find(x => x.id === id); Object.assign(a, patch); this._save(db); return a; }
     async deleteAttempt(id) { const db = this._db(); db.attempts = db.attempts.filter(a => a.id !== id); db.answers = db.answers.filter(a => a.attempt_id !== id); this._save(db); }
+    async listAiEvaluations() { return []; }
+    async evaluate() { const e = new Error('AI evaluation needs the Supabase backend (sign in on the live site).'); e.code = 'not_configured'; throw e; }
     async upsertAnswer(attemptId, key, patch) {
       const db = this._db(); let r = db.answers.find(a => a.attempt_id === attemptId && a.question_key === key);
       if (!r) { r = { id: this._id(), attempt_id: attemptId, question_key: key }; db.answers.push(r); }
@@ -110,7 +126,8 @@
     updatePassword: (p) => backend.updatePassword(p), signOut: () => backend.signOut(),
     listAttempts: () => backend.listAttempts(), getAttempt: (id) => backend.getAttempt(id),
     createAttempt: (f) => backend.createAttempt(f), updateAttempt: (id, p) => backend.updateAttempt(id, p),
-    deleteAttempt: (id) => backend.deleteAttempt(id), upsertAnswer: (a, k, p) => backend.upsertAnswer(a, k, p),
+    deleteAttempt: (id) => backend.deleteAttempt(id),
+    listAiEvaluations: (id) => backend.listAiEvaluations(id), evaluate: (a, q) => backend.evaluate(a, q), upsertAnswer: (a, k, p) => backend.upsertAnswer(a, k, p),
 
     /**
      * Import an evaluated interview (e.g. results.json produced after a chat session) into the

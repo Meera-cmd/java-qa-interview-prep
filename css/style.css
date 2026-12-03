@@ -108,3 +108,15 @@ span.mark { padding: 4px 10px; border-radius: 10px; border:1px solid var(--line)
   .tbl th:nth-child(3), .tbl td:nth-child(3), .tbl th:nth-child(4), .tbl td:nth-child(4) { display:none; }
   .timer { font-size: 1.3rem; }
 }
+
+/* AI evaluation */
+.badge.ai { background:#efe9fd; color:#5b3cc4; text-transform:none; }
+.ai-row { margin-top: 10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; } .ai-row .ai-out { flex-basis:100%; } .ai-row.big { margin: 14px 0; }
+.ai-btn { background:#f4efff; border-color:#d3c4fb; color:#4527a0; } .ai-btn:hover { background:#e9defd; }
+.ai-panel, .ai-q { border:1px solid #d3c4fb; background:#faf7ff; border-radius:12px; padding:12px 14px; margin-top:10px; }
+.ai-q p { margin:.35rem 0; } .ai-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:4px; }
+.aiscore { padding:2px 10px; border-radius:999px; } .aiscore.hi { background:#e7f5e9; color:var(--ok); } .aiscore.mid { background:#fff6e0; color:var(--warn); } .aiscore.lo { background:#fdeaea; color:var(--bad); }
+.study { margin:.2rem 0; padding-left: 18px; } .bad-text { color: var(--bad); }
+.spinner { display:inline-block; width:12px; height:12px; border:2px solid #b9a5f2; border-top-color:#5b3cc4; border-radius:50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.chart .dot.ai { stroke:#7c4dff; } .dotkey { display:inline-block; width:10px; height:10px; border-radius:50%; border:3px solid var(--brand2); margin-left:8px; } .dotkey.ai { border-color:#7c4dff; }
