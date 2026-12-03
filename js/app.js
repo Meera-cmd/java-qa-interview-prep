@@ -605,7 +605,7 @@
       <div class="muted small"><a href="#/">Dashboard</a> › ${esc(attempt.title || 'Interview')}</div>
       <h1>${esc(attempt.title || 'Interview')} <span class="muted small">${esc(fmtDateTime(attempt.started_at))}</span></h1>
       <div class="report-grid">
-        <div class="bigstat"><div class="v">${rating != null ? rating.toFixed(1) : '-'}<small>/5</small></div><div class="stars">${stars}</div><div class="k">Overall rating</div></div>
+        <div class="bigstat"><div class="v">${rating != null ? rating.toFixed(1) : '-'}<small>/5</small></div><div class="stars">${stars}</div><div class="k">Self-assessment rating</div></div>
         <div class="bigstat"><div class="v">${attempt.selection_probability ?? '-'}<small>%</small></div><div class="k">Selection probability</div></div>
         <div class="bigstat"><div class="v">${attempt.duration_seconds ? Math.round(attempt.duration_seconds / 60) : '-'}<small>min</small></div><div class="k">Time taken</div></div>
       </div>
