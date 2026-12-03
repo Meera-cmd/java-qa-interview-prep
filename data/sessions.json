@@ -1,0 +1,39 @@
+{
+ "sessions": [
+  {
+   "id": "01",
+   "number": 1,
+   "date": "2026-12-03",
+   "title": "Session 1 - Java for QA Automation (10+ yrs)",
+   "question_count": 12,
+   "tiers": {
+    "easy": 2,
+    "moderate": 4,
+    "difficult": 3,
+    "tricky": 3
+   },
+   "types": {
+    "coding": 4,
+    "theory": 4,
+    "scenario": 4
+   },
+   "topics": [
+    "Collections",
+    "Concurrency",
+    "Exception handling gotchas",
+    "File I/O",
+    "Generics",
+    "HashMap internals",
+    "JVM memory model",
+    "Java 8+ Streams",
+    "Java gotchas",
+    "Reflection and annotations",
+    "Strings"
+   ],
+   "pdf": "pdf/session-01.pdf",
+   "data": "data/session-01.json"
+  }
+ ],
+ "updated": "2026-12-03T12:50:50+05:30",
+ "total_questions": 12
+}

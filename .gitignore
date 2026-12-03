@@ -1,0 +1,7 @@
+# Never commit personal interview data or secrets - this repo is public.
+results*.json
+answers*.md
+*.env
+.env*
+supabase/.temp/
+node_modules/
