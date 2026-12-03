@@ -1,0 +1,125 @@
+{
+ "set_id": "api-05",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 5,
+ "title": "API Testing (Postman & RestAssured) - Day 5: Contracts and schemas",
+ "label": "API Testing (Postman & RestAssured) · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "API versioning and backward compatibility",
+  "Consumer-driven contract testing with Pact",
+  "JSON schema validation",
+  "Status code 200 with an error body"
+ ],
+ "pdf": "pdf/sets/api-05.pdf",
+ "data": "data/sets/api-05.json",
+ "questions": [
+  {
+   "key": "api-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "JSON schema validation",
+   "section": "api",
+   "topic_tags": [
+    "JSON schema validation"
+   ],
+   "question": "What's JSON schema validation in API testing, how do you do it in RestAssured and Postman, and what are its limits?",
+   "interview_answer": "A JSON Schema describes the structure of a response: the types, the required properties, formats (date-time, email, uuid), enums, min and max, array constraints, and whether additional properties are allowed. Validating responses against it catches breaking structural changes (a renamed field, a type change, a missing required field) with a single assertion.\n\n- RestAssured: the `json-schema-validator` module, `body(matchesJsonSchemaInClasspath(\"schemas/order.json\"))`.\n- Postman: `pm.response.to.have.jsonSchema(schema)`, or tv4/Ajv.\n- Generate or derive the schemas from the OpenAPI spec, so they don't drift.\n\nLimits: a schema checks the shape, not the correctness of the values (a total that's well-formed but wrong passes) or the cross-field business rules. Overly loose schemas (no required fields, additional properties allowed everywhere) catch little; overly strict ones break on harmless additions. Pair them with business assertions.",
+   "explanation": "`additionalProperties: false` is a design decision: strict for contract tests of your own API (to catch unexpected data exposure); lenient for consuming third-party APIs (tolerant reader).\n\nValidate the request examples against the schema too, so the documentation stays accurate.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Consumer-driven contract testing with Pact",
+   "section": "api",
+   "topic_tags": [
+    "Consumer-driven contract testing with Pact"
+   ],
+   "question": "What's consumer-driven contract testing, and how does Pact work? When is it better than end-to-end API tests?",
+   "interview_answer": "Contract testing verifies that a consumer (the web app, mobile app or another service) and a provider (an API) agree on the interactions, without deploying them together.\n\nWith Pact:\n1. Consumer tests define the expected interactions (request plus the minimal response fields the consumer actually uses) against a Pact mock server. Running them generates a pact file (the contract).\n2. The contract is published to a Pact Broker (or PactFlow), versioned with the consumer's version and branch.\n3. Provider verification: the provider's CI replays the contract's requests against the real provider (with provider states set up through state handlers, like \"order 42 exists\") and verifies the responses satisfy the contract.\n4. `can-i-deploy` checks in the pipelines ensure that a version is only deployed if it's compatible with the versions of its counterparts in the target environment.\n\nIt beats end-to-end tests for integration checks between services: it's fast, it runs on each service's PR independently, failures are precise (which field broke for which consumer), and no shared environment is needed. End-to-end tests are still needed for a few critical journeys (configuration, networking, real data).",
+   "explanation": "Pact matchers (`like()`, `eachLike()`, regex matchers) make the contracts robust: they assert types and shapes, not exact values.\n\nBi-directional contract testing (PactFlow) compares consumer pacts with the provider's OpenAPI spec, which helps when providers can't run Pact verification.\n\nPitfall: consumers putting too much into contracts (asserting every field), which makes providers unable to change anything. Contracts should contain only what the consumer uses.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "API versioning and backward compatibility",
+   "section": "api",
+   "topic_tags": [
+    "API versioning and backward compatibility"
+   ],
+   "question": "The platform team is releasing v2 of the Orders API while v1 must stay supported for older mobile apps for 12 months. As the QA lead, what's your test strategy?",
+   "interview_answer": "1. Run both suites: keep the v1 regression running against every release (frozen behaviour), and build the v2 suite. Contract tests per consumer and version (the old mobile app's pacts must keep verifying).\n2. Compatibility analysis: diff the OpenAPI specs (openapi-diff or oasdiff in CI) to flag breaking changes in v1 (removed fields, type changes, new required parameters, changed enums) automatically on every PR.\n3. Shared data across versions: an order created through v2 must be readable through v1 (and the reverse) with the correct mapping; new v2-only fields must have safe defaults when created through v1.\n4. Behavioural parity where intended: the same business rules (pricing) through both versions; documented differences tested explicitly.\n5. Deprecation behaviour: deprecation headers (`Deprecation`, `Sunset`) on v1; usage monitoring of v1 traffic to know when it's safe to retire; tests for the eventual retirement (410 Gone).\n6. Old clients in practice: smoke tests with the oldest supported mobile app version against the new backend (device farm), since mobile users don't update quickly.",
+   "explanation": "Expand-and-contract applies to APIs too: add new fields first (non-breaking), migrate the consumers, then remove the old fields in a new major version.\n\nTolerant reader principle for consumers: ignore unknown fields. Test that the mobile apps don't crash on new enum values (a common bug).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Status code 200 with an error body",
+   "section": "api",
+   "topic_tags": [
+    "Status code 200 with an error body"
+   ],
+   "question": "An API returns HTTP 200 with `{\"success\": false, \"error\": \"Insufficient balance\"}` for failed payments. Your tests check only `statusCode(200)` and pass. What's the problem, and how should the tests and the API be improved?",
+   "interview_answer": "The tests give false passes: a failed payment looks successful at the HTTP level, so tests that check only the status code miss failures. Monitoring and clients relying on the status codes miss the errors too, and retry or caching layers may misbehave.\n\nTests: always assert on the business outcome in the body (`success == true`, a payment id present, the status PAID) and verify the side effects (the balance deducted, the order updated), not just the HTTP code.\n\nAPI improvement (raise it with the developers or architects): use semantic HTTP status codes (402, 409 or 422 for business rule failures, 4xx for client errors), with a standard error body (RFC 9457 Problem Details: `type`, `title`, `status`, `detail`), so clients, gateways and monitoring can rely on them. If it can't change (legacy or GraphQL), document it, and make the shared test assertions check the success flag always.",
+   "explanation": "GraphQL commonly returns 200 with an `errors` array for partial failures. Assertions must inspect `errors` and `data` in every GraphQL test.\n\nRFC 9457 (2023) obsoletes RFC 7807 for Problem Details. Mentioning it shows up-to-date knowledge.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "api-01",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 1,
+ "title": "API Testing (Postman & RestAssured) - Day 1: REST and HTTP essentials",
+ "label": "API Testing (Postman & RestAssured) · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "HTTP methods",
+  "PUT vs PATCH semantics trap",
+  "Testing an asynchronous API",
+  "What to test in an API beyond the happy path"
+ ],
+ "pdf": "pdf/sets/api-01.pdf",
+ "data": "data/sets/api-01.json",
+ "questions": [
+  {
+   "key": "api-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "HTTP methods, idempotency and status codes",
+   "section": "api",
+   "topic_tags": [
+    "HTTP methods"
+   ],
+   "question": "Explain the common HTTP methods, which are safe and which are idempotent, and the status codes you'd expect for create, read, update and delete operations, including errors.",
+   "interview_answer": "- GET reads (safe and idempotent).\n- POST creates or performs actions (neither safe nor idempotent by default).\n- PUT replaces a resource fully (idempotent).\n- PATCH updates partially (not guaranteed idempotent).\n- DELETE removes (idempotent: deleting twice leaves the same state, although the second call may return 404).\n- HEAD and OPTIONS are safe.\n\nTypical codes:\n- Create: 201 Created with a Location header (or 200 or 202 for asynchronous processing).\n- Read: 200, or 404 if not found.\n- Update: 200 with a body, or 204 No Content.\n- Delete: 204 (or 200).\n\nErrors: 400 bad request or validation (some APIs use 422), 401 unauthenticated, 403 forbidden (authenticated but not allowed), 404, 405 method not allowed, 409 conflict (duplicates or version conflicts), 415 unsupported media type, 429 too many requests, 500 server error, 502/503/504 gateway or availability problems.",
+   "explanation": "Testing implications: verify the idempotency (repeat a PUT or DELETE and confirm the state is unchanged); POST retries need idempotency keys for payments; 401 vs 403 distinctions matter for security.\n\nCheck the headers too: Content-Type, Location on 201, caching headers, rate-limit headers (`X-RateLimit-Remaining`, `Retry-After` on 429).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "What to test in an API beyond the happy path",
+   "section": "api",
+   "topic_tags": [
+    "What to test in an API beyond the happy path"
+   ],
+   "question": "For a `POST /orders` endpoint, list the test categories and concrete examples you'd automate.",
+   "interview_answer": "- Functional positive: a valid order returns 201, the body matches the request plus server-generated fields (id, status=CREATED, timestamps), and a GET returns the same data.\n- Validation: missing required fields, wrong types, empty items list, quantity 0 or negative, maximum length strings, invalid enum values, extra unknown fields (rejected or ignored, per the spec). Each gives 400 with a clear error code and field.\n- Business rules: out-of-stock items, price tampering (the client sends a price, and the server must ignore it and use the catalogue), coupon validity, order limits.\n- Auth: no token gives 401, an expired token gives 401, another user's cart gives 403 or 404, role restrictions.\n- Idempotency and concurrency: the same Idempotency-Key twice creates one order; parallel requests can't oversell the stock.\n- Contract: the response schema, headers, and the Location header.\n- Side effects: the inventory decremented, an event published (Kafka), an email queued.\n- Non-functional: response time under SLA, rate limiting, payload size limits.",
+   "explanation": "Prioritise by risk: price tampering and authorisation flaws are high-impact security bugs that QA can catch with simple API tests.\n\nUse data-driven tests for the validation matrix (TestNG DataProvider with the field, value and expected error code).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Testing an asynchronous API",
+   "section": "api",
+   "topic_tags": [
+    "Testing an asynchronous API"
+   ],
+   "question": "`POST /reports` returns 202 Accepted with a `jobId`, and the report is generated asynchronously (it takes 5 seconds to 2 minutes). Then `GET /reports/{jobId}` shows the status (PENDING, RUNNING, DONE, FAILED) and a download URL. How do you automate tests for this?",
+   "interview_answer": "1. Submit and assert 202, the jobId format, and a Location or status URL in the headers.\n2. Poll the status with a bounded wait: Awaitility in Java (`await().atMost(3, MINUTES).pollInterval(2, SECONDS).until(() -> status(jobId), in(DONE, FAILED))`), never fixed sleeps.\n3. Assert the final state is DONE, then download and validate the report content (parse it and compare with the expected data).\n4. Negative paths: invalid parameters are rejected synchronously (400); a job that fails (trigger a failure through test data or a fault-injection flag) reaches FAILED with an error reason; an unknown jobId gives 404; another user's jobId gives 403 or 404.\n5. State machine checks: the status transitions only in valid orders (no DONE back to RUNNING).\n6. Concurrency and limits: many jobs submitted at once are queued fairly, and limits are applied (429).\n7. Webhook or callback variant: run a local or mock HTTP receiver (WireMock, MockServer) to capture the callback and verify its payload and signature.",
+   "explanation": "Awaitility gives readable polling with timeouts and ignored exceptions. Make the polling interval respect the API's `Retry-After` hints.\n\nTimeouts should reflect the SLA: if the spec says 95% within 60 seconds, track the durations across runs too.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "PUT vs PATCH semantics trap",
+   "section": "api",
+   "topic_tags": [
+    "PUT vs PATCH semantics trap"
+   ],
+   "question": "A user profile has `name`, `email` and `phone`. A client sends `PUT /users/7` with only `{\"name\": \"Meera\"}`. What should happen per REST semantics, and what bug do you often find? How would you test it?",
+   "interview_answer": "Per HTTP semantics, PUT replaces the entire resource representation, so missing fields would be cleared (set to null or default) or the request rejected as incomplete (400), depending on the API's contract. PATCH with `{\"name\":\"Meera\"}` updates only the name.\n\nCommon bugs: the API implements PUT as a partial update (inconsistent with the spec and the documentation), or PATCH accidentally nulls the unspecified fields (deserialising into a full object with nulls and saving it), causing data loss of email or phone.\n\nTest: create a user with all the fields; send a PUT with a subset and verify the behaviour matches the documented contract; send a PATCH with one field and GET to verify the other fields are unchanged; PATCH with an explicit null (`{\"phone\": null}`) should clear only the phone if the API supports JSON Merge Patch (RFC 7396).",
+   "explanation": "JSON Merge Patch (RFC 7396) vs JSON Patch (RFC 6902, operations like `[{\"op\":\"replace\",\"path\":\"/name\",\"value\":\"Meera\"}]`): know both, and check which the API claims.\n\nData loss bugs from PATCH are severe and easy to miss when tests only check the updated field.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

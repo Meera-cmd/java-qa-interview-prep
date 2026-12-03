@@ -1,0 +1,125 @@
+{
+ "set_id": "api-06",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 6,
+ "title": "API Testing (Postman & RestAssured) - Day 6: Performance, reliability and mocking",
+ "label": "API Testing (Postman & RestAssured) · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "API performance testing basics",
+  "Mocking dependencies in API tests",
+  "Testing rate limiting",
+  "Testing retries"
+ ],
+ "pdf": "pdf/sets/api-06.pdf",
+ "data": "data/sets/api-06.json",
+ "questions": [
+  {
+   "key": "api-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Mocking dependencies in API tests",
+   "section": "api",
+   "topic_tags": [
+    "Mocking dependencies in API tests"
+   ],
+   "question": "When and how do you mock downstream dependencies in API testing? Compare WireMock, MockServer and Postman mock servers.",
+   "interview_answer": "When: a third-party API is slow, costly, unstable or rate-limited; the error paths can't be triggered on demand (timeouts, 500s, specific error codes); dependencies aren't built yet (develop in parallel against the contract); deterministic tests are needed in the PR pipelines.\n\nHow: point the service under test at the mock's URL through configuration, and set the stubs per test or scenario.\n- WireMock: Java-native (JUnit 5 extension) or standalone or Docker; request matching, response templating, faults and delays, stateful scenarios, record and playback, verification of the requests received. The most common choice for Java teams.\n- MockServer: similar, with strong expectation and verification APIs and a proxy mode.\n- Postman mock servers: quick cloud mocks from collection examples. Good for front-end prototyping and demos, less suited to controlled automated test scenarios.\n\nKeep the mocks honest with contract tests or periodic recording against the real API.",
+   "explanation": "Verification is as important as stubbing: assert that your service called the dependency with the right payload (`verify(postRequestedFor(urlEqualTo(\"/sms\")).withRequestBody(matchingJsonPath(\"$.to\", equalTo(\"+9198...\"))))`).\n\nFault injection: `withFault(Fault.CONNECTION_RESET_BY_PEER)`, `withFixedDelay(5000)` to test timeouts and retries.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "API performance testing basics",
+   "section": "api",
+   "topic_tags": [
+    "API performance testing basics"
+   ],
+   "question": "How would you performance-test a critical API (for example `GET /search`)? Which tools and metrics, and how do you integrate it into CI?",
+   "interview_answer": "1. Define the goals with the business and SRE: the expected load (peak requests per second, for example a sale day at 3× normal), SLOs (p95 < 300 ms, p99 < 800 ms, error rate < 0.1%).\n2. Tools: k6 (JavaScript, developer-friendly, thresholds for CI), Gatling (Scala or Java DSL, great reports), JMeter (GUI plus CLI, a large plugin ecosystem), Locust (Python).\n3. Test types: load (expected peak), stress (find the breaking point), spike (sudden surges), soak (hours, for leaks), and capacity tests for scaling decisions.\n4. Realism: production-like data volumes, a realistic mix of queries (from logs), think times, warmed caches vs cold, and an environment sized like production (or scaled results with caution).\n5. Metrics: latency percentiles (not averages), throughput, error rates, plus server-side metrics (CPU, memory, DB, GC) through APM tools to find bottlenecks.\n6. CI: a short performance smoke on every merge with thresholds (k6 `thresholds` fail the build), and full load tests nightly or before releases, with the trends tracked.",
+   "explanation": "Percentiles matter: an average of 200 ms can hide a p99 of 3 seconds that hurts real users.\n\nCoordinated omission: some tools under-report latency when the system slows down. k6 and Gatling (open models) handle arrival rates better than closed-loop models.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Testing retries, timeouts and circuit breakers",
+   "section": "api",
+   "topic_tags": [
+    "Testing retries"
+   ],
+   "question": "The Orders service calls the Payment service with a 2-second timeout, 2 retries with backoff, and a circuit breaker (Resilience4j). How do you test that this resilience logic actually works?",
+   "interview_answer": "Use a controllable fake for the Payment service (WireMock in Docker or Testcontainers, or Toxiproxy between the services) and test each behaviour:\n1. Timeout: the payment stub delays 3 seconds, so Orders gives up at about 2 seconds per attempt; assert the response time bounds and the error response to the client (503 or a pending status, per the design).\n2. Retries: the stub fails twice with 503, then succeeds (a WireMock scenario). Assert the order succeeds, and verify exactly 3 calls were made (the WireMock request journal). Check that non-retryable errors (400 or 402 declined) aren't retried.\n3. Idempotency during retries: the retried payment calls carry the same idempotency key, so the provider doesn't double-charge (verify the header on all attempts).\n4. Circuit breaker: generate failures above the threshold, and assert the breaker opens (fast failures without calling Payment, so the call count stops increasing), then half-open after the wait duration with a trial call, and closed after successes. Check the fallback behaviour and its messaging.\n5. Observability: metrics and alerts fire (breaker state changes logged, the retry counters in Prometheus).",
+   "explanation": "Resilience4j exposes the breaker state through Actuator endpoints in Spring Boot. Tests can assert the state transitions directly in component tests.\n\nThe danger to find: a retry storm (retries multiplied across layers, overwhelming a struggling service). Test that the client-side retries plus the gateway retries don't multiply.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Testing rate limiting",
+   "section": "api",
+   "topic_tags": [
+    "Testing rate limiting"
+   ],
+   "question": "The API promises \"100 requests per minute per API key\". How do you test rate limiting correctly, and what mistakes make such tests flaky or wrong?",
+   "interview_answer": "Test design:\n1. Use a dedicated API key (don't share it with other tests).\n2. Send 100 requests within the window and expect them all to succeed; request 101 should give 429 Too Many Requests with a `Retry-After` header (and usually `X-RateLimit-Limit`/`Remaining`/`Reset` headers that decrease correctly).\n3. After waiting for the reset (per `Retry-After`), requests succeed again.\n4. Isolation: a different key isn't affected by the first key's limit.\n5. Check the algorithm semantics from the docs (fixed window vs sliding window vs token bucket), because they behave differently at the window boundaries.\n\nMistakes: running in parallel with other tests using the same key; assuming a fixed window when it's sliding (or a token bucket allowing bursts); multiple gateway instances with local counters (limits per instance, giving inconsistent results); timing assumptions with slow request sending (the window moves while you send); and running them against shared environments, disrupting others. Keep these tests in a separate, serialised group.",
+   "explanation": "Security angle: verify the limits on the sensitive endpoints (login, OTP, password reset) to prevent brute force, and that the limits can't be bypassed by changing headers like `X-Forwarded-For`.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "set_id": "api-04",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 4,
+ "title": "API Testing (Postman & RestAssured) - Day 4: Authentication and security",
+ "label": "API Testing (Postman & RestAssured) · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "401 vs 403 vs 404 for unauthorised access",
+  "API authentication types",
+  "API security testing as a QA lead",
+  "Pure-Java core"
+ ],
+ "pdf": "pdf/sets/api-04.pdf",
+ "data": "data/sets/api-04.json",
+ "questions": [
+  {
+   "key": "api-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "API authentication types",
+   "section": "api",
+   "topic_tags": [
+    "API authentication types"
+   ],
+   "question": "Describe the common API authentication mechanisms (API keys, Basic, OAuth 2.0 flows, JWT), and how you handle each in RestAssured and Postman.",
+   "interview_answer": "- API key: a header (`x-api-key`) or query parameter. RestAssured: `.header(\"x-api-key\", key)`; Postman: the API Key auth type.\n- Basic: base64 of user:password over HTTPS. RestAssured: `.auth().preemptive().basic(u, p)`; Postman: Basic Auth.\n- OAuth 2.0: client credentials (service-to-service), authorisation code with PKCE (user login through a browser), refresh tokens. In tests, get tokens through the token endpoint (client credentials, or a test-only password grant where allowed), cache them until expiry, and send `Authorization: Bearer <token>` (RestAssured `.auth().oauth2(token)`). Postman has an OAuth 2.0 helper with token management.\n- JWT: a signed token (header.payload.signature) with claims (sub, roles, exp). Often the OAuth access token format. Tests decode the claims to verify roles and expiry, and craft invalid tokens for negative tests (expired, wrong signature, alg=none).\n- mTLS: client certificates (RestAssured `keyStore` and trust store config).",
+   "explanation": "Negative tests matter: missing token (401), malformed token, expired token, token for the wrong audience or issuer, insufficient scope (403), revoked token after logout.\n\nNever log full tokens. Mask them in the RestAssured filters.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: JWT claims inspector for tests",
+   "section": "api",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "Write `JwtInspector.claims(String jwt)`, which decodes a JWT's payload (base64url, no signature verification) into a `Map<String,String>` using simple parsing of flat JSON (string and number values only), and `JwtInspector.problems(String jwt, long nowEpochSec, String requiredRole)`, which returns a list of issues: \"malformed token\" (not 3 parts or undecodable), \"alg none not allowed\" (header alg is \"none\"), \"expired\" (exp ≤ now), \"not yet valid\" (nbf > now), and \"missing role X\" (the `role` claim isn't equal to the required role). Tests use this to assert the tokens your auth service issues.",
+   "interview_answer": "Split on '.', expecting exactly 3 parts. Decode the header and payload with `Base64.getUrlDecoder()` (base64url without padding is fine for Java's URL decoder). Parse the flat JSON with a small regex for `\"key\":\"string\"` or `\"key\":number` pairs. That's sufficient for test-side inspection of flat claims; production code should use a JWT library (jjwt, nimbus-jose-jwt) and verify signatures. Then check alg, exp, nbf and role in order, collecting all the problems.",
+   "explanation": "Why test JWTs: auth bugs are high-severity. Common findings: excessively long expiry, missing `exp`, roles in the token not matching the user's real permissions, the `alg: none` acceptance vulnerability, sensitive data (personal data) in the payload (a JWT is encoded, not encrypted).\n\nSignature verification belongs in the API under test. Negative tests send tampered tokens (change the role claim and keep the old signature) and expect 401.\n\nA real JSON parser (Jackson) would handle nested claims. The regex is acceptable here for flat test fixtures.",
+   "solution_code": "import java.nio.charset.StandardCharsets;\nimport java.util.*;\nimport java.util.regex.*;\n\npublic class JwtInspector {\n    private static final Pattern PAIR =\n        Pattern.compile(\"\\\"([A-Za-z0-9_]+)\\\"\\\\s*:\\\\s*(\\\"([^\\\"]*)\\\"|(-?\\\\d+))\");\n\n    static Map<String, String> parseFlat(String json) {\n        Map<String, String> m = new LinkedHashMap<>();\n        Matcher mt = PAIR.matcher(json);\n        while (mt.find()) m.put(mt.group(1), mt.group(3) != null ? mt.group(3) : mt.group(4));\n        return m;\n    }\n\n    static String decode(String part) {\n        return new String(Base64.getUrlDecoder().decode(part), StandardCharsets.UTF_8);\n    }\n\n    public static Map<String, String> claims(String jwt) {\n        String[] p = jwt.split(\"\\\\.\", -1);\n        if (p.length != 3) throw new IllegalArgumentException(\"malformed token\");\n        return parseFlat(decode(p[1]));\n    }\n\n    public static List<String> problems(String jwt, long nowEpochSec, String requiredRole) {\n        List<String> out = new ArrayList<>();\n        String[] p = jwt == null ? new String[0] : jwt.split(\"\\\\.\", -1);\n        Map<String, String> header, payload;\n        try {\n            if (p.length != 3) throw new IllegalArgumentException();\n            header = parseFlat(decode(p[0]));\n            payload = parseFlat(decode(p[1]));\n        } catch (RuntimeException e) {\n            out.add(\"malformed token\");\n            return out;                                   // nothing else is meaningful\n        }\n        if (\"none\".equalsIgnoreCase(header.getOrDefault(\"alg\", \"\"))) out.add(\"alg none not allowed\");\n        String exp = payload.get(\"exp\");\n        if (exp == null || Long.parseLong(exp) <= nowEpochSec) out.add(\"expired\");   // missing exp treated as invalid\n        String nbf = payload.get(\"nbf\");\n        if (nbf != null && Long.parseLong(nbf) > nowEpochSec) out.add(\"not yet valid\");\n        if (requiredRole != null && !requiredRole.equals(payload.get(\"role\"))) out.add(\"missing role \" + requiredRole);\n        return out;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(n) in the token length.",
+   "sources": [],
+   "test_harness": "import java.nio.charset.StandardCharsets;\nimport java.util.*;\n\npublic class JwtHarness {\n    static int fails = 0;\n    static void check(String name, boolean cond) { if (!cond) { fails++; System.out.println(\"FAIL  \" + name); } else System.out.println(\"ok    \" + name); }\n    static String b64(String s) { return Base64.getUrlEncoder().withoutPadding().encodeToString(s.getBytes(StandardCharsets.UTF_8)); }\n    static String jwt(String header, String payload) { return b64(header) + \".\" + b64(payload) + \".c2lnbmF0dXJl\"; }\n    public static void main(String[] args) {\n        long now = 1_800_000_000L;\n        String good = jwt(\"{\\\"alg\\\":\\\"RS256\\\",\\\"typ\\\":\\\"JWT\\\"}\", \"{\\\"sub\\\":\\\"u-42\\\",\\\"role\\\":\\\"ADMIN\\\",\\\"exp\\\":\" + (now + 600) + \",\\\"nbf\\\":\" + (now - 10) + \"}\");\n        Map<String, String> c = JwtInspector.claims(good);\n        check(\"claims decoded: sub=\" + c.get(\"sub\"), \"u-42\".equals(c.get(\"sub\")) && \"ADMIN\".equals(c.get(\"role\")));\n        check(\"valid admin token has no problems\", JwtInspector.problems(good, now, \"ADMIN\").isEmpty());\n        check(\"role mismatch reported\", JwtInspector.problems(good, now, \"SUPERUSER\").equals(List.of(\"missing role SUPERUSER\")));\n        String expired = jwt(\"{\\\"alg\\\":\\\"HS256\\\"}\", \"{\\\"role\\\":\\\"AGENT\\\",\\\"exp\\\":\" + now + \"}\");\n        check(\"exp == now is expired\", JwtInspector.problems(expired, now, \"AGENT\").equals(List.of(\"expired\")));\n        String none = jwt(\"{\\\"alg\\\":\\\"none\\\"}\", \"{\\\"role\\\":\\\"ADMIN\\\",\\\"exp\\\":\" + (now + 5) + \",\\\"nbf\\\":\" + (now + 60) + \"}\");\n        System.out.println(JwtInspector.problems(none, now, \"ADMIN\"));\n        check(\"alg none + not yet valid\", JwtInspector.problems(none, now, \"ADMIN\").equals(List.of(\"alg none not allowed\", \"not yet valid\")));\n        check(\"missing exp treated as expired\", JwtInspector.problems(jwt(\"{\\\"alg\\\":\\\"RS256\\\"}\", \"{\\\"role\\\":\\\"ADMIN\\\"}\"), now, null).equals(List.of(\"expired\")));\n        check(\"two parts is malformed\", JwtInspector.problems(\"abc.def\", now, null).equals(List.of(\"malformed token\")));\n        check(\"garbage base64 is malformed\", JwtInspector.problems(\"%%%.###.sig\", now, null).equals(List.of(\"malformed token\")));\n        check(\"null is malformed\", JwtInspector.problems(null, now, null).equals(List.of(\"malformed token\")));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "JwtHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.nio.charset.StandardCharsets;\nimport java.util.*;\nimport java.util.regex.*;\n\npublic class JwtInspector {\n    private static final Pattern PAIR =\n        Pattern.compile(\"\\\"([A-Za-z0-9_]+)\\\"\\\\s*:\\\\s*(\\\"([^\\\"]*)\\\"|(-?\\\\d+))\");\n\n    static Map<String, String> parseFlat(String json) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    static String decode(String part) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static Map<String, String> claims(String jwt) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static List<String> problems(String jwt, long nowEpochSec, String requiredRole) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "api-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "API security testing as a QA lead",
+   "section": "api",
+   "topic_tags": [
+    "API security testing as a QA lead"
+   ],
+   "question": "Your company has no dedicated security team for a new public REST API. As the QA lead, how do you build an API security testing practice?",
+   "interview_answer": "1. Use the OWASP API Security Top 10 (2023) as the backbone:\n   - API1 BOLA: user A accessing user B's objects by changing ids.\n   - API2 broken authentication: token handling, brute force, weak reset flows.\n   - API3 broken object property-level authorisation: mass assignment (sending `\"role\":\"ADMIN\"` in an update), and excessive data exposure in responses.\n   - API4 unrestricted resource consumption: rate limits, pagination limits, payload sizes.\n   - API5 broken function-level authorisation: admin endpoints callable by normal users.\n   - API6 unrestricted access to sensitive business flows: bot abuse of coupons or sign-ups.\n   - API7 SSRF: URL parameters fetching internal resources.\n   - API8 security misconfiguration: CORS, verbose errors, missing security headers.\n   - API9 improper inventory management: old versions (v1) still exposed.\n   - API10 unsafe consumption of third-party APIs.\n2. Automate the checks in the regression suite: authorisation matrix tests per role and per object ownership, mass-assignment tests, rate-limit tests, injection payloads in the parameters (SQL, NoSQL, command), schema strictness (unknown fields rejected), error message hygiene (no stack traces).\n3. DAST in CI: OWASP ZAP API scan using the OpenAPI spec (baseline on PRs, full scan nightly) with triage of the results.\n4. Dependency and secret scanning (SCA, Gitleaks), together with the developers.\n5. Periodic external pen tests before major launches; threat modelling sessions with the architects.\n6. Track the findings as bugs with severity, and the time to fix.",
+   "explanation": "BOLA is the most common and impactful API vulnerability. Every endpoint with an id needs an ownership test with a second user's token.\n\nMass assignment test: `PATCH /users/me {\"name\":\"x\",\"isAdmin\":true}`, then verify that isAdmin is unchanged.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "401 vs 403 vs 404 for unauthorised access",
+   "section": "api",
+   "topic_tags": [
+    "401 vs 403 vs 404 for unauthorised access"
+   ],
+   "question": "User A requests `GET /orders/9001`, which belongs to user B. Should the API return 403 or 404? What should your test assert, and why does it matter?",
+   "interview_answer": "Both can be valid design choices. 403 says \"it exists but you can't access it\"; 404 hides the existence of the resource, which prevents enumeration (attackers learning which ids exist). Many security-conscious APIs return 404 for objects the caller doesn't own. What matters is: the data is never returned; the behaviour is consistent across endpoints and matches the documented contract; and there's no information leakage in the error message (\"order belongs to user X\").\n\n401 is only for missing or invalid authentication (no token, or an expired one), not for authorisation failures.\n\nTest: with B's order id and A's valid token, assert the documented status (403 or 404), no order data in the body, and the same response for non-existent ids (if 404 is chosen), so enumeration isn't possible. Test it for all the methods (GET, PUT, PATCH, DELETE) and the nested resources (`/orders/9001/invoice`).",
+   "explanation": "Timing differences between \"exists but forbidden\" and \"doesn't exist\" can also leak information. That's an advanced check worth mentioning.\n\nConsistency is key: inconsistent handling across endpoints often reveals that some endpoint forgot the ownership check altogether.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

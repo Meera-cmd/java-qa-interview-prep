@@ -2971,9 +2971,451 @@
      "data": "data/sets/webauto-07.json"
     }
    ]
+  },
+  {
+   "id": "api",
+   "name": "API Testing (Postman & RestAssured)",
+   "icon": "🔌",
+   "blurb": "REST fundamentals, Postman collections and Newman, RestAssured specs, auth, schema and contract testing, API security.",
+   "order": 14,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "api-01",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 1,
+     "title": "API Testing (Postman & RestAssured) - Day 1: REST and HTTP essentials",
+     "label": "API Testing (Postman & RestAssured) · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "HTTP methods",
+      "PUT vs PATCH semantics trap",
+      "Testing an asynchronous API",
+      "What to test in an API beyond the happy path"
+     ],
+     "pdf": "pdf/sets/api-01.pdf",
+     "data": "data/sets/api-01.json"
+    },
+    {
+     "set_id": "api-02",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 2,
+     "title": "API Testing (Postman & RestAssured) - Day 2: Postman and Newman",
+     "label": "API Testing (Postman & RestAssured) · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Postman collections",
+      "Postman pre-request scripts and token expiry",
+      "Postman test scripts",
+      "Running Postman collections in CI with Newman"
+     ],
+     "pdf": "pdf/sets/api-02.pdf",
+     "data": "data/sets/api-02.json"
+    },
+    {
+     "set_id": "api-03",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 3,
+     "title": "API Testing (Postman & RestAssured) - Day 3: RestAssured framework design",
+     "label": "API Testing (Postman & RestAssured) · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Comparing JSON numbers and money",
+      "Request/response specifications and filters",
+      "RestAssured basics",
+      "Validating a complex JSON response"
+     ],
+     "pdf": "pdf/sets/api-03.pdf",
+     "data": "data/sets/api-03.json"
+    },
+    {
+     "set_id": "api-04",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 4,
+     "title": "API Testing (Postman & RestAssured) - Day 4: Authentication and security",
+     "label": "API Testing (Postman & RestAssured) · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "401 vs 403 vs 404 for unauthorised access",
+      "API authentication types",
+      "API security testing as a QA lead",
+      "Pure-Java core"
+     ],
+     "pdf": "pdf/sets/api-04.pdf",
+     "data": "data/sets/api-04.json"
+    },
+    {
+     "set_id": "api-05",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 5,
+     "title": "API Testing (Postman & RestAssured) - Day 5: Contracts and schemas",
+     "label": "API Testing (Postman & RestAssured) · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "API versioning and backward compatibility",
+      "Consumer-driven contract testing with Pact",
+      "JSON schema validation",
+      "Status code 200 with an error body"
+     ],
+     "pdf": "pdf/sets/api-05.pdf",
+     "data": "data/sets/api-05.json"
+    },
+    {
+     "set_id": "api-06",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 6,
+     "title": "API Testing (Postman & RestAssured) - Day 6: Performance, reliability and mocking",
+     "label": "API Testing (Postman & RestAssured) · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "API performance testing basics",
+      "Mocking dependencies in API tests",
+      "Testing rate limiting",
+      "Testing retries"
+     ],
+     "pdf": "pdf/sets/api-06.pdf",
+     "data": "data/sets/api-06.json"
+    },
+    {
+     "set_id": "api-07",
+     "kind": "topic",
+     "topic": "api",
+     "topic_name": "API Testing (Postman & RestAssured)",
+     "day": 7,
+     "title": "API Testing (Postman & RestAssured) - Day 7: API test strategy for leads",
+     "label": "API Testing (Postman & RestAssured) · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 2,
+      "scenario": 2,
+      "locator": 0
+     },
+     "topics": [
+      "API testing in the test pyramid",
+      "Building an API automation framework from scratch",
+      "GraphQL API testing",
+      "Testing event-driven side effects"
+     ],
+     "pdf": "pdf/sets/api-07.pdf",
+     "data": "data/sets/api-07.json"
+    }
+   ]
   }
  ],
- "combined": null,
- "total_questions": 378,
- "updated": "2026-12-03T19:05:37+05:30"
+ "combined": {
+  "id": "combined",
+  "name": "Combined 1-hour Interview",
+  "icon": "🎯",
+  "blurb": "A full mock interview for a 7-10 year Lead Automation Tester across all topics, every alternate day.",
+  "order": 99,
+  "minutes": 60,
+  "days": [
+   {
+    "set_id": "combined-01",
+    "kind": "combined",
+    "topic": "combined",
+    "topic_name": "Combined 1-hour Interview",
+    "day": 1,
+    "title": "Combined 1-hour interview #1: Mock interview A: e-commerce platform lead",
+    "label": "Combined 1-hour interview #1",
+    "minutes": 60,
+    "question_count": 12,
+    "tiers": {
+     "easy": 3,
+     "moderate": 6,
+     "difficult": 2,
+     "tricky": 1
+    },
+    "types": {
+     "coding": 1,
+     "theory": 7,
+     "scenario": 3,
+     "locator": 1
+    },
+    "topics": [
+     "AI",
+     "API",
+     "BDD",
+     "Docker",
+     "Git",
+     "Introduce your framework",
+     "Java",
+     "Jenkins",
+     "Manual",
+     "Selenium",
+     "TestNG",
+     "Testing a flash sale"
+    ],
+    "pdf": "pdf/sets/combined-01.pdf",
+    "data": "data/sets/combined-01.json",
+    "sections": [
+     "ai",
+     "api",
+     "bdd",
+     "docker",
+     "frameworks",
+     "git",
+     "java",
+     "jenkins",
+     "lead",
+     "manual",
+     "selenium",
+     "testng"
+    ]
+   },
+   {
+    "set_id": "combined-02",
+    "kind": "combined",
+    "topic": "combined",
+    "topic_name": "Combined 1-hour Interview",
+    "day": 2,
+    "title": "Combined 1-hour interview #2: Mock interview B: fintech payments lead",
+    "label": "Combined 1-hour interview #2",
+    "minutes": 60,
+    "question_count": 12,
+    "tiers": {
+     "easy": 3,
+     "moderate": 6,
+     "difficult": 3,
+     "tricky": 0
+    },
+    "types": {
+     "coding": 1,
+     "theory": 7,
+     "scenario": 4,
+     "locator": 0
+    },
+    "topics": [
+     "AI",
+     "API",
+     "BDD",
+     "Docker/K8s",
+     "Frameworks",
+     "Java",
+     "Jenkins",
+     "Jira",
+     "Manual + Lead",
+     "Selenium",
+     "TestNG"
+    ],
+    "pdf": "pdf/sets/combined-02.pdf",
+    "data": "data/sets/combined-02.json",
+    "sections": [
+     "ai",
+     "api",
+     "bdd",
+     "docker",
+     "frameworks",
+     "java",
+     "jenkins",
+     "jira",
+     "manual",
+     "selenium",
+     "testng"
+    ]
+   },
+   {
+    "set_id": "combined-03",
+    "kind": "combined",
+    "topic": "combined",
+    "topic_name": "Combined 1-hour Interview",
+    "day": 3,
+    "title": "Combined 1-hour interview #3: Mock interview C: SaaS platform automation architect",
+    "label": "Combined 1-hour interview #3",
+    "minutes": 60,
+    "question_count": 12,
+    "tiers": {
+     "easy": 2,
+     "moderate": 8,
+     "difficult": 2,
+     "tricky": 0
+    },
+    "types": {
+     "coding": 1,
+     "theory": 7,
+     "scenario": 4,
+     "locator": 0
+    },
+    "topics": [
+     "AI",
+     "API",
+     "BDD",
+     "Docker/K8s",
+     "Frameworks",
+     "Git",
+     "Java",
+     "Jenkins",
+     "Manual",
+     "Selenium",
+     "TestNG vs JUnit 5 quick comparison"
+    ],
+    "pdf": "pdf/sets/combined-03.pdf",
+    "data": "data/sets/combined-03.json",
+    "sections": [
+     "ai",
+     "api",
+     "bdd",
+     "docker",
+     "frameworks",
+     "git",
+     "java",
+     "jenkins",
+     "manual",
+     "selenium",
+     "testng"
+    ]
+   },
+   {
+    "set_id": "combined-04",
+    "kind": "combined",
+    "topic": "combined",
+    "topic_name": "Combined 1-hour Interview",
+    "day": 4,
+    "title": "Combined 1-hour interview #4: Mock interview D: QA manager-track lead",
+    "label": "Combined 1-hour interview #4",
+    "minutes": 60,
+    "question_count": 12,
+    "tiers": {
+     "easy": 2,
+     "moderate": 8,
+     "difficult": 2,
+     "tricky": 0
+    },
+    "types": {
+     "coding": 1,
+     "theory": 8,
+     "scenario": 3,
+     "locator": 0
+    },
+    "topics": [
+     "API + AI",
+     "BDD",
+     "Docker",
+     "Git",
+     "Java",
+     "Jenkins",
+     "Jira",
+     "Lead",
+     "Manual",
+     "Selenium",
+     "TestNG"
+    ],
+    "pdf": "pdf/sets/combined-04.pdf",
+    "data": "data/sets/combined-04.json",
+    "sections": [
+     "ai",
+     "bdd",
+     "docker",
+     "git",
+     "java",
+     "jenkins",
+     "jira",
+     "lead",
+     "manual",
+     "selenium",
+     "testng"
+    ]
+   }
+  ]
+ },
+ "total_questions": 454,
+ "updated": "2026-12-03T19:15:01+05:30"
 }

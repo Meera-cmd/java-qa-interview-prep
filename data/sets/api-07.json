@@ -1,0 +1,125 @@
+{
+ "set_id": "api-07",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 7,
+ "title": "API Testing (Postman & RestAssured) - Day 7: API test strategy for leads",
+ "label": "API Testing (Postman & RestAssured) · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 2,
+  "scenario": 2,
+  "locator": 0
+ },
+ "topics": [
+  "API testing in the test pyramid",
+  "Building an API automation framework from scratch",
+  "GraphQL API testing",
+  "Testing event-driven side effects"
+ ],
+ "pdf": "pdf/sets/api-07.pdf",
+ "data": "data/sets/api-07.json",
+ "questions": [
+  {
+   "key": "api-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "API testing in the test pyramid",
+   "section": "api",
+   "topic_tags": [
+    "API testing in the test pyramid"
+   ],
+   "question": "Why do many leads push for \"API-first\" test automation, and what should still be covered at the UI level?",
+   "interview_answer": "API tests are faster (milliseconds vs seconds), more stable (no rendering or timing issues), easier to set up data with, and closer to the business logic. They can cover many combinations of rules cheaply and run on every PR. They also expose backend bugs precisely, before the UI exists.\n\nStill at the UI level: critical user journeys end to end (to prove that the integration of the front end and backend works); front-end logic (client-side validation, rendering of data, state handling); cross-browser and responsive behaviour; accessibility; and visual correctness.\n\nA healthy ratio might be many unit tests, a large API and integration layer, a modest UI layer (tens to low hundreds of tests).",
+   "explanation": "Common anti-pattern: UI tests verifying every validation message combination. Move those to API tests plus a few UI checks of the message display.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "GraphQL API testing",
+   "section": "api",
+   "topic_tags": [
+    "GraphQL API testing"
+   ],
+   "question": "Your team moves some endpoints from REST to GraphQL. What changes in your API testing approach, and how do you test GraphQL with RestAssured or Postman?",
+   "interview_answer": "Differences: a single endpoint (`POST /graphql`) with queries and mutations in the body; clients choose the fields (over- and under-fetching are solved, but the test combinations grow); errors are often returned with HTTP 200 in an `errors` array; schema introspection; nested resolvers (N+1 performance problems); and authorisation at the field and resolver level.\n\nTesting: send `{\"query\": \"...\", \"variables\": {...}}` as JSON through RestAssured (`body(Map.of(\"query\", q, \"variables\", vars))`) and assert on `data.order.status` plus `errors` being absent; Postman has native GraphQL support (schema-aware query editing). Add schema checks (breaking changes through schema diffing: graphql-inspector), authorisation per field (a Viewer can't query `customer.email`), depth and complexity limits (deeply nested queries rejected, to prevent DoS), introspection disabled in production if that's the policy, and performance of nested queries (the N+1 problem).",
+   "explanation": "Always assert on `errors`: a 200 response with errors means a failure.\n\nPersisted queries (allow-listed query hashes) are a security hardening measure. Test that arbitrary queries are rejected in production if configured.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Building an API automation framework from scratch",
+   "section": "api",
+   "topic_tags": [
+    "Building an API automation framework from scratch"
+   ],
+   "question": "You're asked to build the API automation framework for a new platform (20 microservices, OAuth, Kafka events, Postgres). Describe your architecture and roadmap.",
+   "interview_answer": "Architecture:\n- Java 17, Maven, JUnit 5 or TestNG, RestAssured, Jackson, AssertJ, Awaitility, Allure.\n- Layers: config (environment profiles, vault secrets); auth (a token manager with caching and refresh, per role); service clients (one per service, generated from OpenAPI where possible, with typed models); data builders and factories (unique test data, cleanup registry); assertions and helpers (schema validation, business assertions, BigDecimal money comparison); messaging helpers (a Kafka consumer utility to assert the events published, with filtering by correlation id); DB helpers (read-only queries to verify state, where allowed).\n- Test types: functional per service, cross-service flows, contract tests (Pact), security checks (authorisation matrix), and performance (a separate k6/Gatling repo reusing the data).\n\nRoadmap:\n- Month 1: the skeleton, CI integration, auth, two pilot services, reporting.\n- Months 2–3: cover the critical services and flows; the contract testing rollout; the PR gating.\n- Months 4–6: the remaining services, the security suite, the performance baseline, dashboards, documentation and onboarding.",
+   "explanation": "Cross-cutting: correlation ids on every request (traceable in the logs), parallel-safe design, a fixed retry policy only for infrastructure, an environment health check before the suites.\n\nSuccess metrics: PR feedback under 10 minutes, coverage of the critical endpoints, flakiness under 1%, and escaped API defects trending down.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Testing event-driven side effects",
+   "section": "api",
+   "topic_tags": [
+    "Testing event-driven side effects"
+   ],
+   "question": "`POST /orders` returns 201, and asynchronously the service publishes an `OrderCreated` event to Kafka, which triggers an email and an inventory reservation. How do you test these side effects reliably, without flaky sleeps?",
+   "interview_answer": "1. Correlate: put a unique correlation id (or use the order id) in the request, so you can find the related events among the others.\n2. Consume and assert the event: a test Kafka consumer (subscribed before the action, from the latest offset, on its own consumer group) polls with Awaitility until a matching event arrives within a timeout (`await().atMost(10, SECONDS).until(() -> consumer.find(orderId).isPresent())`). Then validate the event schema (Avro or JSON, through the schema registry) and the content.\n3. Verify the downstream effects: the inventory API shows the reservation (polling); the email captured by a test mail sink (MailHog or Mailpit, or a WireMock stub of the email provider) with the right template and data.\n4. Negative and edge: duplicate events are handled idempotently (the consumer doesn't double-reserve), out-of-order events, the dead-letter queue for poison messages.\n\nNo fixed sleeps: bounded polling with clear timeouts, and a failure message that shows what was received.",
+   "explanation": "Testcontainers' Kafka module makes component-level event tests reproducible in CI.\n\nExactly-once is rare in practice. Test the consumer idempotency, since at-least-once delivery means duplicates will happen.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 // Supabase Edge Function: evaluate-interview
-// POST { attempt_id: uuid, question_key?: string }  (Authorization: Bearer <user JWT>)
+// POST { attempt_id: uuid, question_key?: string, dry_run?: boolean }  (Authorization: Bearer <user JWT>)
 //  - verify_jwt = true (gateway) AND the user is re-checked here with auth.getUser().
 //  - the attempt + answers are loaded with the USER's JWT, so row level security applies.
 //  - the question bank (model answers) is read from the public static JSON on GitHub Pages.
@@ -19,12 +19,14 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const clip = (s: unknown, n: number) => { const t = String(s ?? ""); return t.length > n ? t.slice(0, n) + "\n…[truncated]" : t; };
 
-const SYSTEM = `You are a strict senior interviewer at a product company, hiring a QA automation engineer / SDET with 10 years of experience for Java-only technical rounds.
-Judge each answer against the model answer, but accept correct alternatives. Be demanding: a 10-year candidate must show depth (trade-offs, edge cases, JVM/collections internals, concurrency awareness, clean code), not just textbook definitions.
-Scoring per question, 0-10: 0 = blank or wrong, 3 = major gaps, 5 = partially correct, 7 = solid but missing depth, 9-10 = what a strong senior would say. A blank answer scores 0.
+const SYSTEM = `You are a strict senior interviewer at a product company, hiring a Lead Automation Test Engineer / SDET lead with 7-10 years of experience.
+The interview can cover any of: core Java, Selenium WebDriver with Java (including XPath/CSS locators), automation framework design and patterns, TestNG, BDD/Cucumber, manual testing and test design, lead-level scenarios (strategy, stakeholders, people), AI in test automation, Jenkins/CI-CD, Git, Jira/test management, Docker/Kubernetes, web automation scenarios, and API testing with Postman/RestAssured.
+Judge each answer against the model answer, but accept correct alternatives. Be demanding: a lead must show depth (trade-offs, edge cases, real-world experience, risk thinking, leadership and communication), not just textbook definitions.
+Scoring per question, 0-10: 0 = blank or wrong, 3 = major gaps, 5 = partially correct, 7 = solid but missing depth, 9-10 = what a strong lead would say. A blank answer scores 0.
 For coding questions use the provided test result ("passed", "failed", "error", "ran" or "not run") and the code itself: passing tests alone is not a 10; judge correctness, edge cases, complexity and style.
-Calibrate overall_rating (0-5, one decimal) from tier-weighted scores (difficult and tricky count more) and selection_probability (0-100 integer) as the realistic chance of clearing a senior Java round at a good company.
-weak_topics must be specific Java topics with concrete study pointers (what to read or practise). Write all feedback addressed to the candidate in second person. Keep each feedback field to 1-3 sentences. Output JSON only.`;
+For locator questions the candidate's locator was evaluated in the browser against the HTML ("matched" = it selected exactly the target element, "mismatch" = it did not, "invalid" = syntax error); judge robustness too (no absolute paths or indexes, stable attributes, exact text matching).
+Calibrate overall_rating (0-5, one decimal) from tier-weighted scores (difficult and tricky count more) and selection_probability (0-100 integer) as the realistic chance of clearing a lead automation interview round at a good company.
+weak_topics must be specific topics with concrete study pointers (what to read or practise). Write all feedback addressed to the candidate in second person. Keep each feedback field to 1-3 sentences. Output JSON only.`;
 
 const STR = { type: "STRING" };
 const STR_ARR = { type: "ARRAY", items: STR };
@@ -109,16 +111,22 @@ Deno.serve(async (req: Request) => {
   const { count } = await admin.from("ai_evaluations").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("created_at", since);
   if ((count ?? 0) >= DAILY_CAP) return json(429, { error: "daily_cap", message: `Daily limit of ${DAILY_CAP} AI evaluations reached. Try again tomorrow.` });
 
-  // Question bank (public static JSON)
-  const sessions = new Map<string, Record<string, unknown>[]>();
+  // Question bank: static JSON on GitHub Pages ("setid:n" -> data/sets/<setid>.json, legacy "NN-n" -> data/session-NN.json),
+  // or questions generated for this attempt (resume / custom interviews) stored in the user's own attempts.questions.
+  const files = new Map<string, Record<string, unknown>[]>();
+  const embedded: Record<string, unknown>[] = Array.isArray(attempt.questions) ? attempt.questions : [];
   const qs: Record<string, unknown>[] = [];
   for (const k of keys) {
-    const sid = k.split("-")[0];
-    if (!sessions.has(sid)) {
-      const r = await fetch(`${BANK_URL}session-${sid}.json`);
-      sessions.set(sid, r.ok ? (await r.json()).questions : []);
+    let q = embedded.find((x) => x.key === k);
+    if (!q) {
+      const file = k.includes(":") ? `sets/${k.split(":")[0]}.json` : `session-${k.split("-")[0]}.json`;
+      if (!/^[a-z0-9/_.-]+$/i.test(file)) continue;
+      if (!files.has(file)) {
+        const r = await fetch(`${BANK_URL}${file}`);
+        files.set(file, r.ok ? ((await r.json()).questions ?? []) : []);
+      }
+      q = files.get(file)!.find((x) => x.key === k);
     }
-    const q = sessions.get(sid)!.find((x) => x.key === k);
     if (q) qs.push(q);
   }
   if (!qs.length) return json(400, { error: "bad_request", message: "No questions found for this interview." });
@@ -129,16 +137,17 @@ Deno.serve(async (req: Request) => {
   const blocks = qs.map((q, i) => {
     const a = (ansBy.get(q.key as string) ?? {}) as Record<string, unknown>;
     const isCoding = q.type === "coding";
+    const isLocator = q.type === "locator";
     return `### Question ${i + 1} (question_key: ${q.key})
-Tier: ${q.tier} | Type: ${q.type} | Topic: ${q.topic}
+Section: ${q.section ?? q.topic ?? ""} | Tier: ${q.tier} | Type: ${q.type} | Topic: ${q.topic}
 QUESTION: ${clip(q.question, 1500)}
-MODEL INTERVIEW ANSWER: ${clip(q.interview_answer, 1800)}
-MODEL SOLUTION / DEMO CODE: ${clip(q.solution_code, 2500)}
-CANDIDATE ANSWER: ${a.answer_text ? clip(a.answer_text, 3000) : "(blank)"}
-${isCoding || a.code ? `CANDIDATE CODE: ${a.code ? clip(a.code, 4000) : "(none)"}\nCODE TEST RESULT: ${a.run_status ?? "not run"}` : ""}
+${isLocator ? `HTML UNDER TEST:\n${clip(q.html, 2500)}\nEXAMPLE GOOD LOCATORS: ${clip((q.model_locators as string[] | undefined)?.join("  |  "), 600)}\n` : ""}MODEL INTERVIEW ANSWER: ${clip(q.interview_answer, 1800)}
+${q.solution_code ? `MODEL SOLUTION / DEMO CODE: ${clip(q.solution_code, 2500)}\n` : ""}CANDIDATE ANSWER: ${a.answer_text ? clip(a.answer_text, 3000) : "(blank)"}
+${isCoding || isLocator || a.code ? `CANDIDATE ${isLocator ? "LOCATOR" : "CODE"}: ${a.code ? clip(a.code, 4000) : "(none)"}\n${isLocator ? "LOCATOR CHECK" : "CODE TEST RESULT"}: ${a.run_status ?? "not run"}` : ""}
 CANDIDATE SELF-MARK: ${a.self_mark ?? "none"}`;
   });
-  const prompt = `Evaluate this mock interview${onlyKey ? " (single question)" : ""}. Return one entry in "questions" for EVERY question below, using the same question_key.\n\n${blocks.join("\n\n")}`;
+  const kind = ({ topic_15: "15-minute topic interview", combined_60: "1-hour combined interview", resume: "resume-based interview", java_session: "Java interview" } as Record<string, string>)[attempt.interview_type] ?? "mock interview";
+  const prompt = `Evaluate this ${kind}${attempt.topic ? ` (topic: ${attempt.topic})` : ""}${onlyKey ? " (single question)" : ""}. Return one entry in "questions" for EVERY question below, using the same question_key.\n\n${blocks.join("\n\n")}`;
 
   // dry_run: runs every check (auth, ownership via RLS, daily cap, question bank, prompt build) but never calls Gemini.
   if (body.dry_run) return json(200, { dry_run: true, key_configured: !!apiKey, questions: qs.map((q) => q.key), prompt_chars: prompt.length, used_last_24h: count ?? 0, daily_cap: DAILY_CAP });

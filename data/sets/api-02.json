@@ -1,0 +1,125 @@
+{
+ "set_id": "api-02",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 2,
+ "title": "API Testing (Postman & RestAssured) - Day 2: Postman and Newman",
+ "label": "API Testing (Postman & RestAssured) · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Postman collections",
+  "Postman pre-request scripts and token expiry",
+  "Postman test scripts",
+  "Running Postman collections in CI with Newman"
+ ],
+ "pdf": "pdf/sets/api-02.pdf",
+ "data": "data/sets/api-02.json",
+ "questions": [
+  {
+   "key": "api-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Postman collections, environments and variables",
+   "section": "api",
+   "topic_tags": [
+    "Postman collections"
+   ],
+   "question": "How do you organise API tests in Postman for a team? Explain collections, folders, environments and variable scopes.",
+   "interview_answer": "- Collections group the requests for an API or product, organised in folders by resource or flow (Auth, Users, Orders), with collection-level auth and scripts.\n- Environments (QA, Staging) hold environment-specific variables: `baseUrl`, the credentials (as secret-type variables, or from a vault integration), ids.\n- Variable scopes, from broadest to narrowest: global, collection, environment, data (from a CSV or JSON in the runner), local. The narrower scope wins.\n- Use `{{baseUrl}}/orders` in requests; set dynamic values in scripts (`pm.environment.set(\"orderId\", pm.response.json().id)`) to chain requests.\n- Share through workspaces (team workspaces with version control or forks and pull requests), or export the collections to Git for CI.",
+   "explanation": "Secrets: don't commit real credentials in exported environments. Use the current value (local) vs the initial value (shared) distinction, or the Postman Vault, and CI-provided values via Newman `--env-var`.\n\nBuilt-in dynamic variables (`{{$guid}}`, `{{$timestamp}}`, `{{$randomEmail}}`) help create unique test data.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Postman test scripts",
+   "section": "api",
+   "topic_tags": [
+    "Postman test scripts"
+   ],
+   "question": "Write Postman test scripts (the Tests tab, JavaScript) for `POST /orders` that verify: status 201, response time under 800 ms, the body schema (id string, status \"CREATED\", items array non-empty, total number), the Location header, and save the order id for subsequent requests.",
+   "interview_answer": "Use `pm.test` blocks with `pm.expect` assertions, `pm.response.to.have.status(201)`, the schema validation with `pm.response.to.have.jsonSchema(schema)` (Ajv-based, built in), the header check, and `pm.collectionVariables.set` to chain. Each `pm.test` is reported separately in the runner and Newman.",
+   "explanation": "Collection-level scripts run for every request: put the common checks there (no 5xx, the response time budget, Content-Type JSON).\n\nPre-request scripts generate the data and tokens (for example fetch an OAuth token if it's expired and store it with its expiry).\n\n`pm.sendRequest` makes extra calls within scripts (setup or cleanup), but heavy logic in Postman scripts becomes hard to maintain, which is a sign to move to code (RestAssured).",
+   "solution_code": "// Postman \"Tests\" tab for POST {{baseUrl}}/orders\nconst body = pm.response.json();\n\npm.test(\"Status is 201 Created\", () => {\n    pm.response.to.have.status(201);\n});\n\npm.test(\"Response time under 800 ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.below(800);\n});\n\npm.test(\"Location header points to the new order\", () => {\n    pm.response.to.have.header(\"Location\");\n    pm.expect(pm.response.headers.get(\"Location\")).to.include(`/orders/${body.id}`);\n});\n\nconst schema = {\n    type: \"object\",\n    required: [\"id\", \"status\", \"items\", \"total\"],\n    properties: {\n        id: { type: \"string\", minLength: 1 },\n        status: { type: \"string\", enum: [\"CREATED\"] },\n        items: { type: \"array\", minItems: 1 },\n        total: { type: \"number\", minimum: 0 }\n    }\n};\n\npm.test(\"Body matches schema\", () => {\n    pm.response.to.have.jsonSchema(schema);\n});\n\npm.test(\"Total equals sum of line items\", () => {\n    const sum = body.items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);\n    pm.expect(body.total).to.be.closeTo(sum, 0.001);   // money: compare with tolerance or in paise\n});\n\n// Chain: save for GET / cancel requests later in the collection\npm.collectionVariables.set(\"orderId\", body.id);\n",
+   "code_lang": "javascript",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Running Postman collections in CI with Newman",
+   "section": "api",
+   "topic_tags": [
+    "Running Postman collections in CI with Newman"
+   ],
+   "question": "The team has a mature Postman collection. How do you run it in Jenkins or GitHub Actions on every deployment, with reports and data-driven runs, and what are the limits of this approach?",
+   "interview_answer": "1. Export the collection and environment (or fetch them through the Postman API using an API key), and keep them in Git for versioning.\n2. Run with Newman: `newman run orders.postman_collection.json -e qa.postman_environment.json --env-var \"password=$QA_PASS\" -d testdata.csv --reporters cli,junit,htmlextra --reporter-junit-export results/newman.xml --bail false --timeout-request 10000`.\n3. In CI, use the Docker image `postman/newman` or an npm install; publish the JUnit XML (the build is marked unstable on failures) and the htmlextra report as an artifact; fail the stage on errors.\n4. Data-driven: the `-d` CSV or JSON iterates the collection per row (data variables in requests and tests).\n5. Postman CLI (`postman collection run`) is the newer official alternative, integrated with Postman cloud reporting.\n\nLimits: complex logic in JavaScript snippets is hard to maintain and review, there's weak reuse across collections, limited parallelism, and no rich programming (DB checks, complex data builders). For a large-scale regression, move to code (RestAssured with TestNG/JUnit), and keep Postman for exploration, debugging and lightweight smoke checks.",
+   "explanation": "Monitors in Postman cloud can run collections on a schedule as uptime and contract checks.\n\nHybrid approach: generate RestAssured clients from the OpenAPI specs; keep Postman collections synced from the same spec (import the OpenAPI).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Postman pre-request scripts and token expiry",
+   "section": "api",
+   "topic_tags": [
+    "Postman pre-request scripts and token expiry"
+   ],
+   "question": "Your Postman collection run fails at request 140 of 300 with 401 errors, because the OAuth token obtained at the start expired after 60 minutes. How do you make the collection robust?",
+   "interview_answer": "Add a collection-level pre-request script that checks the token's expiry before each request: store the token and its expiry timestamp (`Date.now() + expires_in*1000 - buffer`) in collection variables; if it's missing or about to expire, call the token endpoint with `pm.sendRequest` (client-credentials or refresh-token flow), and update the variables. All requests use `Bearer {{accessToken}}`.\n\nAlternatively, use Postman's built-in OAuth 2.0 auth helper at the collection level with auto-refresh (available in newer versions), or split long runs into shorter collections.",
+   "explanation": "Don't hard-code long-lived tokens in environments. They become secrets in exports, and they hide expiry bugs.\n\nThe same principle applies in RestAssured frameworks: a token manager with expiry-aware caching, thread-safe for parallel tests.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

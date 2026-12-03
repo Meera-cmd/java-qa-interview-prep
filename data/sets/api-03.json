@@ -1,0 +1,126 @@
+{
+ "set_id": "api-03",
+ "kind": "topic",
+ "topic": "api",
+ "topic_name": "API Testing (Postman & RestAssured)",
+ "day": 3,
+ "title": "API Testing (Postman & RestAssured) - Day 3: RestAssured framework design",
+ "label": "API Testing (Postman & RestAssured) · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Comparing JSON numbers and money",
+  "Request/response specifications and filters",
+  "RestAssured basics",
+  "Validating a complex JSON response"
+ ],
+ "pdf": "pdf/sets/api-03.pdf",
+ "data": "data/sets/api-03.json",
+ "questions": [
+  {
+   "key": "api-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "coding",
+   "topic": "RestAssured basics: given/when/then",
+   "section": "api",
+   "topic_tags": [
+    "RestAssured basics"
+   ],
+   "question": "Write a RestAssured test (TestNG) that creates a user with `POST /users`, verifies a 201 and the response fields with Hamcrest matchers, extracts the id, and then verifies it with `GET /users/{id}`.",
+   "interview_answer": "Use the BDD-style `given().when().then()` chain: set the base URI and content type (ideally through a shared RequestSpecification), send a POJO serialised with Jackson, assert the status and body fields with Hamcrest (`equalTo`, `notNullValue`, `matchesPattern`), extract the id with `.extract().path(\"id\")`, then GET it and deserialise it into the POJO for a typed comparison.",
+   "explanation": "Key RestAssured features: path params (`pathParam(\"id\", id)` with `/users/{id}`), query params, JSON path (`\"items.size()\"`, `\"items.find { it.sku == 'X' }.qty\"` in GPath), `log().ifValidationFails()` to log the request and response only on failure, `extract().as(User.class)` for deserialisation.\n\nUse POJOs or records for the requests (builders for readability) instead of raw JSON strings: type-safe and refactor-friendly.\n\nUnique data (a UUID in the email) keeps the test repeatable and parallel-safe.",
+   "solution_code": "// Display-only: RestAssured + TestNG + Jackson POJO\npublic class UserApiTest {\n\n    record NewUser(String name, String email, String role) {}\n    record User(String id, String name, String email, String role, String createdAt) {}\n\n    private final RequestSpecification spec = new RequestSpecBuilder()\n            .setBaseUri(Config.baseUrl())             // e.g. https://qa.api.shop.test\n            .setContentType(ContentType.JSON)\n            .addHeader(\"Authorization\", \"Bearer \" + TokenManager.adminToken())\n            .addFilter(new AllureRestAssured())          // request/response in report\n            .build();\n\n    @Test\n    public void createAndFetchUser() {\n        NewUser body = new NewUser(\"Meera QA\", \"meera+\" + UUID.randomUUID() + \"@test.shop\", \"AGENT\");\n\n        String id =\n            given().spec(spec).body(body)\n                   .log().ifValidationFails()\n            .when().post(\"/users\")\n            .then().statusCode(201)\n                   .header(\"Location\", containsString(\"/users/\"))\n                   .body(\"id\", notNullValue())\n                   .body(\"email\", equalTo(body.email()))\n                   .body(\"role\", equalTo(\"AGENT\"))\n                   .body(\"createdAt\", matchesPattern(\"\\\\d{4}-\\\\d{2}-\\\\d{2}T.*\"))\n            .extract().path(\"id\");\n\n        User fetched =\n            given().spec(spec).pathParam(\"id\", id)\n            .when().get(\"/users/{id}\")\n            .then().statusCode(200)\n            .extract().as(User.class);\n\n        assertEquals(fetched.email(), body.email(), \"Fetched user email\");\n        assertEquals(fetched.name(), body.name(), \"Fetched user name\");\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": [],
+   "run_note": "Display-only: needs a real browser/driver or library that Judge0 does not provide."
+  },
+  {
+   "key": "api-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Request/response specifications and filters",
+   "section": "api",
+   "topic_tags": [
+    "Request/response specifications and filters"
+   ],
+   "question": "How do you structure a scalable RestAssured framework for 15 microservices? Explain RequestSpecification, ResponseSpecification, filters, and the client layer.",
+   "interview_answer": "- RequestSpecification per service or environment: the base URI and path, auth, common headers (correlation id, content type), logging and reporting filters, timeouts (through the RestAssured config: `HttpClientConfig` connection and socket timeouts). It's built once by a factory from the configuration.\n- ResponseSpecification for the common expectations: the content type, a response time limit (`time(lessThan(2000L))`), no 5xx.\n- Filters: cross-cutting concerns such as the Allure reporting filter, a custom filter adding the `X-Correlation-Id`, a token refresh filter, request/response logging to files, masking secrets in the logs.\n- The client layer: one client class per service (`OrdersClient.create(order)`, `OrdersClient.get(id)`) that wraps RestAssured and returns typed responses (or a `Response` for negative tests). Tests read like business flows and don't repeat the HTTP details.\n- Models: request and response POJOs (or generated from OpenAPI), with builders for test data.\n- Configuration: environment files plus system properties; secrets from the vault.",
+   "explanation": "Code generation: OpenAPI Generator can generate RestAssured-based clients (the `java` generator with the `rest-assured` library), keeping the clients in sync with the spec.\n\nThread safety: avoid static RestAssured global settings (`RestAssured.baseURI = ...`) in parallel runs with different configurations. Use per-request specs instead.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Validating a complex JSON response",
+   "section": "api",
+   "topic_tags": [
+    "Validating a complex JSON response"
+   ],
+   "question": "`GET /orders?status=SHIPPED&page=1` returns a nested JSON with pagination metadata, orders with items, and computed totals. Describe a robust assertion strategy with RestAssured, covering schema, business rules and data.",
+   "interview_answer": "1. Contract: validate the JSON schema (`body(matchesJsonSchemaInClasspath(\"schemas/orders-page.json\"))`) for the types, required fields, enums and formats. That catches structural breakage quickly.\n2. Pagination: `page`, `size` and `totalElements` are consistent (`content.size() <= size`); iterate all the pages, collect the ids, and assert no duplicates and the total matches.\n3. Filters: every order has status SHIPPED (`body(\"content.status\", everyItem(equalTo(\"SHIPPED\")))`).\n4. Business rules per order (deserialise to POJOs for complex logic): order total = Σ(item price × quantity) − discount + shipping, using BigDecimal; `shippedAt` ≥ `createdAt`; the tracking number is present for shipped orders.\n5. Data correctness: compare a sample with the source of truth (DB or seeded data) for the known orders.\n6. Negative and edge: page beyond range (an empty content, not an error), invalid status (400), size limits (max 100).",
+   "explanation": "GPath expressions are powerful for quick checks: `\"content.findAll { it.total > 1000 }.size()\"` and `\"content.items.flatten().sku\"`.\n\nAvoid giant snapshot comparisons of whole responses: they break on any harmless change (timestamps, ordering). Assert on the meaningful fields.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "api-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Comparing JSON numbers and money",
+   "section": "api",
+   "topic_tags": [
+    "Comparing JSON numbers and money"
+   ],
+   "question": "An API returns `\"total\": 1299.9` and your RestAssured assertion `body(\"total\", equalTo(1299.90))` fails. Another test using `equalTo(1299.9)` passes in one environment but fails in another where the API returns `\"1299.90\"` as a string. What's going on, and how do you assert money correctly?",
+   "interview_answer": "RestAssured's JSON path parses decimals as `Float` by default (not Double), so `equalTo(1299.90)` (a double) doesn't equal the float `1299.9f`. Different numeric types and precision mean the comparison fails. When the API returns a string in some environments, the types differ again: an inconsistent contract, which is itself a bug to raise.\n\nFix:\n1. Configure RestAssured to parse numbers as BigDecimal: `RestAssured.config = RestAssuredConfig.config().jsonConfig(JsonConfig.jsonConfig().numberReturnType(JsonPathConfig.NumberReturnType.BIG_DECIMAL))`, then compare with `comparesEqualTo(new BigDecimal(\"1299.90\"))`.\n2. Or extract to POJOs with BigDecimal fields (Jackson `USE_BIG_DECIMAL_FOR_FLOATS`).\n3. Enforce the money type in the schema (number vs string), and ideally represent amounts in minor units (paise, as integers) in APIs.",
+   "explanation": "`closeTo(1299.9, 0.001)` works for doubles, but for money exact decimal comparison is better.\n\nHamcrest `comparesEqualTo` uses compareTo, so 1299.9 and 1299.90 are equal as BigDecimals.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}
