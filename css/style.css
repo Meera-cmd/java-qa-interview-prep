@@ -28,7 +28,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 18px 14px 40px; }
 .badge.easy { background:#e7f5e9; color:var(--easy); } .badge.moderate { background:#e6f0fd; color:var(--moderate); }
 .badge.difficult { background:#fff1e3; color:var(--difficult); } .badge.tricky { background:#fdeaea; color:var(--tricky); }
 .badge.type-coding { background:#efe9fd; color:#5b3cc4; } .badge.type-theory { background:#e9f7f7; color:#0f766e; } .badge.type-scenario { background:#fef7e6; color:#92400e; }
-.badge.done { background:#e7f5e9; color:var(--ok); } .badge.progress { background:#fff6e0; color:var(--warn); } .badge.new { background:#eef1f6; color:#475467; }
+.badge.done { background:#e7f5e9; color:var(--ok); } .badge.inprog { background:#fff6e0; color:var(--warn); } .badge.new { background:#eef1f6; color:#475467; }
 .banner { max-width:1080px; margin: 10px auto 0; padding: 8px 14px; border-radius:10px; font-size:.88rem; }
 .banner.warn { background:#fff6e0; border:1px solid #f5d38a; }
 .loading, .empty { color:var(--muted); padding: 24px; text-align:center; }

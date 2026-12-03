@@ -256,7 +256,7 @@
     const p = a.selection_probability != null ? `${a.selection_probability}%` : '-';
     return `<tr><td>${esc(fmtDate(a.started_at))}</td><td><a href="#/attempt/${a.id}">${esc(a.title || 'Interview')}</a></td>
       <td>${badge(a.mode, a.mode)}</td><td>${(a.question_keys || []).length}</td>
-      <td>${a.status === 'completed' ? badge('done', 'completed') : badge('progress', 'in progress')}</td><td>${r}</td><td>${p}</td></tr>`;
+      <td>${a.status === 'completed' ? badge('done', 'completed') : badge('inprog', 'in progress')}</td><td>${r}</td><td>${p}</td></tr>`;
   }
 
   async function viewDashboard() {
@@ -292,7 +292,7 @@
         ${idx.sessions.slice().reverse().map(s => {
           const mine = attempts.filter(a => a.bank_session_id === s.id);
           const best = mine.filter(a => a.overall_rating != null).sort((a, b) => b.overall_rating - a.overall_rating)[0];
-          const status = best ? `${badge('done', 'taken')} best ${(+best.overall_rating).toFixed(1)}/5` : mine.length ? badge('progress', 'in progress') : badge('new', 'not taken');
+          const status = best ? `${badge('done', 'taken')} best ${(+best.overall_rating).toFixed(1)}/5` : mine.length ? badge('inprog', 'in progress') : badge('new', 'not taken');
           return `<tr><td>${esc(fmtDate(s.date))}</td><td><a href="#/session/${s.id}">${esc(s.title)}</a></td><td>${s.question_count}</td>
             <td>${TIERS.map(t => s.tiers[t] || 0).join(' / ')}</td><td>${status}</td>
             <td class="nowrap"><a class="btn small" href="#/session/${s.id}">Open</a> <a class="btn small" href="${esc(s.pdf)}" download="java-qa-${esc(s.id)}.pdf">⬇ PDF</a></td></tr>`;
@@ -545,7 +545,7 @@
       const card = questionCard(q, { number: i + 1, sessionLabel: true, runner: { initialCode: a.code ?? undefined } });
       card.querySelector('.practice-slot').appendChild(el(`<div class="result">
         <div class="row">${a.self_mark ? `<span class="mark on ${esc(a.self_mark)}">${MARKS[a.self_mark]}</span>` : '<span class="muted">Not marked</span>'}
-          ${a.score != null ? `<b>Score ${(+a.score).toFixed(1)}/${a.max_score || 5}</b>` : ''} ${a.run_status ? badge(a.run_status === 'passed' ? 'done' : 'progress', 'tests ' + a.run_status) : ''}</div>
+          ${a.score != null ? `<b>Score ${(+a.score).toFixed(1)}/${a.max_score || 5}</b>` : ''} ${a.run_status ? badge(a.run_status === 'passed' ? 'done' : 'inprog', 'tests ' + a.run_status) : ''}</div>
         ${a.answer_text ? `<h4>Your answer</h4>${paras(a.answer_text)}` : ''}
         ${a.code ? `<details><summary>Your code</summary><pre class="code"><code class="language-java">${esc(a.code)}</code></pre></details>` : ''}
         ${a.feedback ? `<h4>Feedback</h4>${paras(a.feedback)}` : ''}</div>`));
