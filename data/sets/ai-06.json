@@ -1,0 +1,125 @@
+{
+ "set_id": "ai-06",
+ "kind": "topic",
+ "topic": "ai",
+ "topic_name": "AI in Automation Testing",
+ "day": 6,
+ "title": "AI in Automation Testing - Day 6: Governance and adoption",
+ "label": "AI in Automation Testing · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 2,
+  "scenario": 2,
+  "locator": 0
+ },
+ "topics": [
+  "Bias in AI-generated test cases",
+  "Building an AI test-case generator internally",
+  "Measuring AI ROI in QA",
+  "Responsible AI checklist for QA"
+ ],
+ "pdf": "pdf/sets/ai-06.pdf",
+ "data": "data/sets/ai-06.json",
+ "questions": [
+  {
+   "key": "ai-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Responsible AI checklist for QA",
+   "section": "ai",
+   "topic_tags": [
+    "Responsible AI checklist for QA"
+   ],
+   "question": "What would you include in a \"responsible AI\" checklist when your team uses AI tools in testing?",
+   "interview_answer": "- Approved tools only, under enterprise agreements (data not used for training, retention limits, data residency).\n- No secrets, credentials, customer personal data or confidential code in prompts unless the tool is approved for it; redaction.\n- Human review of all AI-generated tests, code and bug reports before use.\n- Attribution and licensing awareness for generated code.\n- Traceability: note AI-assisted artefacts where it's important (audit-heavy domains).\n- Bias awareness in generated data or test cases.\n- Validate the AI outputs (run tests; verify facts).\n- Training for the team on capabilities and limitations.\n- Periodic review of the tools and policies.",
+   "explanation": "Regulatory context: the DPDP Act 2023 (India), GDPR, the EU AI Act (risk-based obligations for AI systems), and industry rules (RBI for banking, HIPAA for health in the US).\n\nPractical: secret scanners in prompts and PRs (Gitleaks), DLP tooling in enterprises.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Building an AI test-case generator internally",
+   "section": "ai",
+   "topic_tags": [
+    "Building an AI test-case generator internally"
+   ],
+   "question": "Your team wants to build an internal tool that reads a Jira story and generates test cases into Xray using an LLM API. Outline the design.",
+   "interview_answer": "1. Input: fetch the story, the acceptance criteria and linked docs through the Jira API (or MCP); strip the personal data.\n2. Prompt: system instructions (techniques, style, output JSON schema), domain context (glossary, business rules from Confluence via retrieval), few-shot examples of approved test cases.\n3. Model call: structured JSON output, low temperature, retries with backoff, timeouts, cost tracking, per-user rate limits.\n4. Post-processing: validate against the schema, dedupe against the existing cases (similarity search), map to the acceptance criteria, flag low-confidence or assumption-based cases.\n5. Human review UI: approve, edit or reject; only approved cases are pushed to Xray through the API, linked to the story.\n6. Feedback loop: store the approval rates and edits to improve the prompts and examples.\n7. Security: secrets in a vault, audit logs, access control; a fallback when the LLM is unavailable.\n8. Metrics: time saved per story, acceptance rate, coverage gaps found.",
+   "explanation": "This mirrors this app's architecture: a Supabase Edge Function holds the Gemini key server-side, enforces per-user daily caps, returns JSON, and gives a clean \"not configured\" response if the key is missing.\n\nKeep the API key server-side. Never expose LLM keys in browser code.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Measuring AI ROI in QA",
+   "section": "ai",
+   "topic_tags": [
+    "Measuring AI ROI in QA"
+   ],
+   "question": "After 6 months of AI-tool adoption in QA, leadership wants to know the ROI. How do you measure it credibly?",
+   "interview_answer": "1. Baseline vs now (or pilot vs control teams): authoring time per automated test, the PR review time, the maintenance hours per sprint, triage time per failure, test design time per story.\n2. Quality effects: defect leakage, automation flakiness for AI-assisted vs non-assisted tests, review rejection rates.\n3. Coverage: the number of acceptance criteria covered per sprint, exploratory charters completed with the time saved.\n4. Costs: licences, LLM API usage, training time, review overhead, incidents caused by AI output (if any).\n5. Qualitative: engineer satisfaction surveys, adoption rates.\n\nPresent it as net impact: for example \"authoring time −35%, triage time −50%, no increase in flakiness; cost ₹X/month vs ₹Y of engineer time saved; recommendation: expand to all teams with prompt libraries.\"",
+   "explanation": "Beware of self-reported productivity numbers alone. Combine them with system data (Git, Jira, CI).\n\nAttribution challenges: other improvements happen at the same time. Use control groups or staggered rollouts where possible.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Bias in AI-generated test cases",
+   "section": "ai",
+   "topic_tags": [
+    "Bias in AI-generated test cases"
+   ],
+   "question": "How can AI-generated test cases be biased or incomplete, and how do you counter it?",
+   "interview_answer": "- Happy-path bias: models generate typical, common scenarios from their training data, missing domain-specific edge cases (GST exemptions, leap years, regional formats).\n- Cultural or locale bias: Western names and addresses and US date formats by default, under-representing Indian languages, names and scripts.\n- Requirement echo: restating the acceptance criteria as tests without probing the gaps or the negative paths.\n- Recency or knowledge cutoff: unaware of new regulations or of our system's specifics.\n\nCounter: explicit technique prompts (BVA, negative, security, accessibility, locale), few-shot examples with edge cases, retrieval of domain rules, a checklist-based human review, comparison against the risk map, and asking the model to critique its own output for missing categories.",
+   "explanation": "Measure it: track which escaped defects weren't in the AI-generated test sets, and feed those categories back into the prompts.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

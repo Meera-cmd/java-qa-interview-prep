@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-01",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 1,
+ "title": "Docker & Kubernetes - Day 1: Docker fundamentals",
+ "label": "Docker & Kubernetes · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Containerised end-to-end test environment",
+  "Dockerfile for a Maven + TestNG test runner",
+  "Image vs container",
+  "localhost inside containers"
+ ],
+ "pdf": "pdf/sets/docker-01.pdf",
+ "data": "data/sets/docker-01.json",
+ "questions": [
+  {
+   "key": "docker-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Image vs container, and layers",
+   "section": "docker",
+   "topic_tags": [
+    "Image vs container"
+   ],
+   "question": "Explain the difference between a Docker image and a container, and how image layers work. Why does layer order in a Dockerfile matter for a test-runner image?",
+   "interview_answer": "An image is a read-only template made of stacked layers (filesystem diffs) plus metadata (entrypoint, env). A container is a running (or stopped) instance of an image, with a thin writable layer on top. Many containers can share one image.\n\nEach Dockerfile instruction that changes the filesystem (RUN, COPY, ADD) creates a layer, and layers are cached. If a layer changes, all the layers after it are rebuilt.\n\nFor a Maven test-runner image: copy `pom.xml` first and run `mvn dependency:go-offline` (that layer is cached as long as the POM is unchanged), then copy `src/`. Code changes then don't re-download all the dependencies, so builds are much faster.",
+   "explanation": "Other tips: combine the apt-get update and install in one RUN and clean the caches (smaller layers); use `.dockerignore` (exclude target/, .git, reports); multi-stage builds to keep the final images small; pin base image versions or digests (`eclipse-temurin:17-jdk@sha256:...`).\n\nContainers aren't VMs: they share the host kernel, using namespaces and cgroups for isolation. They're lightweight and start in seconds.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Dockerfile for a Maven + TestNG test runner",
+   "section": "docker",
+   "topic_tags": [
+    "Dockerfile for a Maven + TestNG test runner"
+   ],
+   "question": "Write a Dockerfile to package your Selenium/TestNG test suite as a runnable image that executes tests against a remote Selenium Grid, with the suite and grid URL configurable at runtime. Explain the choices.",
+   "interview_answer": "Use a JDK + Maven base image; copy the POM first for dependency caching; then copy the sources and pre-compile the test classes (`mvn test-compile`) so the container starts fast. Run as a non-root user. Set the environment variables with defaults (SUITE, GRID_URL, BROWSER), and use an entrypoint that runs `mvn test` with them. The reports are written to a directory you can mount as a volume, to collect them from the host or CI.",
+   "explanation": "Why not include browsers: tests run against a remote Grid (a separate container or service), which keeps the runner image small and decoupled. For a self-contained run, use docker compose with the selenium/standalone-chrome service.\n\n`-o` (offline) in the entrypoint ensures the dependencies baked into the image are used, without network calls at runtime.\n\nExit code: Maven's exit code propagates (non-zero on test failures, unless failure-ignore is set), so the CI can detect failures from `docker run`.\n\nRun it: `docker run --rm -e SUITE=smoke -e GRID_URL=http://grid:4444 -v $PWD/reports:/tests/target qa-tests:1.4`.",
+   "solution_code": "# Display-only: test-runner image for a Maven/TestNG Selenium suite\nFROM maven:3.9-eclipse-temurin-17 AS runner\n\nWORKDIR /tests\n\n# 1) Dependencies layer: cached unless pom.xml changes\nCOPY pom.xml .\nRUN mvn -B -q dependency:go-offline\n\n# 2) Sources + pre-compiled tests (fast container start)\nCOPY src ./src\nRUN mvn -B -q -o test-compile\n\n# 3) Run as non-root\nRUN useradd -m tester && chown -R tester /tests /root/.m2 2>/dev/null || true\nUSER tester\n\n# Runtime configuration with sensible defaults\nENV SUITE=smoke \\\n    BROWSER=chrome \\\n    GRID_URL=http://selenium-hub:4444\n\n# Reports land in /tests/target (mount a volume to collect them)\nENTRYPOINT [\"sh\", \"-c\", \"mvn -B -o test -Dsuite=${SUITE}.xml -Dbrowser=${BROWSER} -Dgrid.url=${GRID_URL}\"]\n",
+   "code_lang": "dockerfile",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Containerised end-to-end test environment",
+   "section": "docker",
+   "topic_tags": [
+    "Containerised end-to-end test environment"
+   ],
+   "question": "Design a Docker Compose setup for running UI and API tests locally and in CI against the full app stack: a web front end, two backend services, Postgres, a message broker, a mocked payment gateway and a Selenium Grid.",
+   "interview_answer": "Services in docker-compose.yml:\n- `postgres` (with an init SQL seed volume and a healthcheck using `pg_isready`).\n- `kafka` or `rabbitmq` (with a healthcheck).\n- `orders-api` and `users-api` (app images by tag, environment pointing to the DB and broker, `depends_on` with `condition: service_healthy`).\n- `web` (front end, configured with the API URLs).\n- `payment-mock` (WireMock with mappings mounted from the repo for success, failure and timeout scenarios).\n- `selenium-hub` plus `chrome` and `firefox` nodes (selenium/node-* images, `shm_size: 2gb`, SE_EVENT_BUS settings), or a standalone image.\n- `tests` (the test-runner image), running after everything is healthy, with reports mounted to the host.\n\nAll on a user-defined network, so services resolve each other by name (`http://orders-api:8080`). CI runs `docker compose up --abort-on-container-exit --exit-code-from tests`, then `docker compose down -v` in cleanup.",
+   "explanation": "Healthchecks plus `depends_on: condition: service_healthy` avoid the race where the tests start before the services are ready (`depends_on` alone only waits for the container to start, not to be ready).\n\nProfiles (`profiles: [ui]`) let developers start subsets.\n\nData reset: recreate the volumes per run (`down -v`), or run the seed scripts in a setup container.\n\nFor big stacks, Kubernetes namespaces per PR scale better than Compose on one agent.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "localhost inside containers",
+   "section": "docker",
+   "topic_tags": [
+    "localhost inside containers"
+   ],
+   "question": "Your test container can't reach the app at `http://localhost:8080`, even though `curl localhost:8080` works on the host. Why, and what are the options?",
+   "interview_answer": "Inside a container, `localhost` refers to the container itself (its own network namespace), not to the host. Nothing is listening on 8080 inside the test container.\n\nOptions:\n1. Put the app and the tests on the same Docker network (Compose or a user-defined network) and use the service name: `http://web:8080`. That's the best option.\n2. Reach the host from the container: `host.docker.internal` (Docker Desktop on Mac and Windows, and on Linux with `--add-host=host.docker.internal:host-gateway`).\n3. `--network host` (Linux only): the container shares the host network, so localhost works, but you lose isolation and it isn't portable.\n\nThe same applies to Selenium Grid nodes: the browser runs inside the node container, so the URLs the browser opens must be reachable from the node container, not just from the test runner.",
+   "explanation": "A classic failure: tests pass the URL `http://localhost:3000` to a remote browser in the Grid. The browser looks inside its own container and fails. Use the app's network-reachable hostname.\n\nDNS on user-defined networks: Docker's embedded DNS resolves container and service names. The default bridge network doesn't do name resolution.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-03",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 3,
+ "title": "Jira & Test Management - Day 3: Automation and Jira",
+ "label": "Jira & Test Management · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Jira automation rules for QA",
+  "Linking Jira with CI/CD and Git",
+  "Release management in Jira",
+  "Why is the sprint burndown flat"
+ ],
+ "pdf": "pdf/sets/jira-03.pdf",
+ "data": "data/sets/jira-03.json",
+ "questions": [
+  {
+   "key": "jira-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Jira automation rules for QA",
+   "section": "jira",
+   "topic_tags": [
+    "Jira automation rules for QA"
+   ],
+   "question": "Give examples of Jira automation rules (no-code automation) that help a QA team.",
+   "interview_answer": "- When a bug is created with Severity = Blocker, notify the QA lead and the PO on Slack or Teams, and add it to the current sprint.\n- When a story moves to \"Ready for QA\", assign it to the QA owner (component lead), and create test sub-tasks from a template.\n- When a bug is transitioned to Reopened, increment a \"Reopen count\" field, and comment mentioning the developer.\n- When all the linked bugs of a story are closed, comment on the story, or transition it to \"Ready for retest\".\n- On a schedule (daily): find bugs in \"Ready for QA\" for more than 3 days, and post a reminder to the QA channel.\n- When the fix version is released, check for open bugs in that version and alert.",
+   "explanation": "Smart values (`{{issue.key}}`, `{{issue.fields.priority.name}}`) personalise the messages.\n\nWebhooks from automation can trigger Jenkins jobs (run the regression when a release version is marked \"ready for testing\").\n\nLimits: Jira Cloud automation has monthly execution limits by plan. Keep the rules efficient (scoped by project and JQL).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Linking Jira with CI/CD and Git",
+   "section": "jira",
+   "topic_tags": [
+    "Linking Jira with CI/CD and Git"
+   ],
+   "question": "How do you connect Jira with Git and the CI/CD tools so that a QA lead can see, for each story or bug, the code changes, builds and deployments?",
+   "interview_answer": "1. Git integration: GitHub, GitLab or Bitbucket apps for Jira. Include the issue keys in branch names (`feature/SHOP-123-coupon`), commit messages and PR titles. Jira's Development panel then shows the branches, commits, PRs and their status.\n2. CI/CD integration: Jenkins (the Jira Software Cloud plugin), GitHub Actions or GitLab sends the build and deployment info. Jira shows the build status and the deployments per environment (dev, QA, staging, production) on the issue and in the Deployments view.\n3. Test results: Xray or Zephyr imports link the executions to the issues.\n4. Release view: the fix version shows the issues plus the builds, deployments and warnings (open PRs, failing builds).\n\nBenefit for QA: you know exactly which build contains a fix before retesting (\"is SHOP-123 deployed to QA yet?\").",
+   "explanation": "Smart commits: `SHOP-123 #comment Fixed timezone bug #time 2h #resolve` can transition issues from commit messages, though teams often prefer the PR-merge automation rules.\n\nEnforce the keys through branch naming checks in CI or PR templates.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Release management in Jira",
+   "section": "jira",
+   "topic_tags": [
+    "Release management in Jira"
+   ],
+   "question": "You're responsible for coordinating the quality sign-off for releases across 4 teams using Jira. How do you set up versions, boards and processes so the release status is always clear?",
+   "interview_answer": "1. Versions: a shared Fix Version naming convention (`Web 4.2`, or a cross-project release using Jira Release Hub or Advanced Roadmaps / Plans for multi-project releases), with a release date and description.\n2. Scope control: all stories and bugs targeted to the release carry the fix version; a filter shows the scope; scope changes after code freeze require approval (an automation rule notifies on fix version changes after freeze).\n3. Quality tracking: one Test Plan per release (Xray) covering all 4 teams' stories; the requirement coverage status per story; the open defects by severity for the version.\n4. Release readiness dashboard: scope progress, test coverage and results, open blockers, plus the deployment status from CI.\n5. Process: code freeze date, regression window, go/no-go meeting using the dashboard, release notes generated from the version (Jira's release notes feature), version marked \"Released\" after deployment, and any unresolved issues moved to the next version consciously.",
+   "explanation": "Cross-team dependencies: link the issues with \"blocks\" and \"is blocked by\", and visualise them in Plans.\n\nRelease notes: Jira generates them from the version. Clean summaries matter (write the issue summaries for humans).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Why is the sprint burndown flat, then a cliff?",
+   "section": "jira",
+   "topic_tags": [
+    "Why is the sprint burndown flat"
+   ],
+   "question": "Your team's sprint burndown is flat for 8 days and drops sharply on the last 2 days. What does this pattern usually indicate, from a QA perspective, and how do you fix it?",
+   "interview_answer": "It indicates mini-waterfall behaviour within the sprint: development works on many stories in parallel, and nothing reaches \"done\" until testing happens at the end. Testing is squeezed into the last days, so there are rushed tests, carry-over, defects found late, and burnout. It can also signal stories that are too large, or a \"done\" status gated on a single person (QA sign-off) at the end.\n\nFixes: smaller stories (split vertically); limit the work in progress (swarm on fewer stories); test continuously (QA involved from day 1, desk checks, testing on feature branches or ephemeral environments); automate during the story; track the cycle time per story; and make the testing bottleneck visible on the board (WIP limits on \"Ready for QA\").",
+   "explanation": "A healthy burndown declines gradually as stories complete throughout the sprint.\n\nCumulative flow diagrams (Jira) show the band widening at \"Ready for QA\" or \"In QA\", a visual proof of the bottleneck for retrospectives.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

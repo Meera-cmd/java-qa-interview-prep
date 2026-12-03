@@ -1,0 +1,157 @@
+{
+ "set_id": "java-06",
+ "kind": "topic",
+ "topic": "java",
+ "topic_name": "Core Java",
+ "day": 6,
+ "title": "Core Java - Day 6: Modern Java (11-21)",
+ "label": "Core Java · Day 6",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Floating point and BigDecimal in assertions",
+  "Intervals",
+  "Migrating a framework from Java 8 to 17",
+  "Modern Java features in test code",
+  "Sealed types and pattern matching"
+ ],
+ "pdf": "pdf/sets/java-06.pdf",
+ "data": "data/sets/java-06.json",
+ "questions": [
+  {
+   "key": "java-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Modern Java features in test code",
+   "section": "java",
+   "topic_tags": [
+    "Modern Java features in test code"
+   ],
+   "question": "Which Java 11–21 language features do you actually use in automation code? Give a short example of `var`, text blocks and switch expressions in a test.",
+   "interview_answer": "- `var` (Java 10) for local variables when the type is obvious from the right-hand side: `var users = userApi.list();`. Never for fields or parameters.\n- Text blocks (Java 15) for JSON payloads and SQL in tests, so there's no escaped-quote soup. With `.formatted(...)` I fill in values.\n- Switch expressions (Java 14) return a value and have no fall-through: `var driver = switch (browser) { case CHROME -> new ChromeDriver(); case FIREFOX -> new FirefoxDriver(); };`. That's exhaustive for enums, so adding a browser is a compile error until it's handled.\n- Records (16), pattern matching for `instanceof` (16), `String.isBlank`, `strip`, `lines` and `repeat` (11), and `Stream.toList()` (16).",
+   "explanation": "Version cheat-sheet:\n- Java 11 (LTS): `var` in lambdas, the `HttpClient` API, `String` helpers, `Files.readString` and `writeString`.\n- Java 17 (LTS): records, sealed classes, pattern matching for `instanceof`, text blocks, switch expressions, and helpful NullPointerExceptions that name the null variable, which is great for debugging test failures.\n- Java 21 (LTS): virtual threads, record patterns, pattern matching for `switch`, and sequenced collections (`getFirst`, `getLast`, `reversed`).\n\nText block rules: incidental indentation is stripped based on the closing `\"\"\"` position; trailing spaces are removed unless you use `\\s`; `\\` at the end of a line joins lines.\n\nInterview tip: say which LTS your framework runs on and why (Selenium 4 needs Java 11+, and the latest RestAssured and Cucumber are fine on 17 and 21).",
+   "solution_code": "public class ModernJavaDemo {\n    enum Browser { CHROME, FIREFOX, EDGE }\n\n    public static void main(String[] args) {\n        var user = \"asha\";                                       // var: type inferred (String)\n        String payload = \"\"\"\n            {\n              \"user\": \"%s\",\n              \"roles\": [\"ADMIN\", \"QA\"]\n            }\"\"\".formatted(user);                                // text block + formatted\n        System.out.println(payload);\n        for (Browser b : Browser.values()) {\n            String driverClass = switch (b) {                    // switch expression, exhaustive\n                case CHROME -> \"ChromeDriver\";\n                case FIREFOX -> \"FirefoxDriver\";\n                case EDGE -> \"EdgeDriver\";\n            };\n            System.out.println(b + \" -> \" + driverClass);\n        }\n        System.out.println(\"isBlank: \" + \"   \".isBlank() + \", repeat: \" + \"=\".repeat(10));\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "ModernJavaDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Intervals: merge test execution windows",
+   "section": "java",
+   "topic_tags": [
+    "Intervals"
+   ],
+   "question": "Test executions on a shared Grid are logged as `[start, end]` minute intervals. Write `IntervalMerger.merge(List<int[]> intervals)` that merges overlapping or touching intervals and returns them sorted by start. `[1,3]` and `[3,5]` touch, so they merge into `[1,5]`. Also write `busyMinutes(List<int[]>)`, which returns the total covered minutes, the sum of `end - start` over the merged intervals. Don't modify the input list or its arrays.",
+   "interview_answer": "I copy the list and sort it by start with `Comparator.comparingInt(a -> a[0])`. Then I walk through it, keeping a `current` interval. If the next start is ≤ current end, they overlap or touch, so I extend `current[1] = max(current[1], next[1])`. Otherwise I emit `current` and start a new one.\n\nThat's O(n log n) for the sort plus O(n) for the merge. `busyMinutes` sums the merged lengths. I clone each interval so the caller's arrays aren't mutated.",
+   "explanation": "Classic \"merge intervals\" (LeetCode 56), very common in SDET coding rounds. In QA it maps to Grid utilisation, overlapping maintenance windows and de-duplicating time ranges in log analysis.\n\nPitfalls: forgetting to sort first; `max` on the end (an interval can be fully contained, like `[1,10]` and `[2,3]`); mutating input arrays; and whether touching intervals count as overlap (clarify with the interviewer; here they do).\n\nFollow-ups: \"find the free slots\" (the gaps between merged intervals), \"maximum concurrent sessions\" (a sweep line with +1 and -1 events, sorted), and inserting a new interval into an already merged list in O(n).",
+   "solution_code": "import java.util.*;\n\npublic class IntervalMerger {\n    /** Merges overlapping/touching [start,end] intervals; returns new arrays sorted by start. */\n    public static List<int[]> merge(List<int[]> intervals) {\n        List<int[]> sorted = new ArrayList<>();\n        for (int[] iv : intervals) sorted.add(iv.clone());          // never mutate caller's arrays\n        sorted.sort(Comparator.comparingInt(a -> a[0]));            // sort by start\n        List<int[]> out = new ArrayList<>();\n        for (int[] iv : sorted) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1]) {\n                int[] last = out.get(out.size() - 1);\n                last[1] = Math.max(last[1], iv[1]);                 // overlap/touch: extend\n            } else {\n                out.add(iv);                                        // gap: start new interval\n            }\n        }\n        return out;\n    }\n\n    public static int busyMinutes(List<int[]> intervals) {\n        int total = 0;\n        for (int[] iv : merge(intervals)) total += iv[1] - iv[0];\n        return total;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(n log n) time (sort), O(n) space for the copy.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class IntervalMergerHarness {\n    static int fails = 0;\n    static String s(List<int[]> l) { StringBuilder b = new StringBuilder(); for (int[] a : l) b.append(Arrays.toString(a)); return b.toString(); }\n    static void eq(String name, String exp, String got) {\n        if (!exp.equals(got)) { fails++; System.out.println(\"FAIL  \" + name + \"\\n      expected \" + exp + \"\\n      got      \" + got); }\n        else System.out.println(\"ok    \" + name + \" -> \" + got);\n    }\n    public static void main(String[] args) {\n        List<int[]> in = new ArrayList<>(List.of(new int[]{8, 10}, new int[]{1, 3}, new int[]{2, 6}, new int[]{15, 18}));\n        eq(\"unsorted overlaps\", \"[1, 6][8, 10][15, 18]\", s(IntervalMerger.merge(in)));\n        eq(\"input untouched\", \"[8, 10][1, 3][2, 6][15, 18]\", s(in));\n        eq(\"touching merge\", \"[1, 5]\", s(IntervalMerger.merge(List.of(new int[]{1, 3}, new int[]{3, 5}))));\n        eq(\"contained\", \"[1, 10]\", s(IntervalMerger.merge(List.of(new int[]{1, 10}, new int[]{2, 3}, new int[]{4, 9}))));\n        eq(\"empty\", \"\", s(IntervalMerger.merge(List.of())));\n        eq(\"busy minutes\", \"10\", String.valueOf(IntervalMerger.busyMinutes(in)));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "IntervalMergerHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.*;\n\npublic class IntervalMerger {\n\n    public static List<int[]> merge(List<int[]> intervals) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static int busyMinutes(List<int[]> intervals) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-06:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Sealed types and pattern matching",
+   "section": "java",
+   "topic_tags": [
+    "Sealed types and pattern matching"
+   ],
+   "question": "How could sealed interfaces, records and pattern matching (Java 17–21) make an API-response handling layer in your framework safer? Show a small example.",
+   "interview_answer": "I'd model the outcomes as a sealed hierarchy: `sealed interface ApiResult permits Success, ClientError, ServerError`, with each one a record. On Java 21, a pattern-matching `switch` over it is checked for exhaustiveness. If someone adds a `Timeout` result, every switch that doesn't handle it fails to compile, rather than silently falling into a default branch.\n\nRecord patterns let me destructure in place: `case ClientError(int code, String msg) when code == 401 -> reLogin();`.\n\nOn Java 17 I get the sealed hierarchy plus `instanceof` pattern matching (`if (r instanceof ClientError c && c.code() == 401)`). That already removes the casts; exhaustive switch arrives with the upgrade to 21.",
+   "explanation": "Sealed classes (Java 17): the `permits` clause restricts which classes may extend or implement a type. Subclasses must be `final`, `sealed` or `non-sealed`. Records are implicitly final. This gives the compiler a closed set of cases, a sum type.\n\nPattern matching timeline:\n- `instanceof` with binding: final in Java 16, for example `if (o instanceof String s && !s.isBlank())`.\n- `switch` patterns plus `when` guards: preview in 17–20, final in Java 21.\n- Record deconstruction (`case Point(var x, var y)`): final in Java 21.\n\nExhaustive switches over sealed types need no `default`, and leaving it out is better because the compiler then tells you about new subtypes.\n\nIn tests this fits response-classification utilities, retry policies (retry only `ServerError` and `Timeout`), and parsing heterogeneous event streams such as WebSocket or Kafka messages. Interview tip: be precise about which version made each feature final, because interviewers check.",
+   "solution_code": "public class SealedDemo {\n    sealed interface ApiResult permits Success, ClientError, ServerError { }\n    record Success(int code, String body) implements ApiResult { }\n    record ClientError(int code, String message) implements ApiResult { }\n    record ServerError(int code) implements ApiResult { }\n\n    // Java 17 style (runs on the Judge0 JDK 17). On Java 21 this becomes an exhaustive pattern switch:\n    // return switch (r) { case Success s -> ...; case ClientError c when c.code() == 401 -> ...; ... };\n    static String handle(ApiResult r) {\n        if (r instanceof Success s) return \"assert body: \" + s.body();\n        if (r instanceof ClientError c && c.code() == 401) return \"re-login and retry\";\n        if (r instanceof ClientError c) return \"fail test: \" + c.code() + \" \" + c.message();\n        if (r instanceof ServerError s) return \"retry with backoff (\" + s.code() + \")\";\n        throw new IllegalStateException(\"unreachable: sealed hierarchy\");\n    }\n    public static void main(String[] args) {\n        for (ApiResult r : new ApiResult[]{ new Success(200, \"{id:1}\"), new ClientError(401, \"expired\"),\n                new ClientError(422, \"invalid email\"), new ServerError(503) })\n            System.out.println(r + \" -> \" + handle(r));\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "SealedDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-06:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Migrating a framework from Java 8 to 17",
+   "section": "java",
+   "topic_tags": [
+    "Migrating a framework from Java 8 to 17"
+   ],
+   "question": "You lead the migration of a 6-year-old Selenium and RestAssured framework (about 3,000 tests, Maven, Java 8) to Java 17. What breaks, how do you plan the migration, and how do you de-risk it?",
+   "interview_answer": "Typical breakages:\n- `javax.xml.bind` (JAXB), `javax.activation` and `javax.annotation` were removed from the JDK in Java 11, so they need explicit dependencies (Jakarta or the old artifacts).\n- Strong encapsulation of JDK internals in Java 16+ means old libraries that do deep reflection, such as older Lombok, Mockito or PowerMock, fail with `InaccessibleObjectException`. Upgrade them, or add `--add-opens` as a temporary bridge.\n- The Nashorn JavaScript engine is gone (removed in 15).\n- Old plugins: `maven-compiler-plugin` needs `<release>17</release>`, and old Surefire, JaCoCo and AspectJ (Allure) versions need bumping.\n\nThe plan:\n1. Inventory dependencies with `mvn dependency:tree` and `jdeps --jdk-internals`.\n2. Upgrade libraries while still on 8 where possible.\n3. Build on 17 targeting 8, then switch the release level.\n4. Run the full suite on both JDKs in parallel CI jobs and compare pass rates and timings.\n5. Roll out by module, keeping a rollback branch, and only start using new language features after the run is stable.",
+   "explanation": "Tools:\n- `jdeps --jdk-internals target/classes` lists uses of internal APIs.\n- `jdeprscan` finds deprecated or removed APIs.\n- The `maven-enforcer-plugin` pins the JDK version.\n- OpenRewrite has ready-made \"migrate to Java 17\" recipes.\n\nVersion alignment: Selenium 4 requires Java 11+. Mockito 5 requires 11+. PowerMock is effectively dead on 17, so migrate to Mockito-inline. Lombok needs 1.18.22+ for 17. Allure's AspectJ weaver needs a modern version.\n\nRuntime differences to watch: default GC changed (Parallel to G1 in Java 9), container awareness (memory limits in Docker), stricter TLS defaults, and `Locale` and date formatting changes with CLDR data (Java 9+), which can break date assertions such as month abbreviations.\n\nLead behaviours: communicate a freeze window, keep the change set small and reviewable, measure before and after (flakiness rate, execution time), and document the new toolchain in the README and the Jenkins agents and Docker images.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "java-06:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Floating point and BigDecimal in assertions",
+   "section": "java",
+   "topic_tags": [
+    "Floating point and BigDecimal in assertions"
+   ],
+   "question": "What do these print, and how should a test compare prices?\n\n```\nSystem.out.println(0.1 + 0.2 == 0.3);\nSystem.out.println(new BigDecimal(0.1));\nSystem.out.println(new BigDecimal(\"0.10\").equals(new BigDecimal(\"0.1\")));\nSystem.out.println(new BigDecimal(\"0.10\").compareTo(new BigDecimal(\"0.1\")));\n```",
+   "interview_answer": "1. `false`. 0.1 and 0.2 have no exact binary representation, and the sum is 0.30000000000000004.\n2. `0.1000000000000000055511151231257827021181583404541015625`. The `double` constructor captures the binary approximation exactly.\n3. `false`. `BigDecimal.equals` compares value and scale (2 vs 1).\n4. `0`, because `compareTo` ignores scale.\n\nFor prices in tests, I parse UI and API amounts with `new BigDecimal(\"1299.50\")` or `BigDecimal.valueOf(double)`, never `new BigDecimal(double)`. I compare with `compareTo` or AssertJ's `isEqualByComparingTo`, and I set the rounding explicitly, for example `setScale(2, RoundingMode.HALF_UP)` for tax calculations. If I must use doubles, I assert with a tolerance (`isCloseTo(x, within(0.001))`).",
+   "explanation": "Why: IEEE-754 doubles are base-2 fractions, so decimal fractions like 0.1 are repeating binary fractions and get rounded. Errors accumulate in sums such as cart totals.\n\nBigDecimal rules:\n- Construct from a String or `valueOf(double)` (which uses `Double.toString`, giving \"0.1\").\n- `equals` and `hashCode` include scale, so `new BigDecimal(\"2.0\")` and `\"2.00\"` are different keys in a HashSet. Use `stripTrailingZeros()` for keys.\n- `divide` without a MathContext throws `ArithmeticException` for non-terminating results (1/3).\n- Choose a `RoundingMode` that matches the business rule (HALF_UP for invoices, HALF_EVEN for banking).\n\nIn e-commerce testing, recompute totals with BigDecimal from line items and compare them with the UI total. That catches rounding bugs that double-based assertions hide.",
+   "solution_code": "import java.math.*;\n\npublic class MoneyDemo {\n    public static void main(String[] args) {\n        System.out.println(0.1 + 0.2 == 0.3);\n        System.out.println(0.1 + 0.2);\n        System.out.println(new BigDecimal(0.1));\n        System.out.println(BigDecimal.valueOf(0.1));\n        System.out.println(new BigDecimal(\"0.10\").equals(new BigDecimal(\"0.1\")));\n        System.out.println(new BigDecimal(\"0.10\").compareTo(new BigDecimal(\"0.1\")));\n        BigDecimal subtotal = new BigDecimal(\"999.99\"), gst = new BigDecimal(\"0.18\");\n        System.out.println(\"GST HALF_UP: \" + subtotal.multiply(gst).setScale(2, RoundingMode.HALF_UP));\n        try { BigDecimal.ONE.divide(new BigDecimal(\"3\")); } catch (ArithmeticException e) { System.out.println(\"1/3 -> \" + e.getMessage()); }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "MoneyDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  }
+ ]
+}

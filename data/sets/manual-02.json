@@ -1,0 +1,125 @@
+{
+ "set_id": "manual-02",
+ "kind": "topic",
+ "topic": "manual",
+ "topic_name": "Manual Testing",
+ "day": 2,
+ "title": "Manual Testing - Day 2: Defects and test management",
+ "label": "Manual Testing · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Defect leakage spikes",
+  "Not reproducible",
+  "Severity vs priority",
+  "Writing a great bug report"
+ ],
+ "pdf": "pdf/sets/manual-02.pdf",
+ "data": "data/sets/manual-02.json",
+ "questions": [
+  {
+   "key": "manual-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Severity vs priority",
+   "section": "manual",
+   "topic_tags": [
+    "Severity vs priority"
+   ],
+   "question": "Explain severity vs priority with examples of: high severity/low priority, and low severity/high priority.",
+   "interview_answer": "Severity is the impact of the defect on the system or the user (a technical assessment, usually set by QA). Priority is the urgency of fixing it (a business decision, usually by the PO or triage).\n\n- High severity, low priority: the app crashes when exporting a report with more than 10,000 rows in an admin feature used once a year, and there's a workaround (split the export).\n- Low severity, high priority: the company logo is wrong, or the brand name is misspelt on the homepage just before a marketing launch, or a typo in a legal disclaimer.\n\nSeverity can also change with context (the crash becomes critical if the yearly audit is next week), so triage reviews both.",
+   "explanation": "Typical scales: severity is Blocker, Critical, Major, Minor or Trivial; priority is P1–P4.\n\nLead role in triage: bring the data (affected users, frequency, workaround, revenue or compliance impact) so the priority decisions are objective. Track the defect ageing by priority against the SLAs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Writing a great bug report",
+   "section": "manual",
+   "topic_tags": [
+    "Writing a great bug report"
+   ],
+   "question": "What does a high-quality bug report contain? What makes developers reject or bounce reports?",
+   "interview_answer": "Contents:\n- A clear, specific title (\"Checkout total ignores coupon when quantity is changed after applying it\").\n- Environment and build (app version, browser or device, environment URL, test account).\n- Preconditions and data.\n- Minimal, numbered steps to reproduce.\n- Expected vs actual results (with the oracle: the requirement link or rule).\n- Evidence: screenshot or video, console and network logs, the API request and response, correlation or trace id, timestamp with timezone.\n- Frequency (always, or 3 of 10).\n- Severity and impact.\n- Notes on isolation (works in Chrome, fails in Safari; started in build 2.14).\n\nReports get bounced for vague titles, missing steps or data, combining multiple issues, unclear expected results, no logs, not reproducible on the latest build, or duplicates (search before filing).",
+   "explanation": "Isolation is the tester's superpower: narrowing down the conditions (which data, which browser, which build) saves developer hours. Mention git bisect-style build comparison or toggling feature flags.\n\nIntermittent bugs: record the frequency, the time windows and logs, and attach HAR files. Correlate with backend logs via the trace id.\n\nTone: factual, not blaming; one defect per report; link the related story and test case.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Defect leakage spikes",
+   "section": "manual",
+   "topic_tags": [
+    "Defect leakage spikes"
+   ],
+   "question": "Production defects doubled over the last two releases. Leadership asks you, as the QA lead, to find out why and fix it. What's your approach?",
+   "interview_answer": "1. Collect data: the escaped defects with their root-cause analysis. Where was each introduced (requirements, design, code, config, data, environment)? Why didn't testing catch it (no test, test missed the data variation, not tested in that environment or browser, test existed but was skipped)?\n2. Look for patterns: are they concentrated in one module, team, integration, platform, or in rushed late changes (scope added after code freeze)? Did the test environment diverge from production (configuration, data volume, third-party sandboxes)?\n3. Targeted fixes: add regression tests for each escape class; strengthen the review of risky change types; contract tests for integrations; production-like data in staging; a code-freeze discipline; feature flags and canary releases to limit the blast radius.\n4. Process: a definition of done including test evidence, earlier QA involvement (refinement, three amigos), and bug bashes before major releases.\n5. Monitor: track leakage by module per release, and review it in retrospectives.",
+   "explanation": "The Defect Leakage (or Defect Detection Effectiveness) metric is defects found in testing ÷ (found in testing + found in production), per release or module.\n\nBlameless RCA: focus on the system and process, not on individuals (\"5 Whys\" on each critical escape).\n\nQuick wins often include: missing tests for configuration changes, untested mobile browsers, data migrations, timezone and locale handling, and feature flag combinations.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Not reproducible",
+   "section": "manual",
+   "topic_tags": [
+    "Not reproducible"
+   ],
+   "question": "A developer marks your bug \"Cannot reproduce\" and closes it. You've seen it 3 times. What do you do?",
+   "interview_answer": "Don't argue in comments. Gather better evidence and isolate it:\n1. Reproduce it again, recording the exact data, timestamps, build and environment; capture video, console and network (HAR), and the backend trace ids.\n2. Compare the environments: the developer may be testing locally with different configuration, data, feature flags, cache, timezone, browser or network speed.\n3. Identify the variable: specific data (a special character in the name), state (an old session, a stale cache), timing (a race under slow network, so use DevTools throttling), concurrency (two tabs).\n4. Pair with the developer for 15 minutes to reproduce it together on the same environment.\n5. Reopen with the new evidence. If it's truly intermittent, keep it open with the frequency noted and add logging or monitoring to catch it.",
+   "explanation": "Common \"works on my machine\" causes: caching or CDN, feature flags per user, locale and timezone, test data differences, browser extensions, network latency triggering races, an expired token, differences in third-party sandboxes.\n\nLead behaviour: build a culture where \"cannot reproduce\" triggers collaboration, not closure. Agree a team policy (for example, can't-reproduce bugs need a pairing attempt before closing).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

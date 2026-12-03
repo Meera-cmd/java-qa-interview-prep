@@ -1,0 +1,125 @@
+{
+ "set_id": "testng-07",
+ "kind": "topic",
+ "topic": "testng",
+ "topic_name": "TestNG",
+ "day": 7,
+ "title": "TestNG - Day 7: Advanced TestNG and framework integration",
+ "label": "TestNG · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Guice / dependency injection in TestNG",
+  "ITestContext and sharing data",
+  "Quarantine process for flaky tests",
+  "expectedExceptions pitfalls"
+ ],
+ "pdf": "pdf/sets/testng-07.pdf",
+ "data": "data/sets/testng-07.json",
+ "questions": [
+  {
+   "key": "testng-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "ITestContext and sharing data",
+   "section": "testng",
+   "topic_tags": [
+    "ITestContext and sharing data"
+   ],
+   "question": "What's `ITestContext` in TestNG, and is it a good place to share data between tests?",
+   "interview_answer": "`ITestContext` represents the current `<test>` run context: its name, the included and excluded groups, the passed, failed and skipped results, the start and end dates, and an attribute map (`setAttribute`/`getAttribute`). You can inject it into configuration or test methods and DataProviders.\n\nIt's handy for read-only run information, like the suite parameters, the current test block name, or result counts in listeners, and for wiring framework-level objects (a report instance per `<test>`).\n\nSharing mutable test data between tests through it (a token from one test used by another) recreates hidden test dependencies, and isn't thread-safe under parallel execution. Data a test needs should come from its own setup or from a dedicated thread-safe context.",
+   "explanation": "The attribute map is shared by all threads in that `<test>`. Concurrent writes can race, which is another reason not to use it for per-test data.\n\nAlternatives: per-test context objects in ThreadLocal; a dependency-injection container (Guice is supported natively with `@Guice` modules in TestNG); test data builders.\n\n`ITestResult.setAttribute` is per result, and it's a reasonable way to pass metadata (like \"retried\" or \"jiraId\") to listeners and reporters.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Guice / dependency injection in TestNG",
+   "section": "testng",
+   "topic_tags": [
+    "Guice / dependency injection in TestNG"
+   ],
+   "question": "TestNG supports Guice through `@Guice(modules = ...)`. How could dependency injection improve a test framework, and what are the pitfalls?",
+   "interview_answer": "With DI, test classes declare what they need: `@Inject OrderApi orderApi; @Inject TestDataFactory data;`. A module binds the implementations per environment (`OrderApi`, then `RestOrderApi` with the QA base URL, or a stub). That gives loose coupling, easy swaps (a mock payment gateway for component tests), centralised configuration, and no `new` or static singletons scattered through tests.\n\nScopes matter: singletons for stateless clients and config; a custom thread scope or providers for anything per-test (the WebDriver must never be a Guice singleton in a parallel suite).\n\nPitfalls: over-engineering for small suites, magic that confuses junior testers, debugging injection errors, and accidental shared state through singletons. Introduce it when the suite has multiple environments, platforms or implementations to switch between.",
+   "explanation": "Alternatives: Spring with spring-test (`AbstractTestNGSpringContextTests`) is common when the team already uses Spring, and adds profiles and property binding. PicoContainer is the typical choice in Cucumber-JVM for sharing state between step definitions (per scenario).\n\nThread-scoped driver: a `Provider<WebDriver>` that returns `DriverManager.get()` (ThreadLocal) keeps DI and parallelism compatible.\n\nInterview signal: knowing about DI shows framework architecture thinking beyond \"BaseTest extends everything\".",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Quarantine process for flaky tests",
+   "section": "testng",
+   "topic_tags": [
+    "Quarantine process for flaky tests"
+   ],
+   "question": "Design an end-to-end quarantine process for flaky TestNG tests: detection, isolation, ownership and exit criteria, so that the main pipeline stays trustworthy without losing coverage forever.",
+   "interview_answer": "1. Detection: nightly analysis of the result history (flip detection, plus failure-then-pass-on-rerun on the same commit), above a threshold such as more than 2 flips in 20 runs.\n2. Isolation: automatically tag the test into the `quarantine` group, via a quarantine list file read by an `IAnnotationTransformer`, so no code change is needed. Quarantined tests are excluded from the gating pipeline but still run in a separate non-blocking job, so we keep collecting data.\n3. Ownership: automatically create a Jira ticket with the history, failure evidence and owner (CODEOWNERS for the test path), and an SLA, for example 5 working days.\n4. Exit criteria: fixed, then 20 consecutive green runs in the quarantine job, then automatically leave quarantine. Tests not fixed within the SLA are escalated or deleted (dead tests give false confidence).\n5. Governance: a dashboard with the quarantine size and age, and a cap (for example at most 2% of the suite) that triggers a stabilisation sprint.",
+   "explanation": "Why a quarantine list file instead of `@Test(enabled=false)`: it's auditable, it can be automated, it doesn't require code reviews for every flake, and it never silently disables tests forever.\n\nRoot-cause categories to track: test design (waits, order dependency), test data collisions, environment or infrastructure, and genuine product race conditions. Some flakes are real bugs, so quarantine must never mean \"ignore\".\n\nIndustry references: Google's flaky test practices, and the Develocity/BuildPulse flaky-test tooling.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "expectedExceptions pitfalls",
+   "section": "testng",
+   "topic_tags": [
+    "expectedExceptions pitfalls"
+   ],
+   "question": "What does `@Test(expectedExceptions = IllegalArgumentException.class)` verify, and what are the pitfalls? How would you write it more robustly?",
+   "interview_answer": "The test passes if any statement in the method throws an `IllegalArgumentException` (or a subclass), and fails if nothing is thrown. `expectedExceptionsMessageRegExp` can check the message.\n\nPitfalls:\n1. You can't tell which line threw it: a setup line throwing the same exception passes the test for the wrong reason.\n2. Nothing after the throwing line executes, so you can't assert on state afterwards.\n3. Subclasses match too.\n\nMore robust: `Assert.expectThrows` / `assertThrows` (TestNG 6.9.5+) scoped to exactly the call under test, then assert on the exception's message, its fields and the system state:\n`IllegalArgumentException e = expectThrows(IllegalArgumentException.class, () -> validator.validate(badInput)); assertEquals(e.getMessage(), \"amount must be positive\");`",
+   "explanation": "AssertJ alternative: `assertThatThrownBy(() -> ...).isInstanceOf(...).hasMessageContaining(...)`.\n\nIn API testing, the equivalent mistake is asserting only on the status code (400) without checking the error code or message body, which passes for the wrong validation error.\n\nLead takeaway: always scope the expectation to the exact action, and assert on specifics.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

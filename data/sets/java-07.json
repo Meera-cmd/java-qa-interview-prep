@@ -1,0 +1,157 @@
+{
+ "set_id": "java-07",
+ "kind": "topic",
+ "topic": "java",
+ "topic_name": "Core Java",
+ "day": 7,
+ "title": "Core Java - Day 7: Algorithms, deadlocks and gotchas",
+ "label": "Core Java · Day 7",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Deadlock diagnosis",
+  "Deep copy vs shallow copy",
+  "Immutable classes",
+  "Sliding window",
+  "Ternary autoboxing NullPointerException"
+ ],
+ "pdf": "pdf/sets/java-07.pdf",
+ "data": "data/sets/java-07.json",
+ "questions": [
+  {
+   "key": "java-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Immutable classes",
+   "section": "java",
+   "topic_tags": [
+    "Immutable classes"
+   ],
+   "question": "How do you make a class immutable in Java, and why are immutable objects useful in a parallel test framework?",
+   "interview_answer": "To make a class immutable:\n1. Make the class `final`, or give it private constructors with factories, so it can't be subclassed and mutated.\n2. Make all fields `private final`.\n3. Don't provide setters.\n4. Initialise everything in the constructor.\n5. Make defensive copies of mutable inputs and outputs, such as lists, dates or arrays (`List.copyOf`).\n6. Don't leak `this` during construction.\n\nRecords give you most of this for free.\n\nIn a parallel framework, immutable objects like test-data DTOs, configuration and environment descriptors can be shared across threads with no synchronization and no risk of one test changing another's data. They're also safe as `HashMap` keys and easier to reason about when debugging.",
+   "explanation": "Immutable objects are automatically thread-safe, because their state can't change after construction, and `final` fields get special memory-model guarantees: they're visible once the constructor finishes.\n\nCommon leaks:\n- Returning an internal `List` directly lets callers mutate it. Return `List.copyOf` or `Collections.unmodifiableList`.\n- Storing a caller's array or `Date` without copying it.\n- `java.util.Date` is mutable, so prefer `LocalDate`, `Instant` and the other `java.time` types.\n\n\"Changing\" an immutable object means creating a new one, with \"wither\" methods or builders. Examples in the JDK: `String`, wrappers, `BigDecimal`, `java.time.*`, and `List.of`.\n\nIn frameworks, use immutable config objects plus a per-thread mutable context (via ThreadLocal or DI scopes) for things that do change, like the driver or session data.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "java-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Sliding window: longest unique substring",
+   "section": "java",
+   "topic_tags": [
+    "Sliding window"
+   ],
+   "question": "Write `UniqueSubstring.longest(String s)` that returns the length of the longest substring without repeating characters. It's used to validate generated unique IDs and is one of the most-asked SDET coding questions.\n\nExamples: `\"abcabcbb\"` gives 3 (\"abc\"), `\"bbbbb\"` gives 1, `\"pwwkew\"` gives 3 (\"wke\"), and `\"\"` gives 0. Also write `longestValue(String s)`, which returns the first such longest substring itself.",
+   "interview_answer": "I'd use a sliding window with a `HashMap<Character,Integer>` of each character's last index, and a `start` pointer.\n\nFor each index `i`, if the character was seen at or after `start`, I move `start` to `lastSeen + 1`. Then I record `lastSeen[c] = i` and update the best length `i - start + 1`, remembering where the best window started so I can return the substring.\n\nThat's a single pass, O(n) time, and O(k) space for k distinct characters. A brute-force check of every substring would be O(n³), or O(n²) with a set.",
+   "explanation": "Why the `>= start` check? A character seen before the current window (for example the first `a` in `\"abba\"` when we're at the last `a`) mustn't move `start` backwards. Using `start = Math.max(start, last + 1)` handles it.\n\nVariants:\n- An `int[128]` array instead of a map for ASCII-only input, which is faster.\n- Return the substring (track `bestStart`).\n- \"At most k distinct characters\" (shrink the window while the count exceeds k).\n\nInterview delivery: state the brute force first, then optimise, then walk through `\"abba\"` and `\"pwwkew\"` aloud. Interviewers grade the reasoning as much as the code.",
+   "solution_code": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class UniqueSubstring {\n    /** Length of the longest substring without repeating characters (sliding window, O(n)). */\n    public static int longest(String s) {\n        return longestValue(s).length();\n    }\n\n    /** The first longest substring without repeating characters. */\n    public static String longestValue(String s) {\n        if (s == null || s.isEmpty()) return \"\";\n        Map<Character, Integer> last = new HashMap<>();   // char -> last index seen\n        int start = 0, bestStart = 0, bestLen = 0;\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            Integer prev = last.get(c);\n            if (prev != null && prev >= start) start = prev + 1;   // repeat inside window: shrink\n            last.put(c, i);\n            if (i - start + 1 > bestLen) { bestLen = i - start + 1; bestStart = start; } // strictly greater => first longest\n        }\n        return s.substring(bestStart, bestStart + bestLen);\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(n) time, O(min(n, alphabet)) space.",
+   "sources": [],
+   "test_harness": "public class UniqueSubstringHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!exp.equals(got)) { fails++; System.out.println(\"FAIL  \" + name + \" expected \" + exp + \" got \" + got); }\n        else System.out.println(\"ok    \" + name + \" -> \" + got);\n    }\n    public static void main(String[] args) {\n        eq(\"abcabcbb\", 3, UniqueSubstring.longest(\"abcabcbb\"));\n        eq(\"bbbbb\", 1, UniqueSubstring.longest(\"bbbbb\"));\n        eq(\"pwwkew\", 3, UniqueSubstring.longest(\"pwwkew\"));\n        eq(\"empty\", 0, UniqueSubstring.longest(\"\"));\n        eq(\"abba\", 2, UniqueSubstring.longest(\"abba\"));\n        eq(\"value pwwkew\", \"wke\", UniqueSubstring.longestValue(\"pwwkew\"));\n        eq(\"value abcabcbb\", \"abc\", UniqueSubstring.longestValue(\"abcabcbb\"));\n        eq(\"value dvdf\", \"vdf\", UniqueSubstring.longestValue(\"dvdf\"));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "UniqueSubstringHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class UniqueSubstring {\n\n    public static int longest(String s) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static String longestValue(String s) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-07:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Deep copy vs shallow copy",
+   "section": "java",
+   "topic_tags": [
+    "Deep copy vs shallow copy"
+   ],
+   "question": "A test-data factory returns a cached template `Order` (with a `List<LineItem>` and an `Address`), and each test \"copies\" it with `clone()` and modifies it. Tests running in parallel start seeing each other's line items. Why, and how should you copy test data?",
+   "interview_answer": "`Object.clone()` is shallow by default. The new `Order` gets its own primitive fields but shares the same `List<LineItem>` and `Address` objects with the template. When one test adds a line item, every copy and the template see it.\n\nFixes, best first:\n- Don't share mutable templates at all: build fresh data per test with a builder or factory method.\n- If I need copies, write explicit deep-copy constructors or copy factories (`new Order(other)` copying the list and each item).\n- Make the template immutable (records with `List.copyOf`), so modification means creating new objects.\n- Serialization-based deep copy (Jackson `convertValue`) works, but it's slow and hides problems.\nI avoid `Cloneable`, which is widely considered broken.",
+   "explanation": "A shallow copy copies field values, and for references that means pointing at the same objects. A deep copy recursively copies the referenced mutable objects.\n\nWhy `Cloneable` is awkward: it's a marker interface with no `clone()` method, `Object.clone()` is protected and throws a checked `CloneNotSupportedException`, `final` fields can't be reassigned in `clone`, and you must remember to deep-copy every mutable field (Effective Java, Item 13).\n\nCopy constructors and static factories (`Order.copyOf(o)`) are explicit and type-safe.\n\nIn test frameworks, prefer a builder with sensible defaults per test (`anOrder().withItem(...).build()`), the Test Data Builder or Object Mother patterns. Shared mutable fixtures are a top cause of order-dependent and parallel flakiness.",
+   "solution_code": "import java.util.*;\n\npublic class CopyDemo {\n    static class Order implements Cloneable {\n        List<String> items = new ArrayList<>();\n        Order(List<String> items) { this.items.addAll(items); }\n        Order(Order other) { this(other.items); }                            // copy constructor: new list\n        @Override public Order clone() {\n            try { return (Order) super.clone(); } catch (CloneNotSupportedException e) { throw new AssertionError(e); }\n        }\n    }\n    public static void main(String[] args) {\n        Order template = new Order(List.of(\"pen\"));\n        Order shallow = template.clone();\n        shallow.items.add(\"ink\");                                              // also changes template!\n        System.out.println(\"template after shallow clone + add: \" + template.items);\n        Order deep = new Order(template);\n        deep.items.add(\"paper\");\n        System.out.println(\"template after copy-constructor + add: \" + template.items + \", copy: \" + deep.items);\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "CopyDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-07:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Deadlock diagnosis",
+   "section": "java",
+   "topic_tags": [
+    "Deadlock diagnosis"
+   ],
+   "question": "Your nightly suite occasionally freezes with no failures, and Jenkins kills it after 3 hours. You suspect a deadlock in the framework's custom resource pool, which locks a `TestDataPool` and an `AccountPool`. How do you confirm it and fix it?",
+   "interview_answer": "To confirm, I take thread dumps while the run is hung, using `jstack <pid>` or `jcmd <pid> Thread.print`, and have the build capture them automatically on timeout. The JVM reports \"Found one Java-level deadlock\" and shows, for example, thread A holding the `TestDataPool` lock while waiting for `AccountPool`, and thread B holding them the other way round. `ThreadMXBean.findDeadlockedThreads()` can also detect it programmatically from a watchdog thread.\n\nTo fix it:\n1. Enforce a global lock order: always `TestDataPool`, then `AccountPool`.\n2. Or use `ReentrantLock.tryLock(timeout)`, backing off and releasing what's held.\n3. Better still, redesign so one call allocates both resources atomically, or use lock-free structures like a `BlockingQueue` per pool.\nThen I add a regression test that hammers allocation from many threads with a timeout.",
+   "explanation": "The four Coffman conditions for a deadlock are mutual exclusion, hold-and-wait, no preemption and circular wait. Breaking any one prevents it, and lock ordering breaks circular wait.\n\nDiagnosis toolbox:\n- `jstack` or `jcmd Thread.print` (also `kill -3` on Linux, which prints to stdout). Take 2–3 dumps 10 s apart to tell a deadlock from a slow run.\n- VisualVM or JMC for a live view.\n- `ThreadMXBean` from a watchdog that dumps all threads and fails fast.\n\nJenkins: add the `timeout` step with a `jstack` capture in `post { aborted { ... } }` so evidence isn't lost.\n\nRelated hazards: livelock (threads keep retrying and backing off in sync, so add jitter), starvation (an unfair lock), and a test waiting on a `CountDownLatch` that never reaches zero because a thread died with an exception.",
+   "solution_code": "import java.lang.management.*;\nimport java.util.concurrent.TimeUnit;\nimport java.util.concurrent.locks.ReentrantLock;\n\npublic class DeadlockDemo {\n    static final ReentrantLock dataPool = new ReentrantLock(), accountPool = new ReentrantLock();\n\n    static void allocate(ReentrantLock first, ReentrantLock second, String who) {\n        try {\n            if (first.tryLock(200, TimeUnit.MILLISECONDS)) {\n                try {\n                    Thread.sleep(100);\n                    if (second.tryLock(200, TimeUnit.MILLISECONDS)) {                // tryLock instead of lock()\n                        try { System.out.println(who + \" got both resources\"); } finally { second.unlock(); }\n                    } else System.out.println(who + \" backed off (would have deadlocked)\");\n                } finally { first.unlock(); }\n            }\n        } catch (InterruptedException e) { Thread.currentThread().interrupt(); }\n    }\n    public static void main(String[] args) throws Exception {\n        Thread a = new Thread(() -> allocate(dataPool, accountPool, \"thread-A\"));\n        Thread b = new Thread(() -> allocate(accountPool, dataPool, \"thread-B\"));   // opposite order\n        a.start(); b.start(); a.join(); b.join();\n        long[] dead = ManagementFactory.getThreadMXBean().findDeadlockedThreads();\n        System.out.println(\"deadlocked threads now: \" + (dead == null ? 0 : dead.length));\n        System.out.println(\"Fix: always lock in one global order (dataPool -> accountPool).\");\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "DeadlockDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-07:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Ternary autoboxing NullPointerException",
+   "section": "java",
+   "topic_tags": [
+    "Ternary autoboxing NullPointerException"
+   ],
+   "question": "Why does this throw a `NullPointerException` even though no variable is dereferenced?\n\n```\nMap<String, Integer> retries = new HashMap<>();\nboolean flaky = true;\nInteger count = flaky ? retries.get(\"loginTest\") : 0;\n```\nAnd what does `Integer a = 128, b = 128; System.out.println(a == b);` print?",
+   "interview_answer": "In the ternary, one operand is `Integer` (from `get`) and the other is the primitive `int` 0. The rules for conditional expressions make the result type `int`, so Java unboxes `retries.get(\"loginTest\")`. That's null, so calling `intValue()` on it throws NPE, and it happens before any assignment to `Integer count`. The fix is to make both operands the same type, for example `Integer.valueOf(0)`, or to use `retries.getOrDefault(\"loginTest\", 0)`.\n\n`a == b` with 128 prints `false`. `==` compares references, and the Integer cache only covers -128 to 127. Always compare wrappers with `equals`, or unbox explicitly.",
+   "explanation": "Conditional-expression typing (JLS §15.25): if one operand is a primitive and the other is its wrapper, the expression's type is the primitive, so the wrapper is unboxed. This hides NPEs in \"defensive\" code. Similar traps:\n- `int x = map.get(k);` throws NPE when the key is absent.\n- `long total = 0; total += map.get(k);`.\n- Comparing `Long` values with `==` in assertions.\n\nInteger cache: `Integer.valueOf` (used by autoboxing) caches -128..127. The upper bound can be raised with `-XX:AutoBoxCacheMax`, which is another reason never to rely on `==`.\n\nJava 14+ helpful NPE messages pinpoint it: `Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null`. Mention that this speeds up triage of CI failures.",
+   "solution_code": "import java.util.*;\n\npublic class TernaryNpeDemo {\n    public static void main(String[] args) {\n        Map<String, Integer> retries = new HashMap<>();\n        boolean flaky = true;\n        try {\n            Integer count = flaky ? retries.get(\"loginTest\") : 0;   // unboxes null!\n            System.out.println(count);\n        } catch (NullPointerException e) {\n            System.out.println(\"NPE: \" + e.getMessage());\n        }\n        Integer safe = flaky ? retries.get(\"loginTest\") : Integer.valueOf(0);  // both Integer: no unboxing\n        System.out.println(\"safe = \" + safe + \", getOrDefault = \" + retries.getOrDefault(\"loginTest\", 0));\n        Integer a = 128, b = 128, c = 127, d = 127;\n        System.out.println(\"128 == 128: \" + (a == b) + \", 127 == 127: \" + (c == d) + \", equals: \" + a.equals(b));\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "TernaryNpeDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  }
+ ]
+}

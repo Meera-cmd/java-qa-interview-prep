@@ -1,0 +1,157 @@
+{
+ "set_id": "selenium-04",
+ "kind": "topic",
+ "topic": "selenium",
+ "topic_name": "Selenium with Java",
+ "day": 4,
+ "title": "Selenium with Java - Day 4: Dropdowns, forms, Grid and attributes",
+ "label": "Selenium with Java · Day 4",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 1
+ },
+ "topics": [
+  "Input by its label text",
+  "Pure-Java core",
+  "Scaling Selenium Grid 4 with Docker",
+  "Select class and dropdowns",
+  "getText"
+ ],
+ "pdf": "pdf/sets/selenium-04.pdf",
+ "data": "data/sets/selenium-04.json",
+ "questions": [
+  {
+   "key": "selenium-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Select class and dropdowns",
+   "section": "selenium",
+   "topic_tags": [
+    "Select class and dropdowns"
+   ],
+   "question": "How do you handle dropdowns in Selenium? What does the `Select` class support, and what do you do for custom dropdowns built from divs?",
+   "interview_answer": "For a native `<select>`, I wrap it: `Select s = new Select(element)`. It supports `selectByVisibleText`, `selectByValue` and `selectByIndex`, `getFirstSelectedOption`, `getOptions`, `isMultiple`, and `deselectAll` and friends for multi-selects. I prefer `selectByValue` or visible text over an index.\n\nFor custom dropdowns (React Select, Angular Material and so on), `Select` throws `UnexpectedTagNameException`. I click the trigger, wait for the options panel to be visible, and click the option by its normalized text, or type into the search input and press Enter. That logic lives in a reusable component class such as `Dropdown.select(text)`.",
+   "explanation": "Validation tests for dropdowns:\n- The options list matches the expected values (`getOptions().stream().map(WebElement::getText)`).\n- The default selection.\n- Dependent dropdowns (country then state) need to wait for the second list to refresh, for example `numberOfElementsToBeMoreThan(stateOptions, 1)`.\n- Disabled options (`isEnabled()` on the option element).\n\nMaterial and ARIA widgets expose `role=\"listbox\"` and `role=\"option\"`. Locating by role and `aria-label` is robust and doubles as an accessibility check.\n\nVirtualised long lists (1,000+ options) render only the visible items, so typing to filter is more reliable than scrolling.\n\nInterview tip: say how you handle autocomplete. Type slowly, or set the value and then dispatch an input event, wait for suggestions, then pick one.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "locator",
+   "topic": "Input by its label text",
+   "section": "selenium",
+   "topic_tags": [
+    "Input by its label text"
+   ],
+   "question": "The checkout form below has generated ids. Locate the **input for \"Pincode\"** in the *Shipping address* section, not Billing. Use the label text, since the developers guarantee label texts are stable.",
+   "interview_answer": "`//section[@aria-label='Shipping address']//label[normalize-space()='Pincode']/following-sibling::input`\n\nI scope to the Shipping section by its `aria-label`, or by its heading (`section[h3='Shipping address']`), find the label by text, and step to the sibling input.\n\nAn even more semantic option follows the label's `for` attribute: `//input[@id=//section[h3='Shipping address']//label[.='Pincode']/@for]`. That keeps working even if the input moves elsewhere in the field wrapper.\n\nCSS alone can't select by label text. If the team added `data-testid=\"ship-pincode\"`, I'd use that, and I'd request it in the story's acceptance criteria.",
+   "explanation": "Label-based locating mirrors how users and assistive technology find fields. If it's hard to locate a field by its label, the form probably has an accessibility bug: a label without `for`, or text that isn't really a label.\n\nAxis options:\n- `following-sibling::input` works when the input comes right after the label in the same parent.\n- `ancestor::div[@class='field']//input` is more tolerant of wrapper changes.\n- A `@for` / `@id` join is the most semantic, but a longer expression.\n\nPlaywright and Testing Library promote `getByLabel('Pincode')` for the same reason. In Selenium you emulate it with an XPath helper `byLabel(section, label)`.\n\nScope first, then search inside the scope. Duplicated forms (billing and shipping, modal and page) are the top cause of \"it clicked the wrong field\" bugs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<section class=\"addr\" aria-label=\"Billing address\">\n  <h3>Billing address</h3>\n  <div class=\"field\"><label for=\"f_1a\">City</label><input id=\"f_1a\" type=\"text\"></div>\n  <div class=\"field\"><label for=\"f_1b\">Pincode</label><input id=\"f_1b\" type=\"text\" inputmode=\"numeric\"></div>\n</section>\n<section class=\"addr\" aria-label=\"Shipping address\">\n  <h3>Shipping address</h3>\n  <div class=\"field\"><label for=\"f_2a\">City</label><input id=\"f_2a\" type=\"text\"></div>\n  <div class=\"field\"><label for=\"f_2b\">Pincode</label><input id=\"f_2b\" type=\"text\" inputmode=\"numeric\"></div>\n  <div class=\"field\"><label><input type=\"checkbox\" id=\"f_2c\"> Same as billing</label></div>\n</section>\n",
+   "target": "#f_2b",
+   "model_locators": [
+    "//section[@aria-label='Shipping address']//label[normalize-space()='Pincode']/following-sibling::input",
+    "//section[h3='Shipping address']//input[@id=//section[h3='Shipping address']//label[.='Pincode']/@for]"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-04:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: collect rows across paginated pages",
+   "section": "selenium",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "A results grid shows 10 rows per page and has a \"Next\" button that's disabled on the last page. To keep the paging logic unit-testable, it's written against a tiny interface:\n\n```\ninterface ResultsPage { List<String> rowIds(); boolean hasNext(); void next(); }\n```\nImplement `Paginator.collectAll(ResultsPage page, int maxPages)` that returns all row ids from the current page to the last. It must:\n- stop when `hasNext()` is false;\n- throw `IllegalStateException(\"Exceeded N pages\")` if more than `maxPages` pages are visited (to protect against an infinite loop when Next never disables);\n- throw `IllegalStateException(\"Duplicate row <id> on page <p>\")` if a row id was already seen (stale page or broken paging).",
+   "interview_answer": "I loop with a page counter starting at 1. On each page I read `rowIds()`, add each id to a `LinkedHashSet` (keeping order), and throw as soon as `add` returns false, naming the duplicate and the page. Then, if `hasNext()` is true, I call `next()` and increment the counter, throwing if it exceeds `maxPages`. Otherwise I return the ids as a list.\n\nThe duplicate check catches a classic sync bug: clicking Next and reading before the grid re-renders returns the same page twice. In the real page object, `next()` clicks and then waits for the old first row to go stale.",
+   "explanation": "Why an interface? The paging algorithm is the logic worth testing, and a browser-backed implementation and a fake both satisfy it. The fake lets you test edge cases in milliseconds: one page, an empty page, Next that never disables, duplicate pages.\n\nThe Selenium implementation of `ResultsPage`:\n- `rowIds()`: `findElements(rows).stream().map(r -> r.getAttribute(\"data-id\")).toList()`;\n- `hasNext()`: the Next button is present and enabled, and `aria-disabled != 'true'`;\n- `next()`: remember the first row, click Next, then wait for `stalenessOf(firstRow)`.\n\nGuards like `maxPages` are cheap insurance. An infinite loop in CI burns agents until the global timeout, and it's hard to diagnose.\n\nAlternative for verification: compare the UI total (\"Showing 1–10 of 57\") with the collected size, or query the API that backs the grid and compare datasets, which is faster and more reliable for big tables.",
+   "solution_code": "import java.util.*;\n\ninterface ResultsPage {\n    List<String> rowIds();\n    boolean hasNext();\n    void next();\n}\n\npublic class Paginator {\n    public static List<String> collectAll(ResultsPage page, int maxPages) {\n        Set<String> seen = new LinkedHashSet<>();               // keeps order + detects duplicates\n        int p = 1;\n        while (true) {\n            for (String id : page.rowIds())\n                if (!seen.add(id)) throw new IllegalStateException(\"Duplicate row \" + id + \" on page \" + p);\n            if (!page.hasNext()) return new ArrayList<>(seen);  // last page reached\n            if (++p > maxPages) throw new IllegalStateException(\"Exceeded \" + maxPages + \" pages\");\n            page.next();\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(total rows) time and space.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class PaginatorHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!Objects.equals(exp, got)) { fails++; System.out.println(\"FAIL  \" + name + \"\\n      expected \" + exp + \"\\n      got      \" + got); }\n        else System.out.println(\"ok    \" + name);\n    }\n    static ResultsPage fake(List<List<String>> pages, boolean nextNeverDisables) {\n        return new ResultsPage() {\n            int i = 0;\n            public List<String> rowIds() { return pages.get(Math.min(i, pages.size() - 1)); }\n            public boolean hasNext() { return nextNeverDisables || i < pages.size() - 1; }\n            public void next() { i++; }\n        };\n    }\n    public static void main(String[] args) {\n        eq(\"three pages\", List.of(\"a\", \"b\", \"c\", \"d\", \"e\"), Paginator.collectAll(fake(List.of(List.of(\"a\", \"b\"), List.of(\"c\", \"d\"), List.of(\"e\")), false), 10));\n        eq(\"single page\", List.of(\"x\"), Paginator.collectAll(fake(List.of(List.of(\"x\")), false), 10));\n        eq(\"empty page\", List.of(), Paginator.collectAll(fake(List.of(List.of()), false), 10));\n        try { Paginator.collectAll(fake(List.of(List.of(\"a\"), List.of(\"a\")), false), 10); eq(\"duplicate detected\", \"exception\", \"none\"); }\n        catch (IllegalStateException e) { eq(\"duplicate message\", \"Duplicate row a on page 2\", e.getMessage()); }\n        try {\n            List<List<String>> many = new ArrayList<>(); for (int i = 0; i < 50; i++) many.add(List.of(\"r\" + i));\n            Paginator.collectAll(fake(many, true), 5); eq(\"max pages guard\", \"exception\", \"none\");\n        } catch (IllegalStateException e) { eq(\"max pages message\", \"Exceeded 5 pages\", e.getMessage()); }\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "PaginatorHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.*;\n\ninterface ResultsPage {\n    List<String> rowIds();\n    boolean hasNext();\n    void next();\n}\n\npublic class Paginator {\n    public static List<String> collectAll(ResultsPage page, int maxPages) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-04:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Scaling Selenium Grid 4 with Docker",
+   "section": "selenium",
+   "topic_tags": [
+    "Scaling Selenium Grid 4 with Docker"
+   ],
+   "question": "Your regression suite (1,200 UI tests) takes 4 hours on one VM with 4 parallel browsers. Management wants under 45 minutes. Design a Selenium Grid 4 setup on Docker or Kubernetes, and list what must change in the framework for it to work.",
+   "interview_answer": "Infrastructure: Selenium Grid 4 on Kubernetes using the official docker-selenium Helm chart. A Hub (Router, Distributor, Session Map, Session Queue) plus autoscaled Chrome, Firefox and Edge node pods, using KEDA to scale on the session-queue length, one browser per pod (`SE_NODE_MAX_SESSIONS=1`) for isolation. At an average of 2 minutes per test, that's 1,200 × 2 / 45 ≈ 55 parallel sessions, so I'd plan 60 slots with headroom.\n\nFramework changes:\n- `RemoteWebDriver` through a factory with ThreadLocal drivers.\n- Thread-safe reporting.\n- Independent tests: no shared data, and each test creates its own user via the API.\n- Parallel TestNG (`parallel=\"methods\"`, a thread count matched to the slots).\n- Retries only for infrastructure errors.\n- Video and screenshots on failure, plus a Grid health check before the run.\nI'd also shard by module, so a failure in one area doesn't block feedback on the others.",
+   "explanation": "Grid 4 components: the Router (entry point), the Distributor (assigns sessions to slots), the Session Map (session to node), the New Session Queue, the Event Bus and the Nodes. Run as Standalone for local use, Hub/Node for small setups, and fully distributed at scale.\n\nKubernetes tips:\n- Request and limit resources (about 1 CPU and 1–2 GB per Chrome).\n- `/dev/shm` sizing.\n- Node drain timeouts so running sessions finish.\n- Pre-pull the images.\n- Pin browser and driver versions per release.\n\nObservability: the Grid UI and GraphQL (`/graphql`) for slot usage, OpenTelemetry tracing, and video recording sidecars.\n\nThe bottleneck usually isn't the Grid. It's test design: long end-to-end flows, UI login in every test (use API login plus a cookie injection instead), and shared data that forces sequential runs. Also consider moving some UI checks down to the API layer. The fastest test is the one you don't run in a browser.\n\nCost and alternatives: a cloud grid (BrowserStack, Sauce, LambdaTest) trades money for zero maintenance and real devices. Present both options with numbers to stakeholders.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-04:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "getText() returns empty: hidden text and attributes vs properties",
+   "section": "selenium",
+   "topic_tags": [
+    "getText"
+   ],
+   "question": "`element.getText()` returns an empty string for an element whose text you can clearly see in DevTools, and `getAttribute(\"value\")` returns the typed text of an input even though the HTML source shows `value=\"\"`. Explain both behaviours, and the difference between `getAttribute`, `getDomAttribute` and `getDomProperty`.",
+   "interview_answer": "`getText()` returns the rendered, visible text, as a user would see it. If the element is hidden (`display:none`, `visibility:hidden`, zero size, collapsed, off-screen in some cases), it returns \"\". The text exists in the DOM but isn't visible. To read hidden text I use `getAttribute(\"textContent\")` or `getDomProperty(\"textContent\")` (or `innerText`), while being aware that I'm then asserting something the user can't see.\n\nFor inputs, the HTML attribute `value` is the initial value, while the DOM property `value` is the live current value. `getAttribute()` is a \"best guess\" helper that returns the property when one exists, so it shows the typed text.\n\nIn Selenium 4: `getDomAttribute(\"value\")` gives exactly the HTML attribute (the initial value), and `getDomProperty(\"value\")` gives the live property. I use those when precision matters, for example `checked` and `href` (resolved absolute vs raw relative).",
+   "explanation": "Attributes vs properties: attributes are in the HTML markup and are strings. Properties are on the JS DOM object, typed and live. Some reflect each other (`id`), and some diverge after user interaction (`value`, `checked`, `selected`).\n\nOther `getText` subtleties:\n- The text is whitespace-normalised.\n- CSS `text-transform: uppercase` affects the result in most drivers.\n- Pseudo-elements (`::before` content) are not included.\n- Text in shadow DOM needs the shadow root.\n\nAssertion advice: for visible behaviour, assert `getText()` after waiting for visibility. An empty `getText()` is often a synchronization or visibility bug in the test, not the app. Don't \"fix\" it by switching to `textContent` without understanding why.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

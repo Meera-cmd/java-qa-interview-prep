@@ -1,0 +1,125 @@
+{
+ "set_id": "bdd-04",
+ "kind": "topic",
+ "topic": "bdd",
+ "topic_name": "BDD & Cucumber",
+ "day": 4,
+ "title": "BDD & Cucumber - Day 4: Hooks, reporting and data",
+ "label": "BDD & Cucumber · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Hooks and scenario context",
+  "Introducing BDD to a skeptical team",
+  "Test data strategies for BDD",
+  "Then steps that do actions"
+ ],
+ "pdf": "pdf/sets/bdd-04.pdf",
+ "data": "data/sets/bdd-04.json",
+ "questions": [
+  {
+   "key": "bdd-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Hooks and scenario context",
+   "section": "bdd",
+   "topic_tags": [
+    "Hooks and scenario context"
+   ],
+   "question": "Describe the Cucumber hooks available (`@Before`, `@After`, `@BeforeStep`, `@AfterStep`, `@BeforeAll`, `@AfterAll`), with a sensible use for each.",
+   "interview_answer": "- `@BeforeAll`/`@AfterAll` (static, Cucumber 7+): one-time global setup and teardown, such as starting Docker containers, warming caches, or flushing reports.\n- `@Before`: per-scenario setup, such as creating the driver, seeding scenario data, starting API session logging. Conditional on tags: `@Before(\"@ui\")`.\n- `@After`: per-scenario teardown, such as attaching a screenshot if `scenario.isFailed()`, quitting the driver, cleaning up created data.\n- `@BeforeStep`/`@AfterStep`: per-step hooks, for example a screenshot after every step for audit-heavy flows. They're expensive, so use them selectively.\n\nHooks can take a `Scenario` parameter (name, tags, status, attach and log methods) and have an `order` attribute.",
+   "explanation": "After-hook ordering: for `@After`, higher order values run first (the reverse of Before), so teardown runs in the reverse order of setup.\n\nFailure in Before: the scenario's steps are skipped, but After hooks still run. Make teardown null-safe.\n\nData cleanup: track the created entities in the scenario context and delete them in `@After` via the API, or use unique data plus environment resets, to keep shared environments clean.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Test data strategies for BDD",
+   "section": "bdd",
+   "topic_tags": [
+    "Test data strategies for BDD"
+   ],
+   "question": "Scenarios like \"Given a customer with 3 past orders and a gold membership\" need realistic data. What test-data strategy do you use in a Cucumber framework, and where should the data live?",
+   "interview_answer": "- Create the data per scenario via APIs or builders in the Given steps: `customerBuilder().withTier(GOLD).withOrders(3).create()`. It's isolated, parallel-safe and self-describing.\n- The scenario text shows only the business-relevant attributes (\"gold\", \"3 orders\"); defaults fill the rest (Test Data Builder plus Object Mother patterns).\n- Reference or static data (product catalogue, tax rates) comes from versioned seed scripts per environment, not created per test.\n- Unique identifiers (timestamp or UUID emails) avoid collisions.\n- Clean up through teardown hooks, or rely on disposable environments (ephemeral DB containers).\n- Secrets come from the vault or CI credentials, never feature files.",
+   "explanation": "Avoid: hard-coded shared accounts (\"testuser1\"), which collide under parallel runs and break when someone changes them manually; Excel-driven steps that hide the meaning outside the feature file.\n\nSynthetic vs production-masked data: masked production copies add realism but need privacy compliance (DPDP Act in India, GDPR); synthetic data generation (Datafaker) covers most needs.\n\nWhen the API for setup doesn't exist: push developers for test hooks or seed endpoints protected by a feature flag. That's a lead's influence point.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Introducing BDD to a skeptical team",
+   "section": "bdd",
+   "topic_tags": [
+    "Introducing BDD to a skeptical team"
+   ],
+   "question": "Management wants \"BDD adoption\". Developers think it's QA bureaucracy, and the product owner has no time. How do you introduce it in a way that delivers value?",
+   "interview_answer": "1. Start with the conversation, not the tool: pilot example mapping for 25 minutes per story in refinement, on one team, for 2–3 sprints. Measure the questions surfaced and the rework avoided.\n2. Pick a high-ambiguity area (pricing rules, eligibility), where examples clearly prevent misunderstandings.\n3. Formulate only the key examples in Gherkin; the developers write or own the step glue together with QA (shared ownership, in the same repo as the product code if possible).\n4. Automate at the cheapest layer (often API or service), which keeps it fast and builds developer goodwill.\n5. Show results: fewer reopened stories, fewer \"that's not what I meant\" defects, and faster sign-off.\n6. Scale through champions and guidelines (a scenario style guide, review checklist), and keep it optional where the domain is simple CRUD.",
+   "explanation": "Respect the product owner's time: the 25-minute timebox; QA prepares rules and draft examples beforehand.\n\nMetrics: the story reopen rate, defects attributed to misunderstood requirements, cycle time from refinement to \"done\".\n\nAnti-goal: counting the number of feature files as \"adoption\". Value is in shared understanding.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Then steps that do actions",
+   "section": "bdd",
+   "topic_tags": [
+    "Then steps that do actions"
+   ],
+   "question": "Look at `Then the order is placed and I logout and the cart is empty`. What's wrong with it, and what are the rules for Then steps?",
+   "interview_answer": "Problems:\n1. It mixes an outcome with an action (\"I logout\"). Then steps should only assert observable outcomes, with no state-changing actions.\n2. Multiple assertions are chained with \"and\" inside one step, so a failure doesn't tell you which part broke, and the step isn't reusable.\n3. \"The order is placed\" is vague about what's observable: a confirmation number? An order in history?\n\nRules: Then steps verify outcomes the user or system can observe (messages, state shown, records via the API), they don't modify state, and each step checks one thing. Use `And` lines for additional outcomes. Logout, if relevant, is another When in a separate scenario.",
+   "explanation": "Rewrite:\n```\nThen she sees an order confirmation with an order number\nAnd the order appears in her order history\nAnd her cart is empty\n```\nObservable outcome choice: prefer user-visible or business-visible effects. Verify via the API when the UI is too indirect, but keep the step wording at business level.\n\nWhy strict Given/When/Then semantics matter: they make scenarios scannable, and they allow tooling and reviewers to spot smells quickly.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

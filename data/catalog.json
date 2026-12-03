@@ -1,0 +1,2628 @@
+{
+ "version": 2,
+ "start_date": "2026-12-03",
+ "timezone": "Asia/Calcutta",
+ "rules": {
+  "topic_minutes": 15,
+  "combined_minutes": 60,
+  "combined_every_days": 2,
+  "note": "Day index = days since start_date (IST) modulo the number of sets, so every topic always has a set for today. Combined interviews run on even day offsets (start_date, +2, +4 ...)."
+ },
+ "topics": [
+  {
+   "id": "java",
+   "name": "Core Java",
+   "icon": "☕",
+   "blurb": "Collections, streams, concurrency, generics, modern Java (11-21) and tricky output questions for SDET/Lead roles.",
+   "order": 1,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "java-01",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 1,
+     "title": "Core Java - Day 1: Collections, Optional and thread safety",
+     "label": "Core Java · Day 1",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Collections",
+      "Concurrency",
+      "OOP",
+      "Optional",
+      "Stack/Deque"
+     ],
+     "pdf": "pdf/sets/java-01.pdf",
+     "data": "data/sets/java-01.json"
+    },
+    {
+     "set_id": "java-02",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 2,
+     "title": "Core Java - Day 2: Streams and functional Java",
+     "label": "Core Java · Day 2",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 4,
+      "scenario": 0,
+      "locator": 0
+     },
+     "topics": [
+      "Comparable vs Comparator",
+      "Functional interfaces in frameworks",
+      "Streams"
+     ],
+     "pdf": "pdf/sets/java-02.pdf",
+     "data": "data/sets/java-02.json"
+    },
+    {
+     "set_id": "java-03",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 3,
+     "title": "Core Java - Day 3: Maps, records and data comparison",
+     "label": "Core Java · Day 3",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Choosing a Map implementation",
+      "Configuration precedence",
+      "Maps",
+      "Pass-by-value with object references",
+      "Records and immutability"
+     ],
+     "pdf": "pdf/sets/java-03.pdf",
+     "data": "data/sets/java-03.json"
+    },
+    {
+     "set_id": "java-04",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 4,
+     "title": "Core Java - Day 4: Exceptions, generics, recursion and async",
+     "label": "Core Java · Day 4",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 2,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Checked vs unchecked exceptions",
+      "CompletableFuture for parallel test setup",
+      "Generics",
+      "Implicit widening and compound assignment",
+      "Recursion"
+     ],
+     "pdf": "pdf/sets/java-04.pdf",
+     "data": "data/sets/java-04.json"
+    },
+    {
+     "set_id": "java-05",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 5,
+     "title": "Core Java - Day 5: Concurrency for parallel execution",
+     "label": "Core Java · Day 5",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 2,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Comparator",
+      "ConcurrentHashMap",
+      "ExecutorService",
+      "Threads",
+      "volatile"
+     ],
+     "pdf": "pdf/sets/java-05.pdf",
+     "data": "data/sets/java-05.json"
+    },
+    {
+     "set_id": "java-06",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 6,
+     "title": "Core Java - Day 6: Modern Java (11-21)",
+     "label": "Core Java · Day 6",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Floating point and BigDecimal in assertions",
+      "Intervals",
+      "Migrating a framework from Java 8 to 17",
+      "Modern Java features in test code",
+      "Sealed types and pattern matching"
+     ],
+     "pdf": "pdf/sets/java-06.pdf",
+     "data": "data/sets/java-06.json"
+    },
+    {
+     "set_id": "java-07",
+     "kind": "topic",
+     "topic": "java",
+     "topic_name": "Core Java",
+     "day": 7,
+     "title": "Core Java - Day 7: Algorithms, deadlocks and gotchas",
+     "label": "Core Java · Day 7",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Deadlock diagnosis",
+      "Deep copy vs shallow copy",
+      "Immutable classes",
+      "Sliding window",
+      "Ternary autoboxing NullPointerException"
+     ],
+     "pdf": "pdf/sets/java-07.pdf",
+     "data": "data/sets/java-07.json"
+    }
+   ]
+  },
+  {
+   "id": "selenium",
+   "name": "Selenium with Java",
+   "icon": "🌐",
+   "blurb": "WebDriver internals, waits, locators on real HTML snippets, Grid, coding and tricky behaviour.",
+   "order": 2,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "selenium-01",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 1,
+     "title": "Selenium with Java - Day 1: Element lookup, links and staleness",
+     "label": "Selenium with Java · Day 1",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Mixing implicit and explicit waits",
+      "Pure-Java core",
+      "StaleElementReferenceException in a re-rendering grid",
+      "XPath/CSS",
+      "findElement vs findElements"
+     ],
+     "pdf": "pdf/sets/selenium-01.pdf",
+     "data": "data/sets/selenium-01.json"
+    },
+    {
+     "set_id": "selenium-02",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 2,
+     "title": "Selenium with Java - Day 2: Selenium 4, tables, frames and windows",
+     "label": "Selenium with Java · Day 2",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Payment widget in iframes and shadow DOM",
+      "Pure-Java core",
+      "What's new in Selenium 4",
+      "XPath axes",
+      "close"
+     ],
+     "pdf": "pdf/sets/selenium-02.pdf",
+     "data": "data/sets/selenium-02.json"
+    },
+    {
+     "set_id": "selenium-03",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 3,
+     "title": "Selenium with Java - Day 3: Waits, dropdowns and sorting",
+     "label": "Selenium with Java · Day 3",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Custom dropdown option by normalized text",
+      "Pure-Java core",
+      "Upload and download on headless Grid",
+      "Wait types",
+      "XPath //div[1] vs"
+     ],
+     "pdf": "pdf/sets/selenium-03.pdf",
+     "data": "data/sets/selenium-03.json"
+    },
+    {
+     "set_id": "selenium-04",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 4,
+     "title": "Selenium with Java - Day 4: Dropdowns, forms, Grid and attributes",
+     "label": "Selenium with Java · Day 4",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Input by its label text",
+      "Pure-Java core",
+      "Scaling Selenium Grid 4 with Docker",
+      "Select class and dropdowns",
+      "getText"
+     ],
+     "pdf": "pdf/sets/selenium-04.pdf",
+     "data": "data/sets/selenium-04.json"
+    },
+    {
+     "set_id": "selenium-05",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 5,
+     "title": "Selenium with Java - Day 5: User actions, visual checks and debugging",
+     "label": "Selenium with Java · Day 5",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Actions class",
+      "Class-token matching pitfall",
+      "Debugging with browser console and network logs",
+      "JavaScript click vs native click",
+      "Pure-Java core"
+     ],
+     "pdf": "pdf/sets/selenium-05.pdf",
+     "data": "data/sets/selenium-05.json"
+    },
+    {
+     "set_id": "selenium-06",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 6,
+     "title": "Selenium with Java - Day 6: Alerts, windows, product cards and cloud runs",
+     "label": "Selenium with Java · Day 6",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Alerts",
+      "Cross-browser runs on a cloud grid",
+      "ElementClickInterceptedException vs ElementNotInteractableException",
+      "Product card by title and stock state",
+      "Shadow DOM search helper"
+     ],
+     "pdf": "pdf/sets/selenium-06.pdf",
+     "data": "data/sets/selenium-06.json"
+    },
+    {
+     "set_id": "selenium-07",
+     "kind": "topic",
+     "topic": "selenium",
+     "topic_name": "Selenium with Java",
+     "day": 7,
+     "title": "Selenium with Java - Day 7: Browser options, forms, downloads and tool choice",
+     "label": "Selenium with Java · Day 7",
+     "minutes": 15,
+     "question_count": 5,
+     "tiers": {
+      "easy": 1,
+      "moderate": 2,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 1
+     },
+     "topics": [
+      "Headless mode and browser options",
+      "PageFactory proxies",
+      "Pure-Java core",
+      "Selenium vs Playwright",
+      "Visible submit button inside a fieldset by legend"
+     ],
+     "pdf": "pdf/sets/selenium-07.pdf",
+     "data": "data/sets/selenium-07.json"
+    }
+   ]
+  },
+  {
+   "id": "frameworks",
+   "name": "Automation Frameworks & Design Patterns",
+   "icon": "🏗️",
+   "blurb": "Framework architecture, POM, Factory, Builder, Strategy, Decorator, Screenplay, test data and framework health.",
+   "order": 3,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "frameworks-01",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 1,
+     "title": "Automation Frameworks & Design Patterns - Day 1: Page objects, factories and framework layers",
+     "label": "Automation Frameworks & Design Patterns · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Designing a framework from scratch",
+      "Factory pattern for drivers",
+      "Page Object Model",
+      "Should page methods return void or page objects?"
+     ],
+     "pdf": "pdf/sets/frameworks-01.pdf",
+     "data": "data/sets/frameworks-01.json"
+    },
+    {
+     "set_id": "frameworks-02",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 2,
+     "title": "Automation Frameworks & Design Patterns - Day 2: Builder, Strategy and BaseTest design",
+     "label": "Automation Frameworks & Design Patterns · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Builder pattern for test data",
+      "God-class BaseTest",
+      "Shared layers for UI",
+      "Strategy pattern in test frameworks"
+     ],
+     "pdf": "pdf/sets/frameworks-02.pdf",
+     "data": "data/sets/frameworks-02.json"
+    },
+    {
+     "set_id": "frameworks-03",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 3,
+     "title": "Automation Frameworks & Design Patterns - Day 3: Framework types, Facade, Screenplay and DRY vs DAMP",
+     "label": "Automation Frameworks & Design Patterns · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 4,
+      "scenario": 0,
+      "locator": 0
+     },
+     "topics": [
+      "DRY vs DAMP in tests",
+      "Data-driven",
+      "Facade pattern for business flows",
+      "Screenplay pattern vs Page Objects"
+     ],
+     "pdf": "pdf/sets/frameworks-03.pdf",
+     "data": "data/sets/frameworks-03.json"
+    },
+    {
+     "set_id": "frameworks-04",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 4,
+     "title": "Automation Frameworks & Design Patterns - Day 4: Fluent APIs, Decorator, flakiness and statics",
+     "label": "Automation Frameworks & Design Patterns · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Decorator pattern",
+      "Fluent interfaces and method chaining",
+      "Reducing flakiness framework-wide",
+      "Static WebDriver and static utility classes"
+     ],
+     "pdf": "pdf/sets/frameworks-04.pdf",
+     "data": "data/sets/frameworks-04.json"
+    },
+    {
+     "set_id": "frameworks-05",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 5,
+     "title": "Automation Frameworks & Design Patterns - Day 5: Reporting, Observer, test data and assertions",
+     "label": "Automation Frameworks & Design Patterns · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Assertions inside page objects",
+      "Observer pattern",
+      "Reporting integration",
+      "Test data management strategy"
+     ],
+     "pdf": "pdf/sets/frameworks-05.pdf",
+     "data": "data/sets/frameworks-05.json"
+    },
+    {
+     "set_id": "frameworks-06",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 6,
+     "title": "Automation Frameworks & Design Patterns - Day 6: Components, DI, multi-platform and retries",
+     "label": "Automation Frameworks & Design Patterns · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Component objects",
+      "Dependency injection in frameworks",
+      "One framework for web",
+      "Retry analyzers"
+     ],
+     "pdf": "pdf/sets/frameworks-06.pdf",
+     "data": "data/sets/frameworks-06.json"
+    },
+    {
+     "set_id": "frameworks-07",
+     "kind": "topic",
+     "topic": "frameworks",
+     "topic_name": "Automation Frameworks & Design Patterns",
+     "day": 7,
+     "title": "Automation Frameworks & Design Patterns - Day 7: SOLID, Template Method, ROI and loadable pages",
+     "label": "Automation Frameworks & Design Patterns · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Proving automation ROI and framework health",
+      "SOLID in automation frameworks",
+      "Template Method pattern",
+      "Waiting in page-object constructors"
+     ],
+     "pdf": "pdf/sets/frameworks-07.pdf",
+     "data": "data/sets/frameworks-07.json"
+    }
+   ]
+  },
+  {
+   "id": "testng",
+   "name": "TestNG",
+   "icon": "🧪",
+   "blurb": "Annotations and lifecycle, testng.xml, groups, DataProviders, parallel execution, listeners and retries.",
+   "order": 4,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "testng-01",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 1,
+     "title": "TestNG - Day 1: Lifecycle, assertions and dependencies",
+     "label": "TestNG · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Annotation execution order",
+      "Hard vs soft assertions",
+      "Test priority and default ordering",
+      "dependsOnMethods and test independence"
+     ],
+     "pdf": "pdf/sets/testng-01.pdf",
+     "data": "data/sets/testng-01.json"
+    },
+    {
+     "set_id": "testng-02",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 2,
+     "title": "TestNG - Day 2: DataProviders and parameterisation",
+     "label": "TestNG · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "@Parameters vs @DataProvider",
+      "DataProvider from a CSV file",
+      "DataProvider returning nothing",
+      "Parallel DataProvider with shared state"
+     ],
+     "pdf": "pdf/sets/testng-02.pdf",
+     "data": "data/sets/testng-02.json"
+    },
+    {
+     "set_id": "testng-03",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 3,
+     "title": "TestNG - Day 3: testng.xml, groups and suites",
+     "label": "TestNG · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Cross-browser matrix without XML explosion",
+      "Groups and include/exclude",
+      "Parallel modes in testng.xml",
+      "Same method in included and excluded groups"
+     ],
+     "pdf": "pdf/sets/testng-03.pdf",
+     "data": "data/sets/testng-03.json"
+    },
+    {
+     "set_id": "testng-04",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 4,
+     "title": "TestNG - Day 4: Listeners, reporting and flakiness data",
+     "label": "TestNG · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Exceptions thrown inside listeners",
+      "Failure evidence that actually helps triage",
+      "ITestListener vs ISuiteListener vs IReporter",
+      "Pure-Java core"
+     ],
+     "pdf": "pdf/sets/testng-04.pdf",
+     "data": "data/sets/testng-04.json"
+    },
+    {
+     "set_id": "testng-05",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 5,
+     "title": "TestNG - Day 5: Factories, invocation and timeouts",
+     "label": "TestNG · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "@Factory vs @DataProvider",
+      "A concurrency bug found with TestNG",
+      "Static state and @Factory instances",
+      "invocationCount"
+     ],
+     "pdf": "pdf/sets/testng-05.pdf",
+     "data": "data/sets/testng-05.json"
+    },
+    {
+     "set_id": "testng-06",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 6,
+     "title": "TestNG - Day 6: Maven, CI integration and JUnit 5",
+     "label": "TestNG · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Running TestNG through Maven Surefire",
+      "Splitting a 4-hour suite across CI agents",
+      "TestNG vs JUnit 5 for automation",
+      "testFailureIgnore and a green pipeline"
+     ],
+     "pdf": "pdf/sets/testng-06.pdf",
+     "data": "data/sets/testng-06.json"
+    },
+    {
+     "set_id": "testng-07",
+     "kind": "topic",
+     "topic": "testng",
+     "topic_name": "TestNG",
+     "day": 7,
+     "title": "TestNG - Day 7: Advanced TestNG and framework integration",
+     "label": "TestNG · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Guice / dependency injection in TestNG",
+      "ITestContext and sharing data",
+      "Quarantine process for flaky tests",
+      "expectedExceptions pitfalls"
+     ],
+     "pdf": "pdf/sets/testng-07.pdf",
+     "data": "data/sets/testng-07.json"
+    }
+   ]
+  },
+  {
+   "id": "bdd",
+   "name": "BDD & Cucumber",
+   "icon": "🥒",
+   "blurb": "Gherkin craft, step definitions, hooks, state sharing, tags, parallel runs and making BDD actually collaborative.",
+   "order": 5,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "bdd-01",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 1,
+     "title": "BDD & Cucumber - Day 1: Gherkin fundamentals",
+     "label": "BDD & Cucumber · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "A Cucumber suite nobody trusts",
+      "BDD vs Cucumber",
+      "Background vs hooks vs Given",
+      "Writing good scenarios"
+     ],
+     "pdf": "pdf/sets/bdd-01.pdf",
+     "data": "data/sets/bdd-01.json"
+    },
+    {
+     "set_id": "bdd-02",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 2,
+     "title": "BDD & Cucumber - Day 2: Step definitions and expressions",
+     "label": "BDD & Cucumber · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Cucumber Expressions vs regex",
+      "Same features for web and API layers",
+      "Scenario Outline pitfalls",
+      "Sharing state between step definition classes"
+     ],
+     "pdf": "pdf/sets/bdd-02.pdf",
+     "data": "data/sets/bdd-02.json"
+    },
+    {
+     "set_id": "bdd-03",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 3,
+     "title": "BDD & Cucumber - Day 3: Runners, tags and parallel execution",
+     "label": "BDD & Cucumber · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Glue path and duplicate step definitions",
+      "Living documentation that stakeholders use",
+      "Parallel execution in Cucumber-JVM",
+      "Tags and tag expressions"
+     ],
+     "pdf": "pdf/sets/bdd-03.pdf",
+     "data": "data/sets/bdd-03.json"
+    },
+    {
+     "set_id": "bdd-04",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 4,
+     "title": "BDD & Cucumber - Day 4: Hooks, reporting and data",
+     "label": "BDD & Cucumber · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Hooks and scenario context",
+      "Introducing BDD to a skeptical team",
+      "Test data strategies for BDD",
+      "Then steps that do actions"
+     ],
+     "pdf": "pdf/sets/bdd-04.pdf",
+     "data": "data/sets/bdd-04.json"
+    },
+    {
+     "set_id": "bdd-05",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 5,
+     "title": "BDD & Cucumber - Day 5: Domain modelling and Screenplay",
+     "label": "BDD & Cucumber · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "\"Pending\" and undefined steps in CI",
+      "Cucumber in a microservices organisation",
+      "Feature file organisation",
+      "The Screenplay pattern"
+     ],
+     "pdf": "pdf/sets/bdd-05.pdf",
+     "data": "data/sets/bdd-05.json"
+    },
+    {
+     "set_id": "bdd-06",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 6,
+     "title": "BDD & Cucumber - Day 6: Gherkin quality and reviews",
+     "label": "BDD & Cucumber · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 2,
+      "scenario": 2,
+      "locator": 0
+     },
+     "topics": [
+      "Gherkin anti-patterns checklist",
+      "Measuring BDD effectiveness",
+      "Scenario independence and order",
+      "Turning acceptance criteria into scenarios"
+     ],
+     "pdf": "pdf/sets/bdd-06.pdf",
+     "data": "data/sets/bdd-06.json"
+    },
+    {
+     "set_id": "bdd-07",
+     "kind": "topic",
+     "topic": "bdd",
+     "topic_name": "BDD & Cucumber",
+     "day": 7,
+     "title": "BDD & Cucumber - Day 7: Advanced Cucumber engineering",
+     "label": "BDD & Cucumber · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Cucumber reports and plugins",
+      "Cucumber with RestAssured for API BDD",
+      "Migrating Cucumber 4 to 7 in a big suite",
+      "Step definition reuse vs readability"
+     ],
+     "pdf": "pdf/sets/bdd-07.pdf",
+     "data": "data/sets/bdd-07.json"
+    }
+   ]
+  },
+  {
+   "id": "manual",
+   "name": "Manual Testing",
+   "icon": "📝",
+   "blurb": "Test design techniques, defect lifecycle, exploratory testing, risk-based planning and STLC for leads.",
+   "order": 6,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "manual-01",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 1,
+     "title": "Manual Testing - Day 1: Test design techniques",
+     "label": "Manual Testing · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Decision tables and state transitions",
+      "Equivalence partitioning and boundary values",
+      "Testing vs checking",
+      "Testing with no requirements and a deadline"
+     ],
+     "pdf": "pdf/sets/manual-01.pdf",
+     "data": "data/sets/manual-01.json"
+    },
+    {
+     "set_id": "manual-02",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 2,
+     "title": "Manual Testing - Day 2: Defects and test management",
+     "label": "Manual Testing · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Defect leakage spikes",
+      "Not reproducible",
+      "Severity vs priority",
+      "Writing a great bug report"
+     ],
+     "pdf": "pdf/sets/manual-02.pdf",
+     "data": "data/sets/manual-02.json"
+    },
+    {
+     "set_id": "manual-03",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 3,
+     "title": "Manual Testing - Day 3: Exploratory and risk-based testing",
+     "label": "Manual Testing · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 2,
+      "scenario": 2,
+      "locator": 0
+     },
+     "topics": [
+      "Exploratory testing done properly",
+      "Retesting vs regression vs smoke vs sanity",
+      "Risk-based test prioritisation",
+      "Testing a payment gateway integration"
+     ],
+     "pdf": "pdf/sets/manual-03.pdf",
+     "data": "data/sets/manual-03.json"
+    },
+    {
+     "set_id": "manual-04",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 4,
+     "title": "Manual Testing - Day 4: Test planning and strategy",
+     "label": "Manual Testing · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Entry/exit criteria and test metrics",
+      "Pesticide paradox and defect clustering",
+      "Shift-left in an agile team",
+      "Test plan vs test strategy"
+     ],
+     "pdf": "pdf/sets/manual-04.pdf",
+     "data": "data/sets/manual-04.json"
+    },
+    {
+     "set_id": "manual-05",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 5,
+     "title": "Manual Testing - Day 5: Specialised testing",
+     "label": "Manual Testing · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Accessibility testing",
+      "Non-functional testing types",
+      "Testing a data migration",
+      "Verification vs validation"
+     ],
+     "pdf": "pdf/sets/manual-05.pdf",
+     "data": "data/sets/manual-05.json"
+    },
+    {
+     "set_id": "manual-06",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 6,
+     "title": "Manual Testing - Day 6: Mobile, API and UAT from a manual lens",
+     "label": "Manual Testing · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "API testing without code",
+      "Mobile app manual test considerations",
+      "Positive bias and test case design",
+      "Running UAT with business users"
+     ],
+     "pdf": "pdf/sets/manual-06.pdf",
+     "data": "data/sets/manual-06.json"
+    },
+    {
+     "set_id": "manual-07",
+     "kind": "topic",
+     "topic": "manual",
+     "topic_name": "Manual Testing",
+     "day": 7,
+     "title": "Manual Testing - Day 7: QA leadership through manual testing",
+     "label": "Manual Testing · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 2,
+      "scenario": 2,
+      "locator": 0
+     },
+     "topics": [
+      "Estimating testing effort",
+      "Exhaustive testing",
+      "Go/no-go decision under pressure",
+      "STLC phases"
+     ],
+     "pdf": "pdf/sets/manual-07.pdf",
+     "data": "data/sets/manual-07.json"
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "name": "Lead-level Scenarios",
+   "icon": "🧭",
+   "blurb": "Strategy, stakeholder management, team leadership, estimation, hiring, conflict and quality culture for QA leads.",
+   "order": 7,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "lead-01",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 1,
+     "title": "Lead-level Scenarios - Day 1: Strategy and ownership",
+     "label": "Lead-level Scenarios · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Automation team vs embedded testers",
+      "Building a test automation strategy",
+      "Saying no to a director",
+      "Your first 90 days as QA lead"
+     ],
+     "pdf": "pdf/sets/lead-01.pdf",
+     "data": "data/sets/lead-01.json"
+    },
+    {
+     "set_id": "lead-02",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 2,
+     "title": "Lead-level Scenarios - Day 2: People leadership",
+     "label": "Lead-level Scenarios · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Conflict between QA and development",
+      "Onboarding a new automation engineer",
+      "Underperforming team member",
+      "Your best engineer wants to leave"
+     ],
+     "pdf": "pdf/sets/lead-02.pdf",
+     "data": "data/sets/lead-02.json"
+    },
+    {
+     "set_id": "lead-03",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 3,
+     "title": "Lead-level Scenarios - Day 3: Delivery and risk",
+     "label": "Lead-level Scenarios · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Critical production incident",
+      "Release readiness report",
+      "Testing is the bottleneck",
+      "Unstable test environment"
+     ],
+     "pdf": "pdf/sets/lead-03.pdf",
+     "data": "data/sets/lead-03.json"
+    },
+    {
+     "set_id": "lead-04",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 4,
+     "title": "Lead-level Scenarios - Day 4: Technical leadership",
+     "label": "Lead-level Scenarios · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Code review standards for test code",
+      "Designing a test platform for 10 teams",
+      "Selenium vs Playwright decision",
+      "Technical debt in the test suite"
+     ],
+     "pdf": "pdf/sets/lead-04.pdf",
+     "data": "data/sets/lead-04.json"
+    },
+    {
+     "set_id": "lead-05",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 5,
+     "title": "Lead-level Scenarios - Day 5: Metrics and continuous improvement",
+     "label": "Lead-level Scenarios · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Bug found right after sign-off",
+      "QA KPIs for a lead",
+      "Quality strategy for a high-growth startup",
+      "Retrospective action that sticks"
+     ],
+     "pdf": "pdf/sets/lead-05.pdf",
+     "data": "data/sets/lead-05.json"
+    },
+    {
+     "set_id": "lead-06",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 6,
+     "title": "Lead-level Scenarios - Day 6: Communication and influence",
+     "label": "Lead-level Scenarios · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Disagreement with an architect",
+      "Explaining automation value to non-technical stakeholders",
+      "Offshore/onshore QA coordination",
+      "Pressure to skip testing for a hotfix"
+     ],
+     "pdf": "pdf/sets/lead-06.pdf",
+     "data": "data/sets/lead-06.json"
+    },
+    {
+     "set_id": "lead-07",
+     "kind": "topic",
+     "topic": "lead",
+     "topic_name": "Lead-level Scenarios",
+     "day": 7,
+     "title": "Lead-level Scenarios - Day 7: Hiring and growing a team",
+     "label": "Lead-level Scenarios · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 0,
+      "scenario": 4,
+      "locator": 0
+     },
+     "topics": [
+      "Interview question",
+      "Interviewing an SDET",
+      "Scaling the QA team from 5 to 20",
+      "Upskilling manual testers to automation"
+     ],
+     "pdf": "pdf/sets/lead-07.pdf",
+     "data": "data/sets/lead-07.json"
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "AI in Automation Testing",
+   "icon": "🤖",
+   "blurb": "LLM-assisted test design, self-healing locators, visual AI, testing AI/LLM features, agents, MCP and governance.",
+   "order": 8,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "ai-01",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 1,
+     "title": "AI in Automation Testing - Day 1: AI-assisted testing basics",
+     "label": "AI in Automation Testing · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Introducing AI coding assistants to the QA team",
+      "Prompting an LLM to generate test cases",
+      "Self-healing locators",
+      "Where AI helps in test automation today"
+     ],
+     "pdf": "pdf/sets/ai-01.pdf",
+     "data": "data/sets/ai-01.json"
+    },
+    {
+     "set_id": "ai-02",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 2,
+     "title": "AI in Automation Testing - Day 2: Testing AI and LLM features",
+     "label": "AI in Automation Testing · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "How testing LLM features differs",
+      "LLM-as-a-judge",
+      "Prompt injection",
+      "Testing a RAG-based support assistant"
+     ],
+     "pdf": "pdf/sets/ai-02.pdf",
+     "data": "data/sets/ai-02.json"
+    },
+    {
+     "set_id": "ai-03",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 3,
+     "title": "AI in Automation Testing - Day 3: Assertions for non-deterministic output",
+     "label": "AI in Automation Testing · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "AI agent that explores the app",
+      "Flaky AI evaluations in CI",
+      "Pure-Java core",
+      "Visual AI testing"
+     ],
+     "pdf": "pdf/sets/ai-03.pdf",
+     "data": "data/sets/ai-03.json"
+    },
+    {
+     "set_id": "ai-04",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 4,
+     "title": "AI in Automation Testing - Day 4: AI in the pipeline",
+     "label": "AI in Automation Testing · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "AI-powered test impact analysis",
+      "Can AI replace testers?",
+      "Failure triage with AI",
+      "Generating test data with AI"
+     ],
+     "pdf": "pdf/sets/ai-04.pdf",
+     "data": "data/sets/ai-04.json"
+    },
+    {
+     "set_id": "ai-05",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 5,
+     "title": "AI in Automation Testing - Day 5: Tools and protocols",
+     "label": "AI in Automation Testing · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Hallucinated APIs in generated test code",
+      "MCP for testing workflows",
+      "Playwright/Selenium codegen vs LLM generation",
+      "Testing an ML recommendation feature"
+     ],
+     "pdf": "pdf/sets/ai-05.pdf",
+     "data": "data/sets/ai-05.json"
+    },
+    {
+     "set_id": "ai-06",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 6,
+     "title": "AI in Automation Testing - Day 6: Governance and adoption",
+     "label": "AI in Automation Testing · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 2,
+      "scenario": 2,
+      "locator": 0
+     },
+     "topics": [
+      "Bias in AI-generated test cases",
+      "Building an AI test-case generator internally",
+      "Measuring AI ROI in QA",
+      "Responsible AI checklist for QA"
+     ],
+     "pdf": "pdf/sets/ai-06.pdf",
+     "data": "data/sets/ai-06.json"
+    },
+    {
+     "set_id": "ai-07",
+     "kind": "topic",
+     "topic": "ai",
+     "topic_name": "AI in Automation Testing",
+     "day": 7,
+     "title": "AI in Automation Testing - Day 7: The future of the QA role",
+     "label": "AI in Automation Testing · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "AI pair-testing workflow",
+      "AI-driven evaluation of interview answers",
+      "Model upgrade broke the tests",
+      "Skills a lead automation tester needs in the AI era"
+     ],
+     "pdf": "pdf/sets/ai-07.pdf",
+     "data": "data/sets/ai-07.json"
+    }
+   ]
+  },
+  {
+   "id": "jenkins",
+   "name": "Jenkins & CI/CD",
+   "icon": "🔧",
+   "blurb": "Declarative pipelines, agents, parallel stages, credentials, shared libraries, reporting and quality gates for test suites.",
+   "order": 9,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "jenkins-01",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 1,
+     "title": "Jenkins & CI/CD - Day 1: Pipeline fundamentals",
+     "label": "Jenkins & CI/CD · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Declarative vs scripted pipelines",
+      "Groovy closure and loop variable capture",
+      "Jenkinsfile for a Selenium/TestNG suite",
+      "Parallel shards with merged reports"
+     ],
+     "pdf": "pdf/sets/jenkins-01.pdf",
+     "data": "data/sets/jenkins-01.json"
+    },
+    {
+     "set_id": "jenkins-02",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 2,
+     "title": "Jenkins & CI/CD - Day 2: Agents, credentials and triggers",
+     "label": "Jenkins & CI/CD · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Controller",
+      "H in cron syntax",
+      "Managing secrets in pipelines",
+      "Triggers and pipeline strategy across environments"
+     ],
+     "pdf": "pdf/sets/jenkins-02.pdf",
+     "data": "data/sets/jenkins-02.json"
+    },
+    {
+     "set_id": "jenkins-03",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 3,
+     "title": "Jenkins & CI/CD - Day 3: Shared libraries and reuse",
+     "label": "Jenkins & CI/CD · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Jenkins shared libraries",
+      "Matrix builds for cross-browser testing",
+      "Pipeline is slow and flaky itself",
+      "Stash vs archiveArtifacts"
+     ],
+     "pdf": "pdf/sets/jenkins-03.pdf",
+     "data": "data/sets/jenkins-03.json"
+    },
+    {
+     "set_id": "jenkins-04",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 4,
+     "title": "Jenkins & CI/CD - Day 4: Quality gates and reporting",
+     "label": "Jenkins & CI/CD · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Pipeline for mobile app automation",
+      "Publishing test results in Jenkins",
+      "Quality gates in pipelines",
+      "Why did the post block not run?"
+     ],
+     "pdf": "pdf/sets/jenkins-04.pdf",
+     "data": "data/sets/jenkins-04.json"
+    },
+    {
+     "set_id": "jenkins-05",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 5,
+     "title": "Jenkins & CI/CD - Day 5: Containers and infrastructure",
+     "label": "Jenkins & CI/CD · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Ephemeral environments per PR",
+      "Running tests in Docker agents",
+      "Selenium Grid in CI",
+      "Workspace collisions on shared agents"
+     ],
+     "pdf": "pdf/sets/jenkins-05.pdf",
+     "data": "data/sets/jenkins-05.json"
+    },
+    {
+     "set_id": "jenkins-06",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 6,
+     "title": "Jenkins & CI/CD - Day 6: Security, governance and alternatives",
+     "label": "Jenkins & CI/CD · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Jenkins security basics",
+      "Jenkins vs GitHub Actions vs GitLab CI",
+      "Replay and restart from stage",
+      "Test results dashboard across 30 jobs"
+     ],
+     "pdf": "pdf/sets/jenkins-06.pdf",
+     "data": "data/sets/jenkins-06.json"
+    },
+    {
+     "set_id": "jenkins-07",
+     "kind": "topic",
+     "topic": "jenkins",
+     "topic_name": "Jenkins & CI/CD",
+     "day": 7,
+     "title": "Jenkins & CI/CD - Day 7: Advanced pipeline design",
+     "label": "Jenkins & CI/CD · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Environment variables precedence",
+      "Migrating 200 freestyle jobs to pipelines",
+      "Parameterised builds and build triggers from tests",
+      "Pipeline resilience"
+     ],
+     "pdf": "pdf/sets/jenkins-07.pdf",
+     "data": "data/sets/jenkins-07.json"
+    }
+   ]
+  },
+  {
+   "id": "git",
+   "name": "Git",
+   "icon": "🌿",
+   "blurb": "Branching strategies, merge vs rebase, conflict resolution, history surgery, hooks and repo hygiene for test code.",
+   "order": 10,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "git-01",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 1,
+     "title": "Git - Day 1: Core concepts",
+     "label": "Git · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Branching strategy for test code alongside product code",
+      "Detached HEAD",
+      "Merge vs rebase",
+      "Working tree"
+     ],
+     "pdf": "pdf/sets/git-01.pdf",
+     "data": "data/sets/git-01.json"
+    },
+    {
+     "set_id": "git-02",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 2,
+     "title": "Git - Day 2: Conflicts and collaboration",
+     "label": "Git · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Accidentally committed a secret",
+      "Pull request best practices for automation code",
+      "Resolving merge conflicts",
+      "git revert vs git reset on shared branches"
+     ],
+     "pdf": "pdf/sets/git-02.pdf",
+     "data": "data/sets/git-02.json"
+    },
+    {
+     "set_id": "git-03",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 3,
+     "title": "Git - Day 3: History tools",
+     "label": "Git · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Cherry-pick for hotfixes",
+      "Finding the commit that broke the tests with git bisect",
+      "Interactive rebase for clean commits",
+      "Why is my file still tracked after adding it to .gitignore?"
+     ],
+     "pdf": "pdf/sets/git-03.pdf",
+     "data": "data/sets/git-03.json"
+    },
+    {
+     "set_id": "git-04",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 4,
+     "title": "Git - Day 4: Repository hygiene",
+     "label": "Git · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Git hooks for test quality",
+      "Splitting a monolithic test repo",
+      "Writing good commit messages",
+      "git fetch vs git pull and stale CI checkouts"
+     ],
+     "pdf": "pdf/sets/git-04.pdf",
+     "data": "data/sets/git-04.json"
+    },
+    {
+     "set_id": "git-05",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 5,
+     "title": "Git - Day 5: Advanced workflows",
+     "label": "Git · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Case-only file renames",
+      "Keeping a long-running test framework branch in sync",
+      "git stash",
+      "git worktree and parallel work"
+     ],
+     "pdf": "pdf/sets/git-05.pdf",
+     "data": "data/sets/git-05.json"
+    },
+    {
+     "set_id": "git-06",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 6,
+     "title": "Git - Day 6: Git in CI and releases",
+     "label": "Git · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Merge conflict in a lock or generated file",
+      "Release branch regression and hotfix flow",
+      "Running only affected tests based on Git diff",
+      "Tags and releases"
+     ],
+     "pdf": "pdf/sets/git-06.pdf",
+     "data": "data/sets/git-06.json"
+    },
+    {
+     "set_id": "git-07",
+     "kind": "topic",
+     "topic": "git",
+     "topic_name": "Git",
+     "day": 7,
+     "title": "Git - Day 7: Collaboration at scale",
+     "label": "Git · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Code review etiquette and CODEOWNERS",
+      "Forks vs branches",
+      "Line endings breaking tests",
+      "Recovering from a bad force-push"
+     ],
+     "pdf": "pdf/sets/git-07.pdf",
+     "data": "data/sets/git-07.json"
+    }
+   ]
+  },
+  {
+   "id": "jira",
+   "name": "Jira & Test Management",
+   "icon": "📋",
+   "blurb": "Workflows, JQL, dashboards, Xray/Zephyr, defect lifecycle, agile boards and traceability for QA leads.",
+   "order": 11,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "jira-01",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 1,
+     "title": "Jira & Test Management - Day 1: Jira fundamentals for QA",
+     "label": "Jira & Test Management · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Designing a QA dashboard in Jira",
+      "Essential JQL for QA leads",
+      "Issue types and the defect workflow",
+      "Priority vs severity fields in Jira"
+     ],
+     "pdf": "pdf/sets/jira-01.pdf",
+     "data": "data/sets/jira-01.json"
+    },
+    {
+     "set_id": "jira-02",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 2,
+     "title": "Jira & Test Management - Day 2: Test management in Jira",
+     "label": "Jira & Test Management · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Importing automation results into Xray",
+      "Story points for testing tasks",
+      "Test case repository is a mess",
+      "Xray vs Zephyr concepts"
+     ],
+     "pdf": "pdf/sets/jira-02.pdf",
+     "data": "data/sets/jira-02.json"
+    },
+    {
+     "set_id": "jira-03",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 3,
+     "title": "Jira & Test Management - Day 3: Automation and Jira",
+     "label": "Jira & Test Management · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Jira automation rules for QA",
+      "Linking Jira with CI/CD and Git",
+      "Release management in Jira",
+      "Why is the sprint burndown flat"
+     ],
+     "pdf": "pdf/sets/jira-03.pdf",
+     "data": "data/sets/jira-03.json"
+    },
+    {
+     "set_id": "jira-04",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 4,
+     "title": "Jira & Test Management - Day 4: Agile delivery with Jira",
+     "label": "Jira & Test Management · Day 4",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Definition of Ready and Done with QA criteria",
+      "Jira fields that ruin reporting",
+      "Metrics from Jira that mislead",
+      "Scrum vs Kanban boards for QA work"
+     ],
+     "pdf": "pdf/sets/jira-04.pdf",
+     "data": "data/sets/jira-04.json"
+    },
+    {
+     "set_id": "jira-05",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 5,
+     "title": "Jira & Test Management - Day 5: Defect analytics",
+     "label": "Jira & Test Management · Day 5",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "\"Closed\" bugs reappearing",
+      "Defect ageing and SLA tracking",
+      "Production defect trend analysis for a quarterly review",
+      "Root cause categories for defects"
+     ],
+     "pdf": "pdf/sets/jira-05.pdf",
+     "data": "data/sets/jira-05.json"
+    },
+    {
+     "set_id": "jira-06",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 6,
+     "title": "Jira & Test Management - Day 6: Scaling Jira for QA organisations",
+     "label": "Jira & Test Management · Day 6",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Components",
+      "Integrating Jira with test automation reporting",
+      "Migrating test cases from spreadsheets/TestLink to Xray",
+      "Too many custom fields"
+     ],
+     "pdf": "pdf/sets/jira-06.pdf",
+     "data": "data/sets/jira-06.json"
+    },
+    {
+     "set_id": "jira-07",
+     "kind": "topic",
+     "topic": "jira",
+     "topic_name": "Jira & Test Management",
+     "day": 7,
+     "title": "Jira & Test Management - Day 7: Leading with Jira data",
+     "label": "Jira & Test Management · Day 7",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Audit and compliance traceability",
+      "Jira Service Management and production defects",
+      "Jira as a single source of truth?",
+      "Using Jira for capacity planning"
+     ],
+     "pdf": "pdf/sets/jira-07.pdf",
+     "data": "data/sets/jira-07.json"
+    }
+   ]
+  },
+  {
+   "id": "docker",
+   "name": "Docker & Kubernetes",
+   "icon": "🐳",
+   "blurb": "Images, Dockerfiles, Compose, Selenium Grid in containers, Testcontainers, Kubernetes basics and scaling test infra.",
+   "order": 12,
+   "minutes": 15,
+   "days": [
+    {
+     "set_id": "docker-01",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 1,
+     "title": "Docker & Kubernetes - Day 1: Docker fundamentals",
+     "label": "Docker & Kubernetes · Day 1",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 1,
+      "theory": 2,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Containerised end-to-end test environment",
+      "Dockerfile for a Maven + TestNG test runner",
+      "Image vs container",
+      "localhost inside containers"
+     ],
+     "pdf": "pdf/sets/docker-01.pdf",
+     "data": "data/sets/docker-01.json"
+    },
+    {
+     "set_id": "docker-02",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 2,
+     "title": "Docker & Kubernetes - Day 2: Selenium Grid and Testcontainers",
+     "label": "Docker & Kubernetes · Day 2",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Container exits immediately",
+      "Running Selenium in Docker",
+      "Scaling Selenium Grid on Kubernetes",
+      "Testcontainers for integration and UI tests"
+     ],
+     "pdf": "pdf/sets/docker-02.pdf",
+     "data": "data/sets/docker-02.json"
+    },
+    {
+     "set_id": "docker-03",
+     "kind": "topic",
+     "topic": "docker",
+     "topic_name": "Docker & Kubernetes",
+     "day": 3,
+     "title": "Docker & Kubernetes - Day 3: Kubernetes basics for testers",
+     "label": "Docker & Kubernetes · Day 3",
+     "minutes": 15,
+     "question_count": 4,
+     "tiers": {
+      "easy": 1,
+      "moderate": 1,
+      "difficult": 1,
+      "tricky": 1
+     },
+     "types": {
+      "coding": 0,
+      "theory": 3,
+      "scenario": 1,
+      "locator": 0
+     },
+     "topics": [
+      "Core Kubernetes objects",
+      "CrashLoopBackOff vs ImagePullBackOff vs Pending",
+      "Running the test suite as a Kubernetes Job",
+      "kubectl for debugging test environments"
+     ],
+     "pdf": "pdf/sets/docker-03.pdf",
+     "data": "data/sets/docker-03.json"
+    }
+   ]
+  }
+ ],
+ "combined": null,
+ "total_questions": 334,
+ "updated": "2026-12-03T19:01:03+05:30"
+}

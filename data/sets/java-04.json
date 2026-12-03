@@ -1,0 +1,157 @@
+{
+ "set_id": "java-04",
+ "kind": "topic",
+ "topic": "java",
+ "topic_name": "Core Java",
+ "day": 4,
+ "title": "Core Java - Day 4: Exceptions, generics, recursion and async",
+ "label": "Core Java · Day 4",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 2,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Checked vs unchecked exceptions",
+  "CompletableFuture for parallel test setup",
+  "Generics",
+  "Implicit widening and compound assignment",
+  "Recursion"
+ ],
+ "pdf": "pdf/sets/java-04.pdf",
+ "data": "data/sets/java-04.json",
+ "questions": [
+  {
+   "key": "java-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Checked vs unchecked exceptions",
+   "section": "java",
+   "topic_tags": [
+    "Checked vs unchecked exceptions"
+   ],
+   "question": "What's the difference between checked and unchecked exceptions? Which would you use for a custom `FrameworkException` thrown when a page fails to load, and how should it be designed?",
+   "interview_answer": "Checked exceptions extend `Exception` but not `RuntimeException`. The compiler forces callers to catch or declare them, for example `IOException`. Unchecked exceptions extend `RuntimeException`; examples are `NullPointerException` and Selenium's `WebDriverException`. `Error`s like `OutOfMemoryError` are unchecked too.\n\nFor framework failures I make `FrameworkException extends RuntimeException`. A test can't recover from a page that didn't load, and checked exceptions would pollute every page-object signature with `throws`.\n\nI give it constructors that accept a `cause`, so the original stack trace (say, a `TimeoutException`) is chained, and a message with context: page name, URL and timeout.",
+   "explanation": "Design guidelines for custom exceptions:\n- Extend `RuntimeException` for programming or infrastructure errors that the immediate caller can't handle.\n- Always offer the `(String message, Throwable cause)` constructor. Never lose the cause, because swallowing the root stack trace is the number one debugging killer in automation logs.\n- Add context data: the locator, URL, element state, attempt count.\n- Create a small hierarchy (`FrameworkException`, then `PageLoadException`, `TestDataException`) only if callers need to tell them apart.\n\nBad patterns: `catch (Exception e) { e.printStackTrace(); }` that lets the test continue and fail later with a confusing error; `throw new RuntimeException(e.getMessage())`, which drops the stack trace; and catching `Throwable` or `Error`.\n\nChecked exceptions still make sense when the caller can meaningfully recover, such as a missing optional config file that falls back to defaults.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "java-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Recursion: flatten nested JSON",
+   "section": "java",
+   "topic_tags": [
+    "Recursion"
+   ],
+   "question": "API responses are parsed into nested `Map<String,Object>` structures, where values are maps, lists or scalars. Write `JsonFlattener.flatten(Map<String,Object> json)` that returns a `TreeMap<String,Object>` of dot paths to leaf values. List elements use `[index]`.\n\nExample: `{\"user\":{\"id\":7,\"tags\":[\"a\",\"b\"]},\"ok\":true}` becomes `{ok=true, user.id=7, user.tags[0]=a, user.tags[1]=b}`. Empty maps and lists become leaves with their empty value, so `{}` or `[]` is kept.",
+   "interview_answer": "I'd use a recursive helper `walk(String path, Object node, Map out)`:\n- If the node is a `Map`, recurse into each entry with `path.isEmpty() ? key : path + \".\" + key`.\n- If it's a `List`, recurse with `path + \"[\" + i + \"]\"`.\n- Otherwise put `path -> node`.\n- Empty maps or lists are stored as leaves so their presence isn't lost.\n\nA `TreeMap` gives a deterministic sorted output that's easy to diff against an expected snapshot. It's O(total nodes) time; the recursion depth equals the JSON nesting depth.",
+   "explanation": "Why flatten? It turns deep structural comparison into simple key-value comparison. It powers \"golden file\" or snapshot API tests and readable diffs like `user.address.zip: 560001 -> 560002`.\n\nDetails:\n- Pattern matching for `instanceof` with `Map<?, ?>` and `List<?>` lets the method accept whatever Jackson produced (`LinkedHashMap`, `ArrayList`).\n- Null leaf values are preserved, because `TreeMap` allows null values.\n- Recursion depth: typical JSON is shallow. For untrusted, extremely deep input, an explicit `Deque` stack avoids a `StackOverflowError`.\n- Jackson alternative: `JsonNode` with `fields()` and `elements()`, or the `JsonFlattener` library. JsonPath expressions (`$.user.tags[0]`) use the same idea.",
+   "solution_code": "import java.util.*;\n\npublic class JsonFlattener {\n    /** Flattens nested Map/List JSON into sorted dot/bracket paths -> leaf values. */\n    public static TreeMap<String, Object> flatten(Map<String, Object> json) {\n        TreeMap<String, Object> out = new TreeMap<>();\n        if (json != null) walk(\"\", json, out);\n        return out;\n    }\n\n    private static void walk(String path, Object node, Map<String, Object> out) {\n        if (node instanceof Map<?, ?> map && !map.isEmpty()) {\n            for (Map.Entry<?, ?> e : map.entrySet()) {\n                String key = String.valueOf(e.getKey());\n                walk(path.isEmpty() ? key : path + \".\" + key, e.getValue(), out);   // object field\n            }\n        } else if (node instanceof List<?> list && !list.isEmpty()) {\n            for (int i = 0; i < list.size(); i++) walk(path + \"[\" + i + \"]\", list.get(i), out); // array element\n        } else if (!path.isEmpty()) {\n            out.put(path, node);   // scalar, null, or empty container => leaf\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(N) time over all nodes plus O(L log L) for TreeMap inserts of L leaves; recursion depth = nesting depth.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class JsonFlattenerHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!Objects.equals(String.valueOf(exp), String.valueOf(got))) { fails++; System.out.println(\"FAIL  \" + name + \"\\n      expected \" + exp + \"\\n      got      \" + got); }\n        else System.out.println(\"ok    \" + name + \" -> \" + got);\n    }\n    public static void main(String[] args) {\n        Map<String, Object> user = new LinkedHashMap<>(); user.put(\"id\", 7); user.put(\"tags\", List.of(\"a\", \"b\"));\n        Map<String, Object> root = new LinkedHashMap<>(); root.put(\"user\", user); root.put(\"ok\", true);\n        eq(\"example\", \"{ok=true, user.id=7, user.tags[0]=a, user.tags[1]=b}\", JsonFlattener.flatten(root));\n\n        Map<String, Object> deep = new LinkedHashMap<>();\n        deep.put(\"items\", List.of(Map.of(\"sku\", \"A1\"), Map.of(\"sku\", \"B2\")));\n        deep.put(\"meta\", new LinkedHashMap<>());\n        deep.put(\"notes\", List.of());\n        Map<String, Object> withNull = new HashMap<>(); withNull.put(\"x\", null); deep.put(\"n\", withNull);\n        eq(\"lists of maps, empties, null\", \"{items[0].sku=A1, items[1].sku=B2, meta={}, n.x=null, notes=[]}\", JsonFlattener.flatten(deep));\n        eq(\"empty root\", \"{}\", JsonFlattener.flatten(new HashMap<>()));\n        eq(\"nested list\", \"{m[0][0]=1, m[0][1]=2, m[1][0]=3}\", JsonFlattener.flatten(Map.of(\"m\", List.of(List.of(1, 2), List.of(3)))));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "JsonFlattenerHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.*;\n\npublic class JsonFlattener {\n\n    public static TreeMap<String, Object> flatten(Map<String, Object> json) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    private static void walk(String path, Object node, Map<String, Object> out) {\n        // TODO: your implementation\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "theory",
+   "topic": "Generics: PECS, erasure, self-bounded types",
+   "section": "java",
+   "topic_tags": [
+    "Generics"
+   ],
+   "question": "Explain PECS with an example from test code. Why can't you pass a `List<LoginTest>` to a method taking `List<BaseTest>`? Also explain what `class BasePage<T extends BasePage<T>>` achieves in a fluent page-object design.",
+   "interview_answer": "Generics are invariant: `List<LoginTest>` isn't a `List<BaseTest>`. If it were, the method could add a `CheckoutTest` to a list of `LoginTest`s.\n\nPECS means \"Producer Extends, Consumer Super\":\n- A method that only reads uses `List<? extends BaseTest>`, so it accepts any subtype list.\n- A method that only writes uses `List<? super LoginTest>`.\n`Collections.copy(List<? super T> dest, List<? extends T> src)` is the textbook example.\n\n`BasePage<T extends BasePage<T>>` is a self-bounded (recursive) generic. Base methods like `waitForLoad()` can return `T`, the concrete subclass, instead of `BasePage`, so fluent chains like `loginPage.waitForLoad().enterUser(\"a\")` compile without casts.\n\nGenerics are erased at runtime: `List<String>` and `List<Integer>` are the same class, so you can't do `new T()` or `instanceof List<String>`. You pass a `Class<T>` token instead.",
+   "explanation": "Invariance vs covariance: arrays are covariant (`Object[] o = new String[1]; o[0] = 1;` throws `ArrayStoreException` at runtime), while generics catch the same mistake at compile time.\n\nWildcards:\n- `? extends T`: you can read as T but can't add, except null.\n- `? super T`: you can add T, but reading gives `Object`.\n- `?`: read-only as Object, for example `printAll(Collection<?> c)`.\n\nType erasure consequences: no generic arrays (`new T[]`), you can't overload `m(List<String>)` and `m(List<Integer>)`, and you can't catch a generic exception type. Frameworks work around this with `Class<T>` tokens (`page(LoginPage.class)`) or Jackson's `TypeReference<List<User>>`, which captures generic info through an anonymous subclass.\n\nSelf-bounded generics also appear in builders (`Builder<B extends Builder<B>>`) and in AssertJ's `AbstractAssert<SELF, ACTUAL>`.",
+   "solution_code": "import java.util.*;\n\npublic class GenericsDemo {\n    static abstract class BasePage<T extends BasePage<T>> {\n        @SuppressWarnings(\"unchecked\") T self() { return (T) this; }\n        T waitForLoad() { System.out.println(getClass().getSimpleName() + \" loaded\"); return self(); }\n    }\n    static class LoginPage extends BasePage<LoginPage> {\n        LoginPage enterUser(String u) { System.out.println(\"user=\" + u); return this; }\n    }\n    static double sum(List<? extends Number> producer) {         // Producer Extends: read only\n        double s = 0; for (Number n : producer) s += n.doubleValue(); return s;\n    }\n    static void addDefaults(List<? super Integer> consumer) {     // Consumer Super: write Integers\n        consumer.add(30); consumer.add(60);\n    }\n    public static void main(String[] args) {\n        new LoginPage().waitForLoad().enterUser(\"asha\");          // returns LoginPage, no cast\n        System.out.println(\"sum = \" + sum(List.of(1, 2.5, 3L)));\n        List<Number> timeouts = new ArrayList<>(); addDefaults(timeouts); System.out.println(\"timeouts = \" + timeouts);\n        System.out.println(\"erasure: \" + (new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass()));\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "GenericsDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-04:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "CompletableFuture for parallel test setup",
+   "section": "java",
+   "topic_tags": [
+    "CompletableFuture for parallel test setup"
+   ],
+   "question": "Before each UI checkout test, setup makes three independent API calls: create a user (~2 s), create a product (~2 s) and fetch a promo code (~1.5 s). They currently run sequentially, taking about 5.5 s per test across 400 tests. How would you parallelize them in Java, handle failures, and keep it safe?",
+   "interview_answer": "I'd use `CompletableFuture.supplyAsync` for each call on a dedicated, bounded `ExecutorService`, not the common pool, because these are blocking HTTP calls. Then I'd combine them with `allOf(...)` or `thenCombine`, and `join()` with an overall timeout using `orTimeout(10, SECONDS)` (Java 9+).\n\nThat cuts setup to about the longest call, roughly 2 s, which saves around 23 minutes over 400 tests.\n\nFor failures, an exception in any future surfaces as a `CompletionException` on `join()`. I unwrap it and fail the setup with the real cause, and I clean up whatever was created, for example deleting the user if the product call failed. I log each call's timing, keep the executor as a shared resource that's shut down in `@AfterSuite`, and make sure the calls truly are independent.",
+   "explanation": "Building blocks:\n- `supplyAsync(supplier, executor)` starts the task.\n- `thenApply`, `thenCompose` and `thenCombine` transform or chain results.\n- `allOf(f1, f2, f3)` completes when all do; you still read each result with `join()`.\n- `orTimeout` and `completeOnTimeout` set deadlines.\n- `exceptionally` and `handle` deal with failures.\n\nWhy not the default `ForkJoinPool.commonPool()`? It's sized to CPU cores and shared JVM-wide, so blocking I/O there starves parallel streams and other async work. Use something like `Executors.newFixedThreadPool(8)` sized to the parallel test threads times the calls per test.\n\nContext propagation: `ThreadLocal`s (such as a per-test request spec or MDC logging context) don't flow into pool threads automatically. Pass the data explicitly.\n\nLead angle: also question whether the data could be created once per class, or pre-seeded with SQL, and push for a test-data service rather than API setup for every test.",
+   "solution_code": "import java.util.concurrent.*;\n\npublic class ParallelSetupDemo {\n    static String call(String what, long ms) {\n        try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }\n        return what + \"#\" + (100 + what.length());\n    }\n    public static void main(String[] args) {\n        ExecutorService io = Executors.newFixedThreadPool(6);             // bounded pool for blocking I/O\n        long t0 = System.currentTimeMillis();\n        CompletableFuture<String> user = CompletableFuture.supplyAsync(() -> call(\"user\", 400), io);\n        CompletableFuture<String> product = CompletableFuture.supplyAsync(() -> call(\"product\", 400), io);\n        CompletableFuture<String> promo = CompletableFuture.supplyAsync(() -> call(\"promo\", 300), io);\n        try {\n            CompletableFuture.allOf(user, product, promo).orTimeout(5, TimeUnit.SECONDS).join();\n            System.out.printf(\"setup done in %d ms (sequential would be ~1100 ms): %s, %s, %s%n\",\n                System.currentTimeMillis() - t0, user.join(), product.join(), promo.join());\n        } catch (CompletionException e) {\n            System.out.println(\"setup failed: \" + e.getCause());   // unwrap the real cause\n        } finally {\n            io.shutdown();\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "ParallelSetupDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-04:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Implicit widening and compound assignment",
+   "section": "java",
+   "topic_tags": [
+    "Implicit widening and compound assignment"
+   ],
+   "question": "What does each line print, or does it fail to compile?\n\n```\nSystem.out.println('a' + 'b' + \"c\");    // 1\nSystem.out.println(\"c\" + 'a' + 'b');    // 2\nshort s = 1; s = s + 1;                 // 3\nshort t = 1; t += 1;                    // 4\nchar ch = 'A'; ch++; System.out.println(ch);        // 5\nSystem.out.println(1 / 2 * 2.0 + \" \" + 1 / 2.0 * 2); // 6\n```",
+   "interview_answer": "1. Prints `195c`. It's evaluated left to right; `'a' + 'b'` is int arithmetic (97 + 98 = 195) before the String appears.\n2. Prints `cab`. Once the left side is a String, `+` means concatenation.\n3. Doesn't compile. `s + 1` is promoted to `int`, and assigning an `int` to a `short` needs a cast.\n4. Compiles. Compound assignment includes an implicit narrowing cast: `t = (short)(t + 1)`.\n5. Prints `B`. `++` on a char works and stays char.\n6. Prints `0.0 1.0`. `1/2` is integer division, giving 0, and 0 × 2.0 = 0.0. `1/2.0` is 0.5, and 0.5 × 2 = 1.0.",
+   "explanation": "Binary numeric promotion: in `a op b`, `byte`, `short` and `char` are widened to at least `int`, and to `long`, `float` or `double` if either side is one of those. That's why `short + short` is an `int`.\n\nCompound assignment (`+=`, `-=`, `*=` and so on) is defined as `E1 = (T)((E1) op (E2))`, so it hides a narrowing cast that can silently overflow (`byte b = 127; b += 1;` gives -128).\n\nString concatenation is left-associative. The type switches to String at the first String operand, which is why `1 + 2 + \"3\"` is `\"33\"` but `\"1\" + 2 + 3` is `\"123\"`.\n\nInteger division truncates toward zero (`-7 / 2` is -3), and `%` keeps the sign of the dividend (`-7 % 2` is -1). That matters when you compute pagination or percentages in test assertions.",
+   "solution_code": "public class WideningDemo {\n    public static void main(String[] args) {\n        System.out.println('a' + 'b' + \"c\");\n        System.out.println(\"c\" + 'a' + 'b');\n        short t = 1; t += 1; System.out.println(\"t = \" + t);\n        char ch = 'A'; ch++; System.out.println(ch);\n        System.out.println(1 / 2 * 2.0 + \" \" + 1 / 2.0 * 2);\n        byte b = 127; b += 1; System.out.println(\"byte overflow via += : \" + b);\n        System.out.println(\"-7 / 2 = \" + (-7 / 2) + \", -7 % 2 = \" + (-7 % 2));\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "WideningDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  }
+ ]
+}

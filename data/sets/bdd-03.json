@@ -1,0 +1,125 @@
+{
+ "set_id": "bdd-03",
+ "kind": "topic",
+ "topic": "bdd",
+ "topic_name": "BDD & Cucumber",
+ "day": 3,
+ "title": "BDD & Cucumber - Day 3: Runners, tags and parallel execution",
+ "label": "BDD & Cucumber · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Glue path and duplicate step definitions",
+  "Living documentation that stakeholders use",
+  "Parallel execution in Cucumber-JVM",
+  "Tags and tag expressions"
+ ],
+ "pdf": "pdf/sets/bdd-03.pdf",
+ "data": "data/sets/bdd-03.json",
+ "questions": [
+  {
+   "key": "bdd-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Tags and tag expressions",
+   "section": "bdd",
+   "topic_tags": [
+    "Tags and tag expressions"
+   ],
+   "question": "How do Cucumber tags work? Show tag expressions for: smoke tests only; regression excluding WIP; checkout tests for either web or mobile.",
+   "interview_answer": "Tags (`@smoke`, `@checkout`, `@wip`) go on a Feature, Rule, Scenario or Examples block, and are inherited downwards. Runners filter with boolean tag expressions:\n- `@smoke`\n- `@regression and not @wip`\n- `@checkout and (@web or @mobile)`\n\nSet them via `-Dcucumber.filter.tags=\"@smoke\"` (JUnit Platform) or the `@CucumberOptions(tags = ...)` / `cucumber.properties` configuration. Tags also drive conditional hooks (`@Before(\"@db\")`) and reporting categories.",
+   "explanation": "Tagging strategy: suite level (`@smoke`, `@regression`), domain (`@payments`), special handling (`@destructive`, `@slow`, `@manual`, `@quarantine`), and Jira linkage (`@JIRA-1234`, used by Xray or Zephyr integrations to sync results).\n\nAvoid tag sprawl: document the allowed tags, and lint feature files for unknown tags.\n\nThe old syntax (`~@wip`, comma lists) is deprecated in favour of tag expressions. Interviewers sometimes check whether you know the modern form.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Parallel execution in Cucumber-JVM",
+   "section": "bdd",
+   "topic_tags": [
+    "Parallel execution in Cucumber-JVM"
+   ],
+   "question": "How do you run Cucumber scenarios in parallel with JUnit 5 and with TestNG? What must the framework guarantee for it to work?",
+   "interview_answer": "- JUnit 5 (cucumber-junit-platform-engine): in junit-platform.properties, set `cucumber.execution.parallel.enabled=true`, `cucumber.execution.parallel.config.strategy=fixed`, `cucumber.execution.parallel.config.fixed.parallelism=6`. Scenarios run concurrently, and resource locks can serialise tagged scenarios (`cucumber.execution.exclusive-resources.<tag>.read-write=...`).\n- TestNG (`AbstractTestNGCucumberTests`): override `scenarios()` with `@DataProvider(parallel = true)`, and set the thread count via `dataproviderthreadcount`.\n\nGuarantees needed: per-scenario state through DI (no statics); a ThreadLocal or per-scenario driver; unique test data per scenario; thread-safe reporting (the built-in plugins are fine, but custom ones may not be); no scenario depending on another's side effects.",
+   "explanation": "Feature-level vs scenario-level parallelism: the older cucumber-jvm-parallel-plugin split by feature file. Modern Cucumber parallelises scenarios, which balances better.\n\nExclusive resources: tag scenarios that touch a shared resource (`@global-config`) and lock them, so they don't run concurrently.\n\nReport merging: the JSON or message outputs are consolidated per run; with multiple JVMs or shards, merge with the reporting tool (Allure handles many result files natively).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Living documentation that stakeholders use",
+   "section": "bdd",
+   "topic_tags": [
+    "Living documentation that stakeholders use"
+   ],
+   "question": "Stakeholders want \"living documentation\" showing which business rules are implemented and verified for each release. How do you deliver that from a Cucumber framework?",
+   "interview_answer": "1. Write the features as documentation: organised by business capability (folders mirroring the domains), with a Feature description explaining the rule's purpose, `Rule:` blocks, and declarative scenarios.\n2. Generate a readable report on every pipeline run: Serenity BDD or Cucumber Reports / cluecumber / Allure, grouping the results by capability, with pass/fail/pending per requirement.\n3. Requirement traceability: tag scenarios with Jira keys and sync the results to Xray or Zephyr, so each story shows its acceptance tests and their latest status. A release report lists the stories in the fix version with their test status.\n4. Publish the report to a stable URL (Confluence page embed, GitHub Pages, S3), versioned per release, and review it in sprint demos.\n5. Keep it truthful: pending or undefined steps are shown, not hidden; manual checks are tagged `@manual` with results recorded in the test management tool.",
+   "explanation": "Serenity's requirement hierarchy (capability > feature > story) maps neatly to the folder structure, and shows \"requirements coverage\".\n\nRelease-readiness view: the stories in the release, the acceptance scenarios per story, their status, and open defects. A lead can present this in go/no-go meetings.\n\nPitfall: generating beautiful reports nobody reads. Validate with the stakeholders which view they need (often one page per release).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Glue path and duplicate step definitions",
+   "section": "bdd",
+   "topic_tags": [
+    "Glue path and duplicate step definitions"
+   ],
+   "question": "After adding a new module, Cucumber fails with `DuplicateStepDefinitionException`, though the step text looks unique in the new module. What are the likely causes?",
+   "interview_answer": "Common causes:\n1. The glue path is too broad (`glue = \"com.company\"`), so Cucumber scans step definitions from another module or a test utility package that defines the same pattern.\n2. The same step class is on the classpath twice (a shaded jar plus the sources, or copied classes in two packages).\n3. Two patterns that both match the same text, such as `I click {string}` and `I click \"Login\"`. Strictly that gives an ambiguous match at runtime, while a duplicate (same expression) fails at startup.\n4. Inheritance: step definitions in a base class extended by two step classes registers the same methods twice. Cucumber-JVM forbids step definitions in classes that are extended for this reason.",
+   "explanation": "Fixes: narrow the glue packages per runner; never put step definitions in base classes (use composition and DI instead); keep shared steps in one dedicated package; check the build for duplicate jars (`mvn dependency:tree`).\n\nDiagnosis: the exception message lists both locations. Read it closely, since the paths reveal whether it's a classpath duplicate or a pattern clash.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

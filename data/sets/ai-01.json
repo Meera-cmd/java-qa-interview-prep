@@ -1,0 +1,125 @@
+{
+ "set_id": "ai-01",
+ "kind": "topic",
+ "topic": "ai",
+ "topic_name": "AI in Automation Testing",
+ "day": 1,
+ "title": "AI in Automation Testing - Day 1: AI-assisted testing basics",
+ "label": "AI in Automation Testing · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Introducing AI coding assistants to the QA team",
+  "Prompting an LLM to generate test cases",
+  "Self-healing locators",
+  "Where AI helps in test automation today"
+ ],
+ "pdf": "pdf/sets/ai-01.pdf",
+ "data": "data/sets/ai-01.json",
+ "questions": [
+  {
+   "key": "ai-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Where AI helps in test automation today",
+   "section": "ai",
+   "topic_tags": [
+    "Where AI helps in test automation today"
+   ],
+   "question": "Where does AI genuinely help in test automation today, and where is it mostly hype?",
+   "interview_answer": "Genuine value:\n- LLM coding assistants (Copilot, Cursor, Gemini Code Assist) speed up writing page objects, API clients, test data builders and boilerplate. Developers report sizeable productivity gains on routine code.\n- Generating test ideas and cases from requirements or user stories, with a human reviewing them.\n- Self-healing locators (Healenium, commercial tools) that reduce maintenance from minor DOM changes.\n- Visual AI comparison (Applitools Eyes) ignoring rendering noise.\n- Failure triage and clustering (grouping similar failures, suggesting root causes from logs).\n- Synthetic test data generation.\n- Test impact analysis (choosing tests by changed code).\n\nHype or immature: \"fully autonomous testing\" with no human oversight; AI agents reliably testing complex business logic without explicit oracles; 100% AI-written suites without review.\n\nAI accelerates, and humans still own the oracle, risk and judgement.",
+   "explanation": "The oracle problem remains central: AI can generate actions, but deciding what's correct requires the requirements or domain knowledge.\n\nTrending in 2025–26: agentic browsers and testing agents (Playwright MCP, browser-use), MCP servers connecting LLMs to tools (Jira, test management, browsers), and AI-native test platforms (mabl, Testim, Functionize, Katalon's AI features).\n\nLead framing: pilot with measurable goals (for example a 30% reduction in authoring time), and keep code reviews mandatory.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Prompting an LLM to generate test cases",
+   "section": "ai",
+   "topic_tags": [
+    "Prompting an LLM to generate test cases"
+   ],
+   "question": "How would you prompt an LLM to generate high-quality test cases for a user story? What do you include, and how do you validate the output?",
+   "interview_answer": "Include:\n1. A role and context: \"You are a senior QA engineer for an Indian e-commerce checkout.\"\n2. The story, the acceptance criteria and the business rules (coupons, GST), plus any constraints or non-goals.\n3. The techniques to apply: boundaries, equivalence classes, negative and security cases, accessibility.\n4. An output format: a table or JSON with id, title, preconditions, steps, expected result, priority and type, so it can be imported into Xray or parsed.\n5. One or two examples of a good test case (few-shot).\n6. An instruction to list assumptions and open questions separately rather than inventing rules.\n\nValidation: a human review for correctness and relevance (LLMs hallucinate rules, such as wrong tax rates), deduplication, a coverage check against the acceptance criteria and risk map, and prioritisation. Track the acceptance rate of generated cases to tune the prompts.",
+   "explanation": "Security and privacy: don't paste confidential requirements or customer data into public tools. Use enterprise tools with data-protection agreements, or self-hosted models.\n\nStructured output: modern APIs (Gemini, OpenAI) support JSON schema output, which makes generated cases machine-readable. This app itself uses Gemini's JSON responses for evaluation.\n\nIterate: ask the model to critique its own list (\"what's missing?\") and to map each case to an acceptance criterion.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Introducing AI coding assistants to the QA team",
+   "section": "ai",
+   "topic_tags": [
+    "Introducing AI coding assistants to the QA team"
+   ],
+   "question": "Management wants your 15-person automation team to adopt AI coding assistants. How do you roll it out responsibly, and how do you measure success?",
+   "interview_answer": "1. Policy first: an approved tool with an enterprise data agreement (no training on our code, data residency); rules on secrets and personal data in prompts; licence and IP considerations.\n2. Pilot (4–6 weeks) with 4–5 volunteers across skill levels, on defined tasks: page objects, API clients, test data, refactoring, writing documentation.\n3. Guardrails: AI output treated as a junior's code, so mandatory review, tests must fail when they should (mutation-style checks: break the app and confirm the test catches it), no copy-paste of unreviewed generated assertions, static analysis in CI.\n4. Measure: authoring time per test (before and after), PR cycle time, the defect rate in test code, flakiness of the new tests, developer satisfaction surveys.\n5. Enable: prompt libraries, team demos and best practices (context files describing the framework conventions, like .cursorrules or a copilot-instructions file).\n6. Scale with the evidence; revisit the policy regularly.",
+   "explanation": "Pitfalls: generated tests that assert nothing meaningful (always green), outdated API usage (Selenium 3 syntax), hallucinated methods, and inconsistent framework patterns.\n\nJuniors need extra mentoring so they learn the fundamentals rather than blindly accepting suggestions.\n\nMention context engineering: giving the assistant the framework's conventions and examples dramatically improves the output quality.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Self-healing locators: risks",
+   "section": "ai",
+   "topic_tags": [
+    "Self-healing locators"
+   ],
+   "question": "Self-healing locator tools automatically pick an alternative element when a locator breaks. What are the risks, and how do you use them safely?",
+   "interview_answer": "Risks:\n1. False healing: the tool picks the wrong element (for example a \"Delete\" button instead of \"Edit\" in a similar position), and the test passes while doing the wrong thing.\n2. Masking real regressions: a missing or changed element can be a genuine bug (a button removed by mistake), and healing hides it.\n3. Silent drift: the locators in code never get updated, and debt accumulates.\n4. Non-determinism makes debugging harder.\n\nSafe use: healing only in non-gating runs, or with reporting. Every heal is logged and surfaced in the report with the old and new locators, and a PR is suggested or created to update the code. Set confidence thresholds, and fail on low-confidence heals. Never heal assertion targets, only interaction targets. Review the heal statistics weekly.",
+   "explanation": "Healenium (open source) works with Selenium: it stores successful locators in a DB, and on failure finds the most similar element through a tree-comparison algorithm. It provides reports of the healed locators.\n\nPrevention beats healing: stable `data-testid` attributes agreed with developers make healing largely unnecessary.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

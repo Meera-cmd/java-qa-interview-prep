@@ -1,0 +1,125 @@
+{
+ "set_id": "jenkins-02",
+ "kind": "topic",
+ "topic": "jenkins",
+ "topic_name": "Jenkins & CI/CD",
+ "day": 2,
+ "title": "Jenkins & CI/CD - Day 2: Agents, credentials and triggers",
+ "label": "Jenkins & CI/CD · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Controller",
+  "H in cron syntax",
+  "Managing secrets in pipelines",
+  "Triggers and pipeline strategy across environments"
+ ],
+ "pdf": "pdf/sets/jenkins-02.pdf",
+ "data": "data/sets/jenkins-02.json",
+ "questions": [
+  {
+   "key": "jenkins-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Controller, agents and executors",
+   "section": "jenkins",
+   "topic_tags": [
+    "Controller"
+   ],
+   "question": "Explain the Jenkins controller, agents, executors and labels. Why shouldn't you run test builds on the controller?",
+   "interview_answer": "- The controller (formerly \"master\") schedules builds, serves the UI, stores configuration and plugins, and orchestrates the pipelines.\n- Agents (nodes) are machines or containers that actually execute the build steps. They connect via SSH, JNLP/inbound, or are dynamically provisioned (Kubernetes pods, Docker, EC2).\n- Executors are the slots on a node: how many builds can run concurrently there.\n- Labels tag agents by capability (`linux`, `docker`, `chrome`, `android-emulator`), and the pipelines request them (`agent { label 'docker' }`).\n\nDon't run builds on the controller: security (builds could access the controller's files, secrets and Jenkins internals), stability (heavy test runs, browsers and memory leaks can bring down the whole Jenkins), and scalability. Set the controller's executors to 0.",
+   "explanation": "Ephemeral agents (the Kubernetes plugin with pod templates) give clean environments per build: no leftover browsers or files, and elastic scaling.\n\nAgent-to-controller security: newer Jenkins versions enforce the agent-controller access control by default.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Managing secrets in pipelines",
+   "section": "jenkins",
+   "topic_tags": [
+    "Managing secrets in pipelines"
+   ],
+   "question": "How do you manage secrets (test user passwords, API keys, cloud grid tokens) in Jenkins pipelines securely?",
+   "interview_answer": "- Store them in the Jenkins Credentials store (scoped to folders), or better, integrate an external vault (HashiCorp Vault, AWS Secrets Manager, Azure Key Vault) through plugins.\n- Inject them with `withCredentials([...])` or `environment { TOKEN = credentials('id') }` only for the steps that need them. Jenkins masks them in console logs.\n- Never echo secrets, never write them to files that get archived, never commit them to Jenkinsfiles or repos (scan with Gitleaks in the pipeline).\n- Use least-privilege test accounts and rotate them regularly.\n- Be careful with Groovy string interpolation: `sh \"curl -H 'Authorization: ${TOKEN}'\"` interpolates the secret into the Groovy string (Jenkins warns about this). Use single quotes so the shell expands the environment variable: `sh 'curl -H \"Authorization: $TOKEN\"'`.",
+   "explanation": "Masking limitations: masking only replaces exact matches in logs. Transformed secrets (base64-encoded, split) leak. Scripts that print request headers in debug logs can leak tokens too.\n\nFolder-scoped credentials limit which jobs can use which secrets, which is important in shared Jenkins instances.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Triggers and pipeline strategy across environments",
+   "section": "jenkins",
+   "topic_tags": [
+    "Triggers and pipeline strategy across environments"
+   ],
+   "question": "Design a CI/CD testing strategy in Jenkins for: PR builds, merges to main, deployments to QA, staging and production, plus nightly runs. Which tests run where, and how are they triggered?",
+   "interview_answer": "- PR (multibranch pipeline, webhook-triggered): compile, unit tests, static analysis, API and component tests with stubs, a fast UI smoke against an ephemeral environment (optional). Target under 15 minutes. Results go back as GitHub or Bitbucket PR status checks that block the merge.\n- Merge to main: build the artifact or image, deploy to QA automatically, run the smoke (5 minutes), then the API regression and critical UI suite (30–45 minutes, sharded).\n- Promotion to staging (manual approval through the `input` step, or automatic on green): the full regression, sharded, plus contract verification, performance smoke (k6/JMeter baseline) and security scan (OWASP ZAP baseline).\n- Production deploy: smoke and synthetic checks after deploy, with automated rollback on failure (or a canary analysis).\n- Nightly (cron `H 2 * * *`): the full cross-browser and mobile regression, long-running suites, flaky-test analytics, the quarantine job.\nQuality gates between the stages are enforced in the pipeline.",
+   "explanation": "Triggers: webhooks (preferred over SCM polling), `cron` with the H hash to spread the load, upstream job triggers, parameterised remote triggers through the API (with tokens).\n\nMultibranch pipelines discover the branches and PRs automatically. The GitHub Branch Source plugin reports the statuses.\n\nThe pipeline should be visible as a whole (Blue Ocean, the stage view, or a deployment dashboard).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "H in cron syntax",
+   "section": "jenkins",
+   "topic_tags": [
+    "H in cron syntax"
+   ],
+   "question": "What does `H` mean in a Jenkins cron expression like `H 2 * * *` or `H/15 * * * *`? Why use it?",
+   "interview_answer": "`H` is a hash: Jenkins substitutes a deterministic but job-specific value, derived from a hash of the job name, within the range. `H 2 * * *` runs once between 2:00 and 2:59, at the same minute every day for that job. `H/15` runs every 15 minutes, offset by a job-specific amount.\n\nWhy: to spread the load. If 50 jobs all use `0 2 * * *`, they start simultaneously, overloading the agents, the grid and the environments. `H` distributes them while keeping each job's schedule stable.",
+   "explanation": "Other cron notes: Jenkins cron uses the controller's timezone unless you set `TZ=Asia/Kolkata` as the first line of the trigger spec (supported in Jenkins).\n\nAliases exist (`@daily`, `@midnight`), and they also use hashing in Jenkins (`@midnight` means some time between 00:00 and 02:59).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

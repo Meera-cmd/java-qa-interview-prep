@@ -1,0 +1,125 @@
+{
+ "set_id": "bdd-06",
+ "kind": "topic",
+ "topic": "bdd",
+ "topic_name": "BDD & Cucumber",
+ "day": 6,
+ "title": "BDD & Cucumber - Day 6: Gherkin quality and reviews",
+ "label": "BDD & Cucumber · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 2,
+  "scenario": 2,
+  "locator": 0
+ },
+ "topics": [
+  "Gherkin anti-patterns checklist",
+  "Measuring BDD effectiveness",
+  "Scenario independence and order",
+  "Turning acceptance criteria into scenarios"
+ ],
+ "pdf": "pdf/sets/bdd-06.pdf",
+ "data": "data/sets/bdd-06.json",
+ "questions": [
+  {
+   "key": "bdd-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Gherkin anti-patterns checklist",
+   "section": "bdd",
+   "topic_tags": [
+    "Gherkin anti-patterns checklist"
+   ],
+   "question": "List the Gherkin anti-patterns you look for when reviewing a pull request with new feature files.",
+   "interview_answer": "- UI details in steps (selectors, URLs, \"click\", \"type\", waits).\n- Scenarios that test several behaviours, or are longer than about 8–10 steps.\n- Missing business context: a vague title (\"Test 1\", \"Checkout works\").\n- Then steps that perform actions, or When steps that assert.\n- Conjunction steps (\"and\" inside a step).\n- Incidental details that don't affect the outcome (full addresses when only the country matters).\n- Duplicated steps with slightly different wording.\n- Backgrounds that don't apply to all scenarios.\n- Huge Examples tables.\n- Hard-coded environment data or real personal data.\n- Tags missing (suite tier, Jira key).",
+   "explanation": "Automate the boring parts: gherkin-lint rules (max scenario size, no empty files, allowed tags, name conventions) in CI. Humans focus on readability and on business meaning.\n\nReview culture: include the BA or product owner as an optional reviewer for business-rule features. They confirm the examples match the intent.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Turning acceptance criteria into scenarios",
+   "section": "bdd",
+   "topic_tags": [
+    "Turning acceptance criteria into scenarios"
+   ],
+   "question": "A story says: \"Users can apply one coupon per order. Coupons have an expiry date and a minimum cart value. Gold members can stack one extra loyalty coupon.\" Write the key scenarios (titles plus a Gherkin sketch for one), and the questions you'd raise.",
+   "interview_answer": "Rules and scenario titles:\n1. A valid coupon reduces the order total.\n2. A second regular coupon is rejected (\"one coupon per order\").\n3. An expired coupon is rejected, with the boundary: valid on its expiry date? Up to which timezone?\n4. A coupon is rejected below the minimum cart value, with the boundary at exactly the minimum.\n5. A gold member can add one loyalty coupon on top of a regular one.\n6. A gold member can't add a second loyalty coupon.\n7. Removing items below the minimum after applying a coupon invalidates it.\n\nSketch:\n```\nRule: Coupons require a minimum cart value\n  Scenario: Coupon accepted when the cart meets the minimum exactly\n    Given the \"SAVE200\" coupon requires a minimum cart value of ₹1,000\n    And Meera's cart totals ₹1,000\n    When she applies \"SAVE200\"\n    Then her order total is ₹800\n```\nQuestions: is the minimum checked before or after the discount and tax? What expiry timezone (IST?), and inclusive or exclusive? Can a loyalty coupon be used alone? What happens on removal or a quantity change? How do returns and refunds handle stacked coupons?",
+   "explanation": "This is Example Mapping in action: the rules (blue), the examples (green), the questions (red). The questions are often the most valuable output, since they get answered before code is written.\n\nBoundary thinking: exact minimum, one paisa below, the expiry date at 23:59 IST vs UTC, and stacking order effects (percentage vs flat discounts applied in different orders give different totals).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Measuring BDD effectiveness",
+   "section": "bdd",
+   "topic_tags": [
+    "Measuring BDD effectiveness"
+   ],
+   "question": "A year after you introduced BDD, the CTO asks whether it was worth it. What evidence would you gather, and how would you present it?",
+   "interview_answer": "Compare before and after (or pilot vs non-pilot teams) on:\n1. Requirement quality: story reopen rate, and defects tagged \"requirement misunderstanding\" (for example from 18% to 7% of defects).\n2. Flow: refinement-to-done cycle time, and churn in acceptance criteria after the sprint starts.\n3. Quality: escaped defects in BDD-covered capabilities vs others.\n4. Collaboration: the percentage of stories with example mapping, and stakeholder engagement with the living docs (page views, sign-offs through the reports).\n5. Cost: the maintenance effort on Gherkin and glue, and the suite duration and flakiness.\n\nPresent the honest verdict: where BDD helped (complex rules) and where it was overhead (simple CRUD), with a recommendation to keep, adjust or limit its scope.",
+   "explanation": "Data sources: Jira (defect root-cause field, reopen transitions), CI (suite metrics), Confluence or report analytics, and team surveys.\n\nA credible answer acknowledges confounding factors (team changes, product maturity) and uses trends rather than single numbers.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Scenario independence and order",
+   "section": "bdd",
+   "topic_tags": [
+    "Scenario independence and order"
+   ],
+   "question": "Can Cucumber scenarios in one feature file rely on running in order, for example scenario 2 using the user created in scenario 1? What breaks if they do?",
+   "interview_answer": "They shouldn't. Each scenario must be independent, and Cucumber offers no guarantee for order under parallel execution or tag filtering. The order can also be shuffled deliberately (the `--order random` option exists for this). DI containers create fresh step instances per scenario, so instance state doesn't carry over anyway. Only statics or external state would, which is exactly the anti-pattern.\n\nWhat breaks: running a single scenario alone (debugging, reruns of failures), parallel runs, tag-filtered runs that skip scenario 1, random ordering, and retries of only the failed scenarios.\n\nUse a Background or Given steps to set up each scenario's own preconditions instead.",
+   "explanation": "`--order random` (or `cucumber.execution.order=random`) in CI periodically exposes hidden dependencies.\n\nRerun files (the `rerun:target/failed.txt` plugin) rerun only the failed scenarios. That works only if the scenarios are independent.\n\nSame principle as with TestNG `dependsOnMethods`: dependencies multiply failures and block parallelism.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

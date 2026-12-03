@@ -1,0 +1,125 @@
+{
+ "set_id": "jenkins-07",
+ "kind": "topic",
+ "topic": "jenkins",
+ "topic_name": "Jenkins & CI/CD",
+ "day": 7,
+ "title": "Jenkins & CI/CD - Day 7: Advanced pipeline design",
+ "label": "Jenkins & CI/CD · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Environment variables precedence",
+  "Migrating 200 freestyle jobs to pipelines",
+  "Parameterised builds and build triggers from tests",
+  "Pipeline resilience"
+ ],
+ "pdf": "pdf/sets/jenkins-07.pdf",
+ "data": "data/sets/jenkins-07.json",
+ "questions": [
+  {
+   "key": "jenkins-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Parameterised builds and build triggers from tests",
+   "section": "jenkins",
+   "topic_tags": [
+    "Parameterised builds and build triggers from tests"
+   ],
+   "question": "How can a test pipeline be triggered by another job (for example after a deployment job), passing the build version and environment? Show the declarative approach.",
+   "interview_answer": "In the upstream deployment pipeline, after a successful deploy:\n`build job: 'ui-regression', parameters: [string(name: 'ENV', value: 'staging'), string(name: 'APP_VERSION', value: env.VERSION)], wait: false` (fire and forget), or `wait: true, propagate: true` to make the deploy pipeline's status depend on the tests.\n\nIn the downstream test pipeline: `parameters { string(name: 'ENV', defaultValue: 'qa'); string(name: 'APP_VERSION', defaultValue: '') }`, used in the Maven command and written to the Allure environment properties, so the report shows which version was tested.\n\nAlternatives: `triggers { upstream(upstreamProjects: 'deploy-staging', threshold: hudson.model.Result.SUCCESS) }`, or webhooks from the deployment tools (Argo CD notifications calling the Jenkins API).",
+   "explanation": "Traceability: always record the app version or commit in the test results, so failures map to the exact build.\n\nWith `wait: true`, the upstream executor is held while the downstream runs. With limited executors, that can cause deadlocks. Use `wait: false` plus status callbacks for long suites.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Pipeline resilience: retry, timeout, catchError",
+   "section": "jenkins",
+   "topic_tags": [
+    "Pipeline resilience"
+   ],
+   "question": "Explain `retry`, `timeout`, `catchError` and `warnError` in declarative pipelines, with an example of correct use in a test stage.",
+   "interview_answer": "- `retry(n) { ... }` re-executes the block up to n times on failure. For transient infrastructure steps (docker pull, artifact download), not for test execution.\n- `timeout(time: 30, unit: 'MINUTES') { ... }` aborts the block when exceeded, to stop hung runs.\n- `catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') { ... }` catches an error, marks the build and stage results, and continues the pipeline. Useful for an optional stage (a visual test suite) that shouldn't block the publishing of other results.\n- `warnError('msg') { ... }` is like catchError, but marks the build UNSTABLE and the stage as a warning.\n\nExample: `timeout(45) { catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') { sh 'mvn test -Dsuite=visual.xml' } }`, then report publishing still happens.",
+   "explanation": "`unstable('reason')` and `error('reason')` steps set the results explicitly.\n\nDon't wrap critical gates in catchError. A failing gate must stop the deploy.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Migrating 200 freestyle jobs to pipelines",
+   "section": "jenkins",
+   "topic_tags": [
+    "Migrating 200 freestyle jobs to pipelines"
+   ],
+   "question": "Your org has 200 freestyle Jenkins jobs for test automation, configured through the UI, undocumented, with copy-paste variations. Plan the migration to pipeline-as-code.",
+   "interview_answer": "1. Inventory and categorise: export the job configs (the XML via the API or Job DSL); group them by pattern (UI regression, API, smoke, data setup, reporting); identify the dead jobs (not run in 90 days) to delete.\n2. Design the target: a shared library with standard steps; Jenkinsfile templates per category; multibranch pipelines or organisation folders that discover repos automatically; JCasC for the global configuration.\n3. Migrate in waves: start with the most used and most critical jobs; pair with the owning teams; run old and new in parallel for a week, comparing the results; then disable the old job (keep it for a rollback period) and delete it later.\n4. Standardise as you go: consistent reports, notifications, timeouts and credentials handling.\n5. Document the new process, and train the teams.\n6. Track the progress: the percentage of jobs migrated, incidents during the migration.",
+   "explanation": "Tools: Job DSL or a \"Declarative Pipeline Migration Assistant\" plugin can convert simple freestyle jobs to Jenkinsfile drafts.\n\nBenefits to communicate: code review of pipeline changes, history and rollback, reuse, and disaster recovery (rebuild Jenkins from Git).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Environment variables precedence",
+   "section": "jenkins",
+   "topic_tags": [
+    "Environment variables precedence"
+   ],
+   "question": "In a declarative pipeline, `environment { ENV = 'qa' }` is set at the top level, a stage sets `environment { ENV = 'staging' }`, and inside a step someone runs `sh 'export ENV=prod; mvn test'` followed by `sh 'echo $ENV'`. What's printed, and why?",
+   "interview_answer": "The second `sh` prints `staging` (assuming it's in that stage). Stage-level `environment` overrides the top-level one for that stage. `export ENV=prod` only affects the shell process of that first `sh` step (and its children, like that mvn), and each `sh` step starts a new shell process, so the export doesn't persist.\n\nTo change a variable for the following steps, use `withEnv(['ENV=prod']) { ... }` around those steps, or set `env.ENV = 'prod'` in a script block (although declarative `environment` values can't always be overridden that way, since they take precedence within their scope). Parameters are accessed through `params.X`, and also appear as environment variables.",
+   "explanation": "Common confusion: Groovy string interpolation (`\"${ENV}\"`, resolved by Groovy before the shell runs) vs shell expansion (`'$ENV'` in single quotes, resolved by the shell). This matters for secrets and for values with special characters.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

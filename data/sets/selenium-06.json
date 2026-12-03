@@ -1,0 +1,156 @@
+{
+ "set_id": "selenium-06",
+ "kind": "topic",
+ "topic": "selenium",
+ "topic_name": "Selenium with Java",
+ "day": 6,
+ "title": "Selenium with Java - Day 6: Alerts, windows, product cards and cloud runs",
+ "label": "Selenium with Java · Day 6",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 1
+ },
+ "topics": [
+  "Alerts",
+  "Cross-browser runs on a cloud grid",
+  "ElementClickInterceptedException vs ElementNotInteractableException",
+  "Product card by title and stock state",
+  "Shadow DOM search helper"
+ ],
+ "pdf": "pdf/sets/selenium-06.pdf",
+ "data": "data/sets/selenium-06.json",
+ "questions": [
+  {
+   "key": "selenium-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Alerts, windows and tabs",
+   "section": "selenium",
+   "topic_tags": [
+    "Alerts"
+   ],
+   "question": "How do you handle JavaScript alerts, browser authentication pop-ups and new windows in Selenium? What exception do you get if an alert is open and you try to click on the page?",
+   "interview_answer": "- JS alerts, confirms and prompts: `Alert a = wait.until(ExpectedConditions.alertIsPresent()); a.getText(); a.accept();`, or `dismiss()`, or `sendKeys(...)` for prompts. If an alert is open, any other command throws `UnhandledAlertException`. The capability `unhandledPromptBehavior` controls the default (accept, dismiss, or ignore).\n- Basic auth pop-ups aren't JS alerts and can't be handled through `Alert`. Use the BiDi or CDP network authentication handler (`((HasAuthentication) driver).register(...)` in Chromium), or credentials in the URL where allowed.\n- Windows and tabs: keep the original handle, wait for the window count to increase, switch to the new handle, and switch back after `close()`.\n- Native OS dialogs (file pickers, print) are outside the browser DOM. Avoid them by using `sendKeys` on the file input, or tools like AutoIt or Robot only as a last resort.",
+   "explanation": "Alert types: `alert` (OK only), `confirm` (OK or Cancel, returns a boolean to the page) and `prompt` (a text input). Tests should assert the alert text and then take the action, and test both the accept and dismiss branches of confirms.\n\nThe `unhandledPromptBehavior` capability values are `dismiss`, `accept`, `dismiss and notify` (the default, which raises the exception), `accept and notify`, and `ignore`.\n\nBrowser notifications (\"site wants to show notifications\") and the geolocation permission prompt are handled through browser prefs or options (`profile.default_content_setting_values.notifications = 2`), not `Alert`.\n\nModern apps mostly use HTML modals, which are regular DOM elements, so locate them normally and wait for them to be visible.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "locator",
+   "topic": "Product card by title and stock state",
+   "section": "selenium",
+   "topic_tags": [
+    "Product card by title and stock state"
+   ],
+   "question": "On the product listing below, locate the **\"Add to cart\" button of the in-stock \"Wireless Mouse\" card**. There are two cards with that title, one of them out of stock, plus a similar product name.",
+   "interview_answer": "`//article[h4[normalize-space()='Wireless Mouse'] and not(.//span[contains(@class,'oos')])]//button[normalize-space()='Add to cart']`\n\n- `h4[normalize-space()='Wireless Mouse']` is an exact title match, so \"Wireless Mouse Pro\" is excluded (`contains()` would wrongly include it).\n- `not(.//span[contains(@class,'oos')])` excludes the out-of-stock card. Alternatively `button[not(@disabled)]`, but I prefer to express the business rule, in stock, explicitly.\n- I return the card's button, not the first \"Add to cart\" on the page.\n\nIn the page object I'd model this as `productCard(title).withStock(IN_STOCK).addToCart()`, built from a parameterised XPath.",
+   "explanation": "Exact vs partial text: `contains(., 'Wireless Mouse')` matches \"Wireless Mouse Pro\", a frequent cause of clicking the wrong product. Use `normalize-space()='...'` for exact matching.\n\nBoolean logic in XPath predicates: `and`, `or`, `not(...)` and nested predicates let you encode business conditions declaratively.\n\nDisabled state: `@disabled` exists as an attribute when present (any value). In CSS, `button.add:not([disabled])` or `:enabled`.\n\nTest-design angle: a separate test should assert that the out-of-stock card's button is disabled and shows the badge. Don't just avoid it, verify it.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<div class=\"grid\">\n  <article class=\"card\" data-sku=\"WM-01\">\n    <h4 class=\"title\">Wireless Mouse</h4><span class=\"badge oos\">Out of stock</span>\n    <button class=\"add\" disabled>Add to cart</button>\n  </article>\n  <article class=\"card\" data-sku=\"WM-02\">\n    <h4 class=\"title\">Wireless Mouse Pro</h4>\n    <button class=\"add\">Add to cart</button>\n  </article>\n  <article class=\"card\" data-sku=\"WM-03\">\n    <h4 class=\"title\">Wireless Mouse</h4><span class=\"badge sale\">Sale</span>\n    <button class=\"add\">Add to cart</button>\n  </article>\n</div>\n",
+   "target": "article[data-sku=\"WM-03\"] button.add",
+   "model_locators": [
+    "//article[h4[normalize-space()='Wireless Mouse'] and not(.//span[contains(@class,'oos')])]//button[normalize-space()='Add to cart']",
+    "//h4[.='Wireless Mouse']/parent::article[not(span[.='Out of stock'])]/button"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-06:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Shadow DOM search helper (display-only)",
+   "section": "selenium",
+   "topic_tags": [
+    "Shadow DOM search helper"
+   ],
+   "question": "Write a Selenium 4 helper `ShadowDom.find(WebDriver driver, String... cssPath)` that walks a chain of shadow hosts and returns the final element. For example, `find(driver, \"app-shell\", \"checkout-panel\", \"button#pay\")` means: `app-shell`'s shadow root, then `checkout-panel`'s shadow root, then `button#pay`. Include a JavaScript fallback for older browsers, and explain why this can't run on the online Java runner.",
+   "interview_answer": "For each CSS segment except the last, I find the host in the current search context (the driver first, then a shadow root) and call `getShadowRoot()` to step inside. On the last segment I `findElement` normally. If `getShadowRoot()` isn't supported (older browsers, or a closed root), I fall back to JS: `return arguments[0].shadowRoot`, or a full JS walk with `querySelector`.\n\nI wrap the whole thing in an explicit wait, because shadow content often renders after the host. Shadow roots accept only CSS selectors, not XPath.\n\nIt can't run on the online Java runner because it needs Selenium jars and a real browser; the logic is shown for review.",
+   "explanation": "API details:\n- `WebElement.getShadowRoot()` returns a `SearchContext` (Selenium 4.0+, using the W3C \"Get Element Shadow Root\" endpoint).\n- It throws `NoSuchShadowRootException` if the element has no open shadow root.\n- Closed shadow roots (`attachShadow({mode:'closed'})`) are intentionally inaccessible. Ask developers for an open root in test builds, or test the component in isolation.\n\nWaiting: wrap the steps in a `FluentWait` that ignores `NoSuchElementException` and `NoSuchShadowRootException`.\n\nFramework placement: a `ShadowDom` utility used by component objects for web components (Lit, Salesforce LWC, Ionic). Salesforce Lightning is a common interview example because of its heavy shadow DOM usage.",
+   "solution_code": "import java.time.Duration;\nimport org.openqa.selenium.*;\nimport org.openqa.selenium.support.ui.FluentWait;\n\npublic final class ShadowDom {\n    private ShadowDom() { }\n\n    /** Walks shadow hosts: all but the last selector are hosts; returns the final element. */\n    public static WebElement find(WebDriver driver, String... cssPath) {\n        return new FluentWait<>(driver).withTimeout(Duration.ofSeconds(10)).pollingEvery(Duration.ofMillis(200))\n            .ignoring(NoSuchElementException.class).ignoring(NoSuchShadowRootException.class)\n            .until(d -> {\n                SearchContext ctx = d;\n                for (int i = 0; i < cssPath.length - 1; i++) {\n                    WebElement host = ctx.findElement(By.cssSelector(cssPath[i]));\n                    ctx = shadowRootOf(d, host);                         // step into this host's shadow tree\n                }\n                return ctx.findElement(By.cssSelector(cssPath[cssPath.length - 1])); // CSS only inside shadow roots\n            });\n    }\n\n    private static SearchContext shadowRootOf(WebDriver d, WebElement host) {\n        try {\n            return host.getShadowRoot();                                 // W3C endpoint (Selenium 4)\n        } catch (UnsupportedCommandException e) {                        // older browser/driver: JS fallback\n            Object root = ((JavascriptExecutor) d).executeScript(\"return arguments[0].shadowRoot\", host);\n            if (root == null) throw new NoSuchShadowRootException(\"No open shadow root on \" + host);\n            return (SearchContext) root;\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": [],
+   "run_note": "Display-only: needs a real browser/driver or library that Judge0 does not provide."
+  },
+  {
+   "key": "selenium-06:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Cross-browser runs on a cloud grid",
+   "section": "selenium",
+   "topic_tags": [
+    "Cross-browser runs on a cloud grid"
+   ],
+   "question": "Product wants every release certified on Chrome, Firefox, Safari (macOS and iOS) and Edge. You'll use a cloud grid such as BrowserStack or Sauce Labs. How do you design the framework and the pipeline so the matrix is fast, stable and affordable?",
+   "interview_answer": "- Framework: a `DriverFactory` that builds W3C options per browser and sends vendor options (`bstack:options` or `sauce:options`: OS, version, build name, session name, video and network logs) to the remote URL. Credentials come from Jenkins credentials or env vars. The browser and platform come from config or TestNG parameters, so the same tests run everywhere.\n- Matrix strategy: not everything everywhere. I'd run the full regression on Chrome (the biggest share) plus a risk-based subset (smoke plus the critical journeys, around 15–20%) on Firefox, Safari and Edge, chosen from analytics. Mobile Safari runs on real devices only for layout and payment flows.\n- Pipeline: a parallel matrix stage, with the build name set to the git commit so all sessions are grouped, and the vendor's REST API used to mark sessions passed or failed.\n- Stability: browser-specific waits, no browser-specific hacks in tests, a retry only for infrastructure errors (session creation timeouts), and a local tunnel for staging environments behind the firewall.",
+   "explanation": "Cost control: parallel licence limits define throughput, so size the thread count to your concurrency plan. Fail fast (stop the matrix if Chrome smoke fails). Schedule the full cross-browser runs nightly rather than on every PR.\n\nSafari specifics: safaridriver allows one session per machine, uses stricter W3C behaviour, can be slower to load, and doesn't support some Actions. Allow more time and keep tests independent.\n\nReporting: merge Allure results across browsers with a browser label, and link each failure to the cloud session video and logs.\n\nLead angle: back the browser matrix with usage data (Google Analytics browser share) and revisit it quarterly. Write the coverage rationale down so audits and stakeholders understand why the full suite doesn't run on every browser.",
+   "solution_code": "// Display-only sketch: remote driver for a cloud grid (credentials from environment)\nMutableCapabilities vendor = new MutableCapabilities();\nvendor.setCapability(\"os\", \"OS X\");\nvendor.setCapability(\"osVersion\", \"Sonoma\");\nvendor.setCapability(\"buildName\", System.getenv(\"GIT_COMMIT\"));\nvendor.setCapability(\"sessionName\", testName);\nSafariOptions options = new SafariOptions();\noptions.setCapability(\"bstack:options\", vendor);\nURL hub = new URL(\"https://\" + System.getenv(\"BS_USER\") + \":\" + System.getenv(\"BS_KEY\") + \"@hub.browserstack.com/wd/hub\");\nWebDriver driver = new RemoteWebDriver(hub, options);\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-06:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "ElementClickInterceptedException vs ElementNotInteractableException",
+   "section": "selenium",
+   "topic_tags": [
+    "ElementClickInterceptedException vs ElementNotInteractableException"
+   ],
+   "question": "What's the difference between `ElementClickInterceptedException`, `ElementNotInteractableException` and `StaleElementReferenceException`? For each one, give the usual root cause and the correct fix.",
+   "interview_answer": "- `ElementClickInterceptedException`: the element is visible, but another element sits on top of the click point. Common culprits are a sticky header, a cookie banner, a loading overlay, an animation, or a toast. Fix it by waiting for the overlay to be invisible, closing the banner, scrolling so the element isn't under the sticky header, or waiting for the animation to end.\n- `ElementNotInteractableException`: the element exists but can't be interacted with. It's hidden (`display:none`), zero-size, disabled for `sendKeys`, or it's the wrong one of two identical elements. Fix the locator so it targets the visible element, or wait for `elementToBeClickable` or visibility.\n- `StaleElementReferenceException`: the DOM node behind the reference was replaced or removed (a re-render or navigation). Re-locate by `By` after waiting for the update to finish.\n\nIn all three cases the fix is synchronization or a better locator, not a JS click or `Thread.sleep`.",
+   "explanation": "Diagnosing quickly:\n- Intercepted: the error message names the element that would receive the click. Read it, because it tells you the overlay's class.\n- Not interactable: check `isDisplayed()`, the size via `getRect()`, and the match count for the locator (hidden duplicates).\n- Stale: look for a re-render trigger (filtering, sorting, auto-refresh) between the find and the action.\n\nHeadless and window size matter: a 800×600 default viewport in headless mode causes responsive layouts with overlapping elements. Set `--window-size=1920,1080` explicitly.\n\nFramework helpers: `safeClick(By)`, which waits for clickable, scrolls into view at the centre, clicks, and on an intercepted exception waits once for known overlays and retries. Log every retry so it's visible.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

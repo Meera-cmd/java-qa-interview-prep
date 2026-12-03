@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-02",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 2,
+ "title": "Automation Frameworks & Design Patterns - Day 2: Builder, Strategy and BaseTest design",
+ "label": "Automation Frameworks & Design Patterns · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Builder pattern for test data",
+  "God-class BaseTest",
+  "Shared layers for UI",
+  "Strategy pattern in test frameworks"
+ ],
+ "pdf": "pdf/sets/frameworks-02.pdf",
+ "data": "data/sets/frameworks-02.json",
+ "questions": [
+  {
+   "key": "frameworks-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Builder pattern for test data",
+   "section": "frameworks",
+   "topic_tags": [
+    "Builder pattern for test data"
+   ],
+   "question": "Why is the Builder pattern popular for test data? Show how you'd build a `User` for a registration test with sensible defaults and per-test overrides.",
+   "interview_answer": "Test objects often have many fields, and most tests care about only one or two of them. A builder gives every field a sensible, valid default and lets each test override only what matters: `aUser().withEmail(\"bad@\").build()`. The test then states its intent clearly, and there are no telescoping constructors with 10 nulls.\n\nI combine it with unique data generation (timestamps, UUIDs, Faker) so parallel tests don't collide, and I keep the builders in a `testdata` package, sometimes called Test Data Builders or Object Mothers.",
+   "explanation": "Builder variants:\n- A classic static nested `Builder` with `withX` methods and `build()`.\n- Lombok's `@Builder(toBuilder = true)` to cut the boilerplate.\n- Records plus a builder for immutability.\n\nDefaults must be valid, so a plain `build()` gives you a user that passes all validation. Negative tests override exactly one field to make it invalid.\n\nObject Mother vs Builder: an Object Mother provides named presets (`Users.premiumCustomer()`), and a Builder gives flexibility. Many frameworks combine them, with mothers returning pre-configured builders.\n\nUniqueness: `\"qa+\" + UUID.randomUUID().toString().substring(0, 8) + \"@shop.com\"` avoids \"email already exists\" collisions in parallel runs and reruns.",
+   "solution_code": "// Display-only sketch\npublic record User(String name, String email, String country, boolean marketingOptIn) {\n    public static Builder aUser() { return new Builder(); }\n    public static final class Builder {\n        private String name = \"Test User\";\n        private String email = \"qa+\" + java.util.UUID.randomUUID().toString().substring(0, 8) + \"@shop.com\"; // unique per call\n        private String country = \"IN\";\n        private boolean marketingOptIn = false;\n        public Builder withEmail(String e) { this.email = e; return this; }\n        public Builder withCountry(String c) { this.country = c; return this; }\n        public Builder optedIn() { this.marketingOptIn = true; return this; }\n        public User build() { return new User(name, email, country, marketingOptIn); }\n    }\n}\n// test: registrationPage.register(aUser().withEmail(\"not-an-email\").build());\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Strategy pattern in test frameworks",
+   "section": "frameworks",
+   "topic_tags": [
+    "Strategy pattern in test frameworks"
+   ],
+   "question": "Give two concrete uses of the Strategy pattern in a test automation framework and explain how it improves on `if/else` chains.",
+   "interview_answer": "Strategy encapsulates interchangeable algorithms behind one interface and picks one at runtime.\n\n1. Authentication: an `AuthStrategy` interface with `UiLoginStrategy`, `ApiTokenStrategy` (log in via the API and inject a cookie or token, which is about 10× faster) and `SsoStrategy`. Most tests use the API strategy, while login tests use the UI one.\n2. Payment in checkout tests: `PaymentStrategy` with card, UPI and wallet implementations, chosen by test data. One checkout test then covers every method.\n\nOther examples are wait or retry policies, data sources (JSON, Excel or DB providers) and report publishers. Compared with `if/else`, each strategy is isolated and testable, and adding a new one means adding a class instead of editing a growing conditional (the open/closed principle).",
+   "explanation": "Structure: a `Context` (for example the `CheckoutFlow`) holds a reference to the strategy interface. The strategy is selected by config, test data or a factory (a `Map<String, Supplier<PaymentStrategy>>`).\n\nJava 8+ makes lightweight strategies trivial: lambdas or method references implementing a functional interface. For example `Map<String, Function<Order, Receipt>> payers`.\n\nCombining with DataProviders: `@DataProvider` returns `{new CardPayment(card)}`, `{new UpiPayment(vpa)}`, and the same test body runs once per strategy.\n\nInterview pitfall: don't over-engineer. Two simple branches don't need Strategy. Introduce it when the variations grow or need independent testing.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Shared layers for UI, API and DB tests",
+   "section": "frameworks",
+   "topic_tags": [
+    "Shared layers for UI"
+   ],
+   "question": "Your organisation has separate UI, API and DB test projects that duplicate config, data setup and reporting, and drift apart. You're asked to unify them. What architecture do you propose, and how do you migrate without stopping delivery?",
+   "interview_answer": "I'd propose a multi-module Maven build (or a set of versioned internal libraries):\n- `core`: config, logging, reporting hooks, retry, utilities.\n- `clients`: API clients and DTOs, ideally generated from OpenAPI.\n- `data`: builders, factories, DB access, cleanup.\n- `ui`: driver management, page and component objects.\n- Test modules (`api-tests`, `ui-tests`, `e2e-tests`) that depend on the shared modules.\n\nUI tests then use the same API clients to create data and the same DB helpers to verify it, with one config model and one Allure report.\n\nMigration via the strangler pattern: extract `core` first, and switch one project at a time behind a feature branch, with its suite run green in CI before merging. I'd keep the old code paths until parity is proven, publish the shared modules with semantic versions, and assign an owner per module. Architecture decisions go into short ADRs so the team understands why.",
+   "explanation": "Benefits: a single source of truth for environments and credentials, UI tests that are cheaper and faster (API setup instead of UI clicks), consistent reporting and metrics, and onboarding through one repo.\n\nRisks and mitigations:\n- A big-bang refactor stalls coverage. Migrate incrementally.\n- Coupling: tests must depend only on the public APIs of the modules. Enforce it with package-private internals or ArchUnit rules.\n- Build time: Maven `-pl` runs a single module, and CI runs module suites in parallel.\n\nGenerated clients (OpenAPI Generator) keep DTOs in sync with the API contract, and contract changes surface as compile errors in the tests, which is a good thing.\n\nGovernance: a CODEOWNERS file, PR templates, a definition of done for framework changes (tests plus docs), and a changelog.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "God-class BaseTest",
+   "section": "frameworks",
+   "topic_tags": [
+    "God-class BaseTest"
+   ],
+   "question": "Many frameworks have a `BaseTest` that every test extends. It starts the driver, logs in, creates data, sets up reporting, reads Excel and holds 40 helper methods. What problems does this cause, and what's a better design?",
+   "interview_answer": "It becomes a God class. Every test inherits behaviour it doesn't need, such as a browser for API tests or a login for a login test. It's slow, because everything runs for every test. It's fragile, because one change affects 2,000 tests. And it pushes people into deep inheritance chains like `BaseTest`, `BaseUiTest`, `BaseCheckoutTest`, which are hard to reason about.\n\nThe better design is composition and single responsibility. A thin base, or ideally none, with lifecycle hooks only. Driver management in a `DriverManager`, reporting through listeners or extensions (TestNG `ITestListener`, JUnit 5 extensions), data through injected builders and clients, and login as an explicit step in the test or fixture (`given().loggedInAs(admin)`). Helpers move to focused utility classes or component objects. Dependency injection (PicoContainer in Cucumber, Guice) wires it all together.",
+   "explanation": "Smells to cite: a constructor or `@BeforeMethod` doing 10 things; `protected` fields mutated by subclasses; helper methods unrelated to each other (dates, Excel, email); tests overriding base methods to skip behaviour.\n\n\"Composition over inheritance\" (Effective Java, Item 18) applies directly. Inheritance should be a stable \"is-a\" relationship; a test isn't a \"browser-launching Excel reader\".\n\nJUnit 5 extensions and TestNG listeners are the idiomatic way to add cross-cutting behaviour (screenshots on failure, timing, retries) without inheritance.\n\nRefactoring path: extract each responsibility into a collaborator class, inject it, deprecate the base methods, and migrate tests gradually. Measure the suite run time before and after, because removing unnecessary setup often gives a 20–30% speedup.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

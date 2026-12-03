@@ -1,0 +1,125 @@
+{
+ "set_id": "lead-07",
+ "kind": "topic",
+ "topic": "lead",
+ "topic_name": "Lead-level Scenarios",
+ "day": 7,
+ "title": "Lead-level Scenarios - Day 7: Hiring and growing a team",
+ "label": "Lead-level Scenarios · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Interview question",
+  "Interviewing an SDET",
+  "Scaling the QA team from 5 to 20",
+  "Upskilling manual testers to automation"
+ ],
+ "pdf": "pdf/sets/lead-07.pdf",
+ "data": "data/sets/lead-07.json",
+ "questions": [
+  {
+   "key": "lead-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Interviewing an SDET",
+   "section": "lead",
+   "topic_tags": [
+    "Interviewing an SDET"
+   ],
+   "question": "How do you structure an interview loop to hire a mid-level SDET?",
+   "interview_answer": "1. Screening (30 minutes): experience, motivation, basic Java and testing concepts.\n2. A practical coding exercise (60–90 minutes): automate a small flow or API with the candidate's choice of tools, or live pairing on a framework task. Assess design, waits, assertions and readability over tool trivia.\n3. Test design: a \"how would you test X\" exploration (a lift, a payment page), showing breadth, risk thinking and prioritisation.\n4. Debugging: a flaky test or a failing pipeline to diagnose.\n5. A behavioural or culture interview: collaboration, ownership, learning, conflict examples (the STAR format).\n\nUse a scoring rubric for consistency, and avoid pure trivia questions.",
+   "explanation": "Calibrate interviewers with the rubric and shadowing, to reduce bias.\n\nTake-home vs live: take-home is less stressful but time-consuming for the candidate; keep it to at most 2–3 hours, or do live pairing instead.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Upskilling manual testers to automation",
+   "section": "lead",
+   "topic_tags": [
+    "Upskilling manual testers to automation"
+   ],
+   "question": "You have 6 strong manual testers with deep domain knowledge but no coding skills. How do you upskill them into automation over 6 months?",
+   "interview_answer": "1. Assess the individual interest and aptitude; make it supportive, not threatening.\n2. A structured learning path: Java fundamentals (4–6 weeks, with exercises), then API testing (Postman, then RestAssured, since it's the most approachable automation layer), then Selenium with the framework basics, then CI and Git.\n3. Learning by doing: pair each with an SDET mentor; give real, small tasks (add assertions, data-driven variations of existing tests), growing in complexity.\n4. Allocate time: 20% learning time per week, protected in sprint planning.\n5. Measure progress: a skills matrix, first merged PRs, then independent story automation.\n6. Value their domain expertise: they design the test scenarios and risk analysis while learning to code.",
+   "explanation": "Pitfalls: training without real practice (skills fade), and unrealistic timelines. Celebrate the milestones.\n\nLow-code tools can be a bridge, but avoid locking in. Code skills transfer better long term.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Scaling the QA team from 5 to 20",
+   "section": "lead",
+   "topic_tags": [
+    "Scaling the QA team from 5 to 20"
+   ],
+   "question": "Your company is tripling engineering headcount, and you need to grow QA from 5 to 20 people in a year while maintaining quality. What's your plan?",
+   "interview_answer": "1. Org design first: decide the model (embedded QEs per team plus a platform team), the role definitions (QA engineer, SDET, senior, lead), and the career ladder.\n2. Hiring pipeline: partner with talent acquisition; a clear rubric and interview loop; a mix of senior hires (to lead sub-teams) and mid or junior hires (to grow). Referral programmes, communities, a campus pipeline.\n3. Onboarding at scale: an onboarding programme (documentation, framework training, buddy system), cohort-based onboarding.\n4. Leadership layer: grow or hire 2–3 leads to keep spans of control around 6–8.\n5. Standards and platforms in place before the scale-up: the framework, CI templates, guidelines, so new people are productive fast.\n6. Culture: guild meetings, knowledge sharing, recognition.\n7. Monitor quality metrics during the growth, and adjust the pace if quality drops.",
+   "explanation": "Hiring math: with about a 20% offer-to-joiner drop-off and a 1-in-8 interview success rate, 15 hires mean roughly 150 interviews in the funnel. Plan the interviewer capacity.\n\nThe hidden risk: dilution of standards. Mitigate with code reviews by seniors, and a framework that makes the right thing easy.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Interview question: biggest failure",
+   "section": "lead",
+   "topic_tags": [
+    "Interview question"
+   ],
+   "question": "\"Tell me about your biggest failure as a QA lead.\" How would you structure a strong answer?",
+   "interview_answer": "Use STAR plus the learning, and pick a real, meaningful failure (not a disguised strength):\n- Situation: \"We were moving to microservices; I kept our big end-to-end UI suite as the main safety net.\"\n- Task: \"I owned the regression strategy for the migration.\"\n- Action: \"I underestimated the contract-level risks and didn't push for contract tests early. A schema change in the payments service broke the mobile app in production for 2 hours, and our UI suite missed it, since it didn't cover that app version.\"\n- Result: \"Revenue impact for 2 hours; I led the postmortem.\"\n- Learning: \"I introduced Pact contract testing for all the consumer-provider pairs within a quarter; there have been zero integration-break incidents since. I now evaluate test strategy at every architecture change.\"",
+   "explanation": "What interviewers assess: self-awareness, ownership, learning, and the ability to turn failures into systemic improvements.\n\nAvoid: blaming others, trivial failures, or no clear learning.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

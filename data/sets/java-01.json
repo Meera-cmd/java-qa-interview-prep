@@ -1,0 +1,159 @@
+{
+ "set_id": "java-01",
+ "kind": "topic",
+ "topic": "java",
+ "topic_name": "Core Java",
+ "day": 1,
+ "title": "Core Java - Day 1: Collections, Optional and thread safety",
+ "label": "Core Java · Day 1",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Collections",
+  "Concurrency",
+  "OOP",
+  "Optional",
+  "Stack/Deque"
+ ],
+ "pdf": "pdf/sets/java-01.pdf",
+ "data": "data/sets/java-01.json",
+ "questions": [
+  {
+   "key": "java-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "OOP: interface vs abstract class",
+   "section": "java",
+   "topic_tags": [
+    "OOP"
+   ],
+   "question": "In Java 17, when would you choose an interface over an abstract class in an automation framework? Give one concrete example of each from your own framework.",
+   "interview_answer": "I use an interface to define a capability or contract that unrelated classes can share, and an abstract class when I want to share state and code in a family of closely related classes.\n\nExample of an interface: a `DriverFactory` with `create(Browser)`. Local, Grid and cloud (BrowserStack) factories all implement it, so tests depend only on the contract. Example of an abstract class: `BasePage`, which holds the `WebDriver`, a `WebDriverWait` and common helpers like `waitForVisible` and `click`, so every page object extends it.\n\nSince Java 8, interfaces can have `default` and `static` methods (and `private` ones since Java 9), but they still can't hold instance state or constructors. That's the deciding factor for me.",
+   "explanation": "An abstract class can have constructors, instance fields, any access modifiers and `protected` members. A class can extend only one of them. An interface has only `public static final` constants. A class can implement many interfaces, and interfaces support multiple inheritance of type and behaviour (default methods).\n\nDefault methods let you evolve an interface without breaking implementers, for example adding `default void quit() {}` to a `Reporter` interface. If two interfaces supply the same default method, the class must override it and can call `A.super.method()`.\n\nRule of thumb for frameworks: interfaces for the seams you want to swap or mock (`DriverFactory`, `Reporter`, `TestDataProvider`), and an abstract base class for the shared plumbing (`BasePage`, `BaseTest`). Favour composition over deep inheritance trees. A 4-level `BasePage` hierarchy is a common smell interviewers probe for.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "java-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Stack/Deque: balanced brackets",
+   "section": "java",
+   "topic_tags": [
+    "Stack/Deque"
+   ],
+   "question": "Write `BracketValidator.isBalanced(String s)` that returns true if every `(`, `[` and `{` in the string is closed in the correct order. Ignore all other characters. This is used to sanity-check generated JSON payloads and XPath expressions before sending them.\n\nExamples: `{\"a\":[1,2]}` gives true, `//div[@id='x'` gives false, `([)]` gives false, an empty string gives true, and `null` gives false.",
+   "interview_answer": "I scan the string once and push each opening bracket on an `ArrayDeque` used as a stack. On a closing bracket, I pop and check it matches; if the stack is empty or the pair doesn't match, I return false right away. At the end the stack must be empty. That's O(n) time and O(n) worst-case space.\n\nI use `ArrayDeque` rather than the legacy synchronized `Stack` class, and I treat `null` as invalid input.",
+   "explanation": "Why a stack? Brackets close in last-opened-first-closed (LIFO) order, which is exactly what a stack models. `ArrayDeque` is the recommended stack in modern Java: `java.util.Stack` extends `Vector`, so every call is synchronized, and it exposes index-based methods that break the abstraction.\n\nEdge cases interviewers check: a closing bracket with an empty stack (`)(`), leftover openers (`((`), interleaving (`([)]`), empty input, and null. Production note: brackets inside JSON string values make this naive check report false negatives. A full JSON validation should use a parser such as Jackson, and the bracket check is just a fast pre-check.",
+   "solution_code": "import java.util.ArrayDeque;\nimport java.util.Deque;\n\npublic class BracketValidator {\n    /** Returns true when (), [] and {} are balanced and correctly nested. Other characters are ignored. */\n    public static boolean isBalanced(String s) {\n        if (s == null) return false;                 // treat null as invalid input\n        Deque<Character> stack = new ArrayDeque<>(); // ArrayDeque: fast, non-synchronized stack\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            switch (c) {\n                case '(', '[', '{' -> stack.push(c);          // remember every opener\n                case ')', ']', '}' -> {\n                    if (stack.isEmpty()) return false;        // closer without an opener\n                    char open = stack.pop();\n                    if (!matches(open, c)) return false;      // wrong nesting, e.g. \"([)]\"\n                }\n                default -> { }                                 // ignore everything else\n            }\n        }\n        return stack.isEmpty();                                // leftover openers => unbalanced\n    }\n\n    private static boolean matches(char open, char close) {\n        return (open == '(' && close == ')') || (open == '[' && close == ']') || (open == '{' && close == '}');\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "Time O(n), space O(n) in the worst case (all openers).",
+   "sources": [
+    "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ArrayDeque.html"
+   ],
+   "test_harness": "public class BracketValidatorHarness {\n    static int fails = 0;\n    static void check(String in, boolean exp) {\n        boolean got = BracketValidator.isBalanced(in);\n        if (got != exp) { fails++; System.out.println(\"FAIL  isBalanced(\" + in + \") expected \" + exp + \" but got \" + got); }\n        else System.out.println(\"ok    isBalanced(\" + in + \") = \" + got);\n    }\n    public static void main(String[] args) {\n        check(\"{\\\"a\\\":[1,2]}\", true);\n        check(\"//div[@id='x'\", false);\n        check(\"([)]\", false);\n        check(\"\", true);\n        check(null, false);\n        check(\")(\", false);\n        check(\"((\", false);\n        check(\"{[()()]}\", true);\n        check(\"//table[1]/tr[td[text()='Total']]\", true);\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "BracketValidatorHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.ArrayDeque;\nimport java.util.Deque;\n\npublic class BracketValidator {\n\n    public static boolean isBalanced(String s) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    private static boolean matches(char open, char close) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-01:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Optional: correct use",
+   "section": "java",
+   "topic_tags": [
+    "Optional"
+   ],
+   "question": "Your team's framework returns `Optional<WebElement>` from `findOptional(By)` and the codebase is full of `if (opt.isPresent()) { opt.get()... }`. What are the correct and incorrect ways to use `Optional`? Would you use it for fields or method parameters?",
+   "interview_answer": "`Optional` is meant as a return type that says \"this may have no value\", so the caller is forced to handle absence. The `isPresent()` then `get()` pattern is just a null check with extra steps. I'd use `ifPresent`, `map`, `filter`, `orElse`, `orElseGet` or `orElseThrow` instead.\n\nFor example: `findOptional(BANNER).ifPresent(WebElement::click)`, or `orElseThrow(() -> new ElementNotFoundException(...))` with a meaningful message.\n\nI don't use `Optional` for fields, method parameters or collections. It isn't `Serializable`, it adds an allocation, and an empty list is the right \"no results\" value. I also never return `null` from a method declared to return `Optional`.",
+   "explanation": "Key API points:\n- `orElse(x)` always evaluates `x`, even when a value is present.\n- `orElseGet(supplier)` is lazy, so use it when the default is expensive, such as creating a driver or calling an API.\n- `orElseThrow()` (Java 10+) is the readable replacement for `get()`.\n- `Optional.ofNullable(v)` wraps a possibly-null value; `Optional.of(null)` throws NPE.\n- `or(...)` (Java 9) supplies an alternative Optional; `stream()` (Java 9) turns it into a 0/1-element stream.\n\nAnti-patterns: `Optional` parameters (just overload the method), `Optional<List<T>>` (return an empty list), `Optional` fields in DTOs that Jackson serializes, and calling `get()` without checking.\n\nIn test frameworks it reads well for optional UI elements such as cookie banners or popups: `findOptional(COOKIE_BANNER).ifPresent(b -> b.findElement(ACCEPT).click());`",
+   "solution_code": "import java.util.Map;\nimport java.util.Optional;\n\npublic class OptionalDemo {\n    static Map<String, String> config = Map.of(\"browser\", \"chrome\");\n\n    static Optional<String> get(String key) { return Optional.ofNullable(config.get(key)); }\n\n    static String expensiveDefault() { System.out.println(\"  (expensiveDefault() called)\"); return \"firefox\"; }\n\n    public static void main(String[] args) {\n        // orElse evaluates its argument EVEN WHEN a value is present\n        System.out.println(\"orElse     -> \" + get(\"browser\").orElse(expensiveDefault()));\n        // orElseGet is lazy: supplier runs only when empty\n        System.out.println(\"orElseGet  -> \" + get(\"browser\").orElseGet(OptionalDemo::expensiveDefault));\n        // map/filter chain instead of isPresent()+get()\n        int timeout = get(\"timeout\").map(Integer::parseInt).filter(t -> t > 0).orElse(30);\n        System.out.println(\"timeout    -> \" + timeout);\n        try {\n            get(\"gridUrl\").orElseThrow(() -> new IllegalStateException(\"gridUrl missing in config\"));\n        } catch (IllegalStateException e) {\n            System.out.println(\"orElseThrow-> \" + e.getMessage());\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "OptionalDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-01:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Concurrency: thread-unsafe SimpleDateFormat",
+   "section": "java",
+   "topic_tags": [
+    "Concurrency"
+   ],
+   "question": "After you enabled `parallel=\"methods\"` with 8 threads, about 2% of your tests started failing with odd dates like year 20261 or a `NumberFormatException` in a date-parsing helper. The helper is `private static final SimpleDateFormat SDF = new SimpleDateFormat(\"dd-MM-yyyy\");`. Explain the root cause and how you'd fix it.",
+   "interview_answer": "`SimpleDateFormat` isn't thread-safe. It keeps the parse state in an internal `Calendar` field, so when 8 threads share one static instance they overwrite each other's intermediate state and produce corrupted dates or exceptions. It only shows up under parallel load, which is why it looks flaky.\n\nThe best fix is to move to `java.time` and use `DateTimeFormatter.ofPattern(\"dd-MM-yyyy\")` with `LocalDate.parse`. `DateTimeFormatter` is immutable and thread-safe, so one static instance is fine. If legacy code needs `Date`, the alternatives are a `ThreadLocal<SimpleDateFormat>` (remembering `remove()` in thread pools) or creating a new instance per call. I'd also add a concurrency unit test that parses dates from 16 threads to prove the fix.",
+   "explanation": "Why it fails: `SimpleDateFormat.parse` calls `calendar.clear()` and then sets fields one by one. Another thread can interleave between those steps. This is a classic shared mutable state problem: the field is `static final`, but `final` only protects the reference, not the object's internal state.\n\nHow to find this kind of bug: failures appear only with `parallel` on, don't reproduce in single-thread runs, and the stack trace points into `SimpleDateFormat` or `DecimalFormat` (also not thread-safe).\n\nFix options, in order of preference:\n1. `java.time` (`LocalDate`, `LocalDateTime`, `ZonedDateTime`) with `DateTimeFormatter`. Immutable, thread-safe, clearer API, and the right choice since Java 8.\n2. `ThreadLocal.withInitial(() -> new SimpleDateFormat(...))`. Watch for leaks in long-lived pools; call `remove()` in `@AfterMethod` or a listener.\n3. `synchronized` around the formatter. It works but serializes threads.\n\nLead-level angle: grep the framework for other shared mutable statics such as `static WebDriver`, `static Map` used as a cache, or a `static Random` with a seed. These are the usual parallel-execution suspects.",
+   "solution_code": "import java.time.LocalDate;\nimport java.time.format.DateTimeFormatter;\nimport java.util.concurrent.*;\n\npublic class DateFormatDemo {\n    // Immutable + thread-safe: one shared instance is fine\n    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern(\"dd-MM-yyyy\");\n\n    public static void main(String[] args) throws Exception {\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        String[] inputs = {\"01-01-2026\", \"15-08-2025\", \"31-12-2024\", \"29-02-2024\"};\n        ConcurrentLinkedQueue<String> problems = new ConcurrentLinkedQueue<>();\n        for (int i = 0; i < 2000; i++) {\n            String in = inputs[i % inputs.length];\n            pool.submit(() -> {\n                LocalDate d = LocalDate.parse(in, FMT);           // parse\n                if (!FMT.format(d).equals(in)) problems.add(in);   // round-trip must match\n            });\n        }\n        pool.shutdown();\n        pool.awaitTermination(20, TimeUnit.SECONDS);\n        System.out.println(\"2000 parallel parses with DateTimeFormatter, corrupted results: \" + problems.size());\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "DateFormatDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-01:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Collections: Arrays.asList vs List.of",
+   "section": "java",
+   "topic_tags": [
+    "Collections"
+   ],
+   "question": "What does each line print or throw, and why?\n\n```\nList<String> a = Arrays.asList(\"x\", \"y\");\na.set(0, \"z\");          // line 1\na.add(\"w\");             // line 2\nList<String> b = List.of(\"x\", \"y\");\nb.set(0, \"z\");          // line 3\nList.of(\"x\", null);     // line 4\nb.contains(null);       // line 5\n```",
+   "interview_answer": "- Line 1 works. `Arrays.asList` returns a fixed-size list backed by the array, so `set` is allowed and writes through to the array.\n- Line 2 throws `UnsupportedOperationException`, because you can't change the size.\n- Line 3 throws `UnsupportedOperationException`, because `List.of` is fully unmodifiable.\n- Line 4 throws `NullPointerException`, because `List.of` rejects null elements.\n- Line 5 also throws `NullPointerException`, because the immutable collections from `List.of` throw on `contains(null)`.\n\nSo: `Arrays.asList` is fixed-size but mutable and allows nulls; `List.of` is immutable and null-hostile. If I need a mutable copy, I use `new ArrayList<>(...)`.",
+   "explanation": "Three kinds of \"read-only\" list in Java:\n1. `Arrays.asList(arr)`: a view over the array. `set` writes through to the array and vice versa. `add` and `remove` throw. Nulls are allowed.\n2. `List.of(...)` / `List.copyOf(...)` (Java 9/10): truly immutable. All mutators throw UOE. Nulls are rejected at creation, and even `contains(null)` and `indexOf(null)` throw NPE.\n3. `Collections.unmodifiableList(list)`: a read-only view. Mutators throw, but changes to the underlying list are still visible through it.\n\nAlso tricky: `Arrays.asList(new int[]{1,2})` gives a `List<int[]>` with one element, because primitives aren't autoboxed for varargs of a generic type.\n\nIn test code this bites when a data provider returns `Arrays.asList(...)` and a test later tries to add to it, or when a stream ends in `.toList()` (Java 16+), which returns an unmodifiable list, unlike `Collectors.toList()`.",
+   "solution_code": "import java.util.*;\n\npublic class ListGotchas {\n    static void attempt(String label, Runnable r) {\n        try { r.run(); System.out.println(label + \" -> ok\"); }\n        catch (Exception e) { System.out.println(label + \" -> \" + e.getClass().getSimpleName()); }\n    }\n    public static void main(String[] args) {\n        String[] arr = {\"x\", \"y\"};\n        List<String> a = Arrays.asList(arr);\n        attempt(\"line 1 a.set(0,\\\"z\\\")\", () -> a.set(0, \"z\"));\n        System.out.println(\"   array now: \" + Arrays.toString(arr) + \"  (write-through)\");\n        attempt(\"line 2 a.add(\\\"w\\\")\", () -> a.add(\"w\"));\n        List<String> b = List.of(\"x\", \"y\");\n        attempt(\"line 3 b.set(0,\\\"z\\\")\", () -> b.set(0, \"z\"));\n        attempt(\"line 4 List.of(\\\"x\\\", null)\", () -> List.of(\"x\", null));\n        attempt(\"line 5 b.contains(null)\", () -> b.contains(null));\n        System.out.println(\"Arrays.asList(new int[]{1,2}).size() = \" + Arrays.asList(new int[]{1, 2}).size());\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "ListGotchas"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  }
+ ]
+}

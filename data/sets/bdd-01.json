@@ -1,0 +1,125 @@
+{
+ "set_id": "bdd-01",
+ "kind": "topic",
+ "topic": "bdd",
+ "topic_name": "BDD & Cucumber",
+ "day": 1,
+ "title": "BDD & Cucumber - Day 1: Gherkin fundamentals",
+ "label": "BDD & Cucumber · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "A Cucumber suite nobody trusts",
+  "BDD vs Cucumber",
+  "Background vs hooks vs Given",
+  "Writing good scenarios"
+ ],
+ "pdf": "pdf/sets/bdd-01.pdf",
+ "data": "data/sets/bdd-01.json",
+ "questions": [
+  {
+   "key": "bdd-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "BDD vs Cucumber",
+   "section": "bdd",
+   "topic_tags": [
+    "BDD vs Cucumber"
+   ],
+   "question": "Is BDD the same as using Cucumber? Explain what BDD actually is, and the role Gherkin and Cucumber play.",
+   "interview_answer": "No. BDD is a collaboration practice: business, developers and testers (the \"three amigos\") discuss concrete examples of behaviour before development, to build shared understanding. The examples become acceptance criteria.\n\nGherkin (Given/When/Then) is a structured language to write those examples readably. Cucumber is a tool that executes Gherkin by binding the steps to code.\n\nYou can do BDD without Cucumber (examples in Jira stories, tested with plain JUnit), and plenty of teams use Cucumber without BDD: QA writes feature files alone after development, which just adds a translation layer and maintenance cost. The value comes from the conversations (discovery), then formulation, then automation, in that order.",
+   "explanation": "The three practices of BDD (Cucumber's own framing): Discovery (example mapping workshops), Formulation (writing scenarios in business language), and Automation (step definitions).\n\nExample Mapping: rules (blue cards), examples (green), questions (red) and the story (yellow). It's a 25-minute session per story that surfaces gaps early.\n\nLead perspective: if business stakeholders never read the feature files, question whether Gherkin earns its overhead. Living documentation should actually be read.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Writing good scenarios: declarative vs imperative",
+   "section": "bdd",
+   "topic_tags": [
+    "Writing good scenarios"
+   ],
+   "question": "Rewrite this imperative scenario declaratively and explain why it's better:\n```\nGiven I open \"https://shop.test/login\"\nAnd I type \"meera@test.com\" into \"#email\"\nAnd I type \"Secret1!\" into \"#password\"\nAnd I click \"#login-btn\"\nWhen I click \"Add to cart\" on \"Wireless Mouse\"\nThen I should see \"1\" in \".cart-count\"\n```",
+   "interview_answer": "Declarative version:\n```\nGiven Meera is a logged-in customer\nWhen she adds a \"Wireless Mouse\" to her cart\nThen her cart should contain 1 item\n```\nIt's better because it describes behaviour in business language rather than UI mechanics. It survives UI changes, since the selectors and URLs live in step definitions or page objects. It reads as documentation. It's shorter, so intent is obvious. The steps are reusable across scenarios. Business people can review it.\n\nImplementation details (UI vs API login, the selectors) belong in the glue code. The \"logged in\" step may even log in via the API for speed.",
+   "explanation": "Guidelines:\n- One behaviour per scenario.\n- Given = context (state, not actions where avoidable); When = a single action or event; Then = an observable outcome.\n- Use personas (\"Meera, a premium member\") to carry context implicitly.\n- Avoid conjunction steps (\"When I log in and add an item and checkout\").\n- Avoid incidental details that don't affect the outcome.\n\nSmells: CSS selectors or URLs in feature files, steps like \"I wait 5 seconds\", scenarios over about 10 steps, Then steps that check UI implementation (\"the button is blue\") rather than behaviour.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "A Cucumber suite nobody trusts",
+   "section": "bdd",
+   "topic_tags": [
+    "A Cucumber suite nobody trusts"
+   ],
+   "question": "You inherit 1,800 Cucumber scenarios with 4,000 step definitions, many near-duplicates (\"I click login\", \"I click on login\", \"user clicks login button\"). The runs take 5 hours, and the BAs stopped reading the features a year ago. What's your recovery plan?",
+   "interview_answer": "1. Assess: usage analysis of the step definitions (unused, duplicate regexes), the scenario run times, and the flake rate, plus a map of the features against business capabilities.\n2. Decide the purpose: if business collaboration is truly dead, consider keeping Gherkin only for key acceptance flows and moving the rest to plain Java tests (which are cheaper to maintain).\n3. Consolidate the step library: a canonical, declarative step vocabulary per domain, with Cucumber Expressions and parameter types instead of regex variants. Deprecate duplicates with an IDE-assisted refactor, and lint (gherkin-lint) to enforce style.\n4. Restructure the glue: step definitions stay thin and delegate to domain actions or page objects. Share state via dependency injection (PicoContainer), not statics.\n5. Speed: API-based Givens, parallel execution (cucumber-junit-platform or the TestNG runner with parallel scenarios), and push lower-level checks down the pyramid.\n6. Re-engage the business: run example-mapping sessions for new stories, review features in sprint reviews, and publish living documentation (Cucumber reports or Serenity).\n7. Track scenario count by tier, duration, flakiness and step reuse ratio.",
+   "explanation": "Quick win metrics: deleting unused steps (often 20–30%) and merging duplicates noticeably improves the onboarding experience.\n\nTools: Cucumber's `--dry-run` finds undefined or unused steps, IDE plugins navigate the steps, and the gherkin-lint and Cuke Sniffer style tools catch smells.\n\nA lead's honesty is valued in interviews: saying \"Cucumber isn't always the right tool\" is fine if you back it with criteria.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Background vs hooks vs Given",
+   "section": "bdd",
+   "topic_tags": [
+    "Background vs hooks vs Given"
+   ],
+   "question": "When should setup go into a Gherkin `Background`, a `@Before` hook, or explicit Given steps? What's the classic misuse?",
+   "interview_answer": "- `Background` runs before each scenario in that feature file, and is visible to readers. Use it for business-relevant context common to all scenarios: \"Given Meera has a premium account\".\n- `@Before` hooks are invisible technical setup: start the browser, reset the data, set up an API client, tag-specific setup (`@Before(\"@db\")`).\n- Explicit Given steps describe the context that's specific to one scenario and matters for understanding it.\n\nClassic misuses:\n1. Putting business-relevant setup in hooks, so readers can't see why the outcome happens.\n2. Long Backgrounds with technical steps (open the browser, navigate to the URL).\n3. A Background that doesn't apply to all scenarios. Split the feature instead.",
+   "explanation": "Background limits: keep it to about 4 lines. If scenarios need different contexts, they probably belong in different features or rules.\n\nThe Gherkin 6+ `Rule` keyword groups scenarios under a business rule, and each Rule can have its own Background.\n\nHook ordering: `@Before(order = 10)` (lower runs first for Before, higher runs first for After). Conditional hooks use tag expressions: `@Before(\"@ui and not @mobile\")`.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "jenkins-05",
+ "kind": "topic",
+ "topic": "jenkins",
+ "topic_name": "Jenkins & CI/CD",
+ "day": 5,
+ "title": "Jenkins & CI/CD - Day 5: Containers and infrastructure",
+ "label": "Jenkins & CI/CD · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Ephemeral environments per PR",
+  "Running tests in Docker agents",
+  "Selenium Grid in CI",
+  "Workspace collisions on shared agents"
+ ],
+ "pdf": "pdf/sets/jenkins-05.pdf",
+ "data": "data/sets/jenkins-05.json",
+ "questions": [
+  {
+   "key": "jenkins-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Running tests in Docker agents",
+   "section": "jenkins",
+   "topic_tags": [
+    "Running tests in Docker agents"
+   ],
+   "question": "Why run test builds inside Docker containers in Jenkins, and how do you specify that in a declarative pipeline?",
+   "interview_answer": "Benefits: a consistent, versioned toolchain (JDK 17, Maven 3.9, a specific Chrome version) regardless of the host; clean environments per build (no leftovers); easy upgrades (change the image tag); parity between local and CI.\n\nSyntax: `agent { docker { image 'maven:3.9-eclipse-temurin-17'; args '-v $HOME/.m2:/root/.m2' } }` (cache mount), or `agent { dockerfile true }` to build from the repo's Dockerfile. For browsers: either use a separate Selenium Grid (preferred) or images with the browsers installed (selenium/standalone-chrome as a sidecar).\n\nOn Kubernetes: the `kubernetes` agent with a pod template containing a Maven container and a selenium-chrome sidecar container sharing localhost.",
+   "explanation": "Shared memory for Chrome: Docker's default /dev/shm (64 MB) crashes Chrome. Use `--shm-size=2g`, or Chrome's `--disable-dev-shm-usage` flag.\n\nImage security: pin the image digests, scan them, use internal registries.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Selenium Grid in CI",
+   "section": "jenkins",
+   "topic_tags": [
+    "Selenium Grid in CI"
+   ],
+   "question": "How do you provide browsers for parallel UI tests in Jenkins at scale? Compare the options.",
+   "interview_answer": "1. Selenium Grid 4 on Docker or Kubernetes (hub plus nodes, or the fully distributed router, distributor and session map); autoscaling with KEDA based on the session queue; video recording with the node video containers. Full control, data stays internal; needs maintenance.\n2. Cloud grids (BrowserStack, Sauce Labs, LambdaTest): many browser, OS and real-device combinations, no infrastructure maintenance, video and logs included; cost per parallel slot, data leaves the network (tunnels for internal apps), network latency.\n3. Docker browsers per build (a selenium-standalone sidecar): simple, isolated, but limited parallelism per agent.\n4. Testcontainers (BrowserWebDriverContainer): browsers started from the test code, with VNC recording; great for developers and CI parity.\n\nA common mix: an internal Kubernetes grid for Chrome and Firefox volume, plus a cloud for Safari, real mobile devices and the long tail.",
+   "explanation": "Grid 4 features: GraphQL status endpoint, observability (OpenTelemetry tracing), relaxed checks, and the dynamic grid (Docker node spinning up containers per session).\n\nCapacity planning: concurrent sessions = shards × threads. Monitor the queue time; tests time out if sessions wait too long.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Ephemeral environments per PR",
+   "section": "jenkins",
+   "topic_tags": [
+    "Ephemeral environments per PR"
+   ],
+   "question": "The team wants every PR to get its own environment where the API and UI tests run, then gets torn down. How would you implement this with Jenkins?",
+   "interview_answer": "1. Containerised app: each service has a Docker image built in the PR pipeline and tagged with the PR number or commit SHA.\n2. Environment provisioning: a Helm chart or Kustomize deploying the app's services into a Kubernetes namespace `pr-1234` (with a database container seeded with test data, and dependencies stubbed with WireMock for external services), exposed through an ingress at `pr-1234.qa.company.com`.\n3. Jenkins pipeline: build the images, then `helm upgrade --install` into the namespace, wait for readiness (health checks), run the smoke, API and UI tests against the PR URL, publish the results to the PR, and tear down in `post { cleanup }` (or a TTL-based janitor for leaked namespaces).\n4. Data: seed scripts plus per-test data creation.\n5. Cost control: resource quotas, auto-deletion after merge or close, and limits on concurrent environments.",
+   "explanation": "Alternatives: Docker Compose on the agent for smaller apps; Testcontainers-based component tests (no shared environment needed); platforms like Argo CD ApplicationSets for PR previews.\n\nBenefits: no shared-environment collisions, testing before merge, and faster feedback.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Workspace collisions on shared agents",
+   "section": "jenkins",
+   "topic_tags": [
+    "Workspace collisions on shared agents"
+   ],
+   "question": "Two builds of the same job run concurrently on one agent, and tests fail strangely: files overwritten, wrong reports published. Why, and how do you prevent it?",
+   "interview_answer": "Jenkins normally gives concurrent builds of the same job separate workspaces (suffix `@2`). Collisions happen when:\n- The pipeline uses a custom fixed workspace (`ws('/tmp/tests')`) or `customWorkspace`.\n- Tests write to absolute shared paths (`/tmp/screenshots`, a shared download folder, a fixed browser profile directory).\n- Tests use fixed ports (a local mock server on 8080).\n- They share the Maven local repository writes concurrently (generally fine, but snapshot installs can conflict).\n\nPrevention: don't use fixed custom workspaces for concurrent jobs; write all outputs relative to the workspace; use random free ports (or Testcontainers); use per-build temp directories; use `disableConcurrentBuilds()` if the job truly can't run concurrently; use ephemeral container agents.",
+   "explanation": "`options { disableConcurrentBuilds(abortPrevious: true) }` aborts older builds of the same branch when a new commit arrives, which saves capacity on PR pipelines.\n\n`lock('qa-env')` (the Lockable Resources plugin) serialises jobs that share an external resource, like one QA database.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

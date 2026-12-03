@@ -1,0 +1,125 @@
+{
+ "set_id": "manual-04",
+ "kind": "topic",
+ "topic": "manual",
+ "topic_name": "Manual Testing",
+ "day": 4,
+ "title": "Manual Testing - Day 4: Test planning and strategy",
+ "label": "Manual Testing · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Entry/exit criteria and test metrics",
+  "Pesticide paradox and defect clustering",
+  "Shift-left in an agile team",
+  "Test plan vs test strategy"
+ ],
+ "pdf": "pdf/sets/manual-04.pdf",
+ "data": "data/sets/manual-04.json",
+ "questions": [
+  {
+   "key": "manual-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Test plan vs test strategy",
+   "section": "manual",
+   "topic_tags": [
+    "Test plan vs test strategy"
+   ],
+   "question": "What's the difference between a test strategy and a test plan? What sections do you include in a test plan for a release?",
+   "interview_answer": "A test strategy is the high-level, longer-lived approach, at organisation or programme level: test levels and types, automation approach, tools, environments, defect management, entry and exit philosophy, roles and metrics.\n\nA test plan applies it to a specific project or release: scope and out-of-scope, the features to test, approach per feature, entry and exit criteria, schedule and milestones, resources and responsibilities, environments and test data, risks and mitigations, deliverables, and reporting cadence.\n\nAgile teams often keep the plan lightweight: a one-page plan per release plus a risk map, rather than a 40-page IEEE 829 document.",
+   "explanation": "IEEE 829 / ISO 29119-3 define formal templates. Know they exist, but tailor them.\n\nExit criteria examples: no open blockers or criticals; majors with an agreed workaround and PO sign-off; the critical-path tests passed; the performance SLAs met; security scan findings triaged.\n\nA living plan: update it when the scope changes, and track changes through version history in Confluence.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Entry/exit criteria and test metrics",
+   "section": "manual",
+   "topic_tags": [
+    "Entry/exit criteria and test metrics"
+   ],
+   "question": "Which test metrics do you report to stakeholders during a release, and which metrics do you avoid?",
+   "interview_answer": "Report:\n- Execution progress against plan, by risk priority (not just counts).\n- Defects by severity and status, with ageing and the open critical trend.\n- The defect find vs fix rate (is it converging?).\n- Requirement or risk coverage.\n- Blocked tests and their reasons (environment, data).\n- For automation: pass rate, flakiness and duration.\n- After release: defect leakage, and production incidents.\n\nAvoid or contextualise:\n- Raw test case counts (\"we executed 2,000 tests\") and bugs per tester, which incentivise bad behaviour (splitting bugs, trivial tests).\n- 100% pass rates without coverage context.\n- Lines-of-code coverage as a proxy for quality.",
+   "explanation": "Present a narrative with the data: \"Payments area green; search has 2 open majors with fixes due Thursday; risk: the performance environment isn't available until Friday.\"\n\nGoodhart's law: when a measure becomes a target, it ceases to be a good measure. Mention it when explaining why you avoid per-person metrics.\n\nDashboards: Jira filters plus Xray or Zephyr reports, or Grafana combining CI and Jira data.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Shift-left in an agile team",
+   "section": "manual",
+   "topic_tags": [
+    "Shift-left in an agile team"
+   ],
+   "question": "Testing in your team happens in the last 3 days of each 2-week sprint, causing carry-over and rushed releases. How do you shift testing left?",
+   "interview_answer": "1. QA joins refinement: three amigos per story, with acceptance criteria made concrete as examples. Testability is discussed upfront (test hooks, data needs, feature flags).\n2. Smaller stories, so that work reaches \"testable\" earlier, within days rather than at sprint end. Limit the work in progress.\n3. Developers write unit and API tests as part of the definition of done; QA pairs on test design. Builds deploy automatically to the test environment on merge.\n4. Test incrementally: test each story as soon as it's ready, using feature branches or ephemeral environments; desk checks (a quick demo of the story on the developer's machine before merging).\n5. Automate in the sprint: the automation for each story is done in the same sprint (no automation backlog debt).\n6. Measure the improvement: carry-over rate, cycle time, and bugs found late vs early.",
+   "explanation": "Shift-right complements it: production monitoring, feature flags, canaries and A/B testing feedback.\n\nCultural point: quality is a team responsibility, and testers become quality coaches.\n\nTypical blockers: environment availability (ephemeral environments fix it), and developers not seeing testing as their job (address through the definition of done and leadership support).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Pesticide paradox and defect clustering",
+   "section": "manual",
+   "topic_tags": [
+    "Pesticide paradox and defect clustering"
+   ],
+   "question": "Explain the \"pesticide paradox\" and \"defect clustering\". How do they influence the way you maintain a regression suite?",
+   "interview_answer": "The pesticide paradox: running the same tests repeatedly stops finding new defects, like pests becoming immune. The suite needs regular review: add new tests for new risks and escaped defects, vary the data (randomised or property-based inputs), rotate exploratory charters, and retire tests that never fail and cover low-risk areas.\n\nDefect clustering (Pareto): a small number of modules contain most of the defects. Use the defect history to focus effort: deeper regression, exploration and code review attention on the clusters, with a periodic re-evaluation, since the clusters move as code changes.\n\nFor suite maintenance: quarterly reviews using defect, coverage and change data; tests tagged by risk; a fresh-data strategy.",
+   "explanation": "These are two of ISTQB's seven testing principles. The others: testing shows the presence of defects; exhaustive testing is impossible; early testing saves time and money; testing is context dependent; the absence-of-errors fallacy.\n\nData-driven suite pruning: tests that haven't failed in 12 months and cover low-risk, unchanged code are candidates for demotion to nightly or deletion. Discuss it with the stakeholders first.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "ai-04",
+ "kind": "topic",
+ "topic": "ai",
+ "topic_name": "AI in Automation Testing",
+ "day": 4,
+ "title": "AI in Automation Testing - Day 4: AI in the pipeline",
+ "label": "AI in Automation Testing · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "AI-powered test impact analysis",
+  "Can AI replace testers?",
+  "Failure triage with AI",
+  "Generating test data with AI"
+ ],
+ "pdf": "pdf/sets/ai-04.pdf",
+ "data": "data/sets/ai-04.json",
+ "questions": [
+  {
+   "key": "ai-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "AI-powered test impact analysis",
+   "section": "ai",
+   "topic_tags": [
+    "AI-powered test impact analysis"
+   ],
+   "question": "What's test impact analysis (TIA), and how can ML improve test selection in CI?",
+   "interview_answer": "TIA selects the subset of tests relevant to a code change, instead of running everything on each PR.\n\nThe classic approach maps tests to the code they execute (coverage per test), then picks the tests touching the changed files or methods.\n\nML-based predictive test selection (Meta's and Google's research; tools like Launchable, Develocity Predictive Test Selection) learns from history which tests tend to fail for which kinds of changes (file paths, authors, change size, past failures), then ranks the tests by failure probability, running the most likely failing ones first, or only a confidence-bounded subset.\n\nBenefits: faster PR feedback (for example a 60–80% time reduction) with a small risk of missing failures, so the full suite still runs nightly or before release as a safety net.",
+   "explanation": "Metrics: the recall of failing tests (what percentage of failures are still caught by the subset), and the time saved.\n\nPrerequisites: a good history of test results with commit metadata, and stable tests (flaky noise corrupts the training data).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Generating test data with AI",
+   "section": "ai",
+   "topic_tags": [
+    "Generating test data with AI"
+   ],
+   "question": "How can generative AI help with test data, and what are the risks?",
+   "interview_answer": "Help:\n- Realistic synthetic data: Indian names and addresses with valid PIN codes, product descriptions, multilingual reviews (Hindi, Tamil, Hinglish), edge-case strings (emoji, RTL text, long names).\n- Generating data that satisfies complex constraints from a schema description.\n- Creating varied conversational inputs for chatbot testing.\n- Anonymising or masking production-like datasets while keeping the distributions.\n\nRisks:\n- Privacy: never feed real customer personal data to external LLMs without approval (DPDP Act and company policy).\n- Hallucinated invalid data: wrong PAN or GST formats or checksums. Validate it with code.\n- Bias, and a lack of true edge cases (models tend toward \"typical\" data).\n- Reproducibility: store the generated datasets as versioned fixtures rather than regenerating them each run.\n- Cost.",
+   "explanation": "A good pattern is to combine an LLM for variety with deterministic generators (Datafaker) and validators for format correctness. For example, GSTIN has a checksum character, so validate it algorithmically.\n\nUse seeded deterministic generation for regression; LLM-generated corpora for exploratory and robustness testing.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Failure triage with AI",
+   "section": "ai",
+   "topic_tags": [
+    "Failure triage with AI"
+   ],
+   "question": "Your nightly run has about 150 failures across 3,000 tests, and the triage takes two engineers half a day. Design an AI-assisted triage system.",
+   "interview_answer": "1. Collect structured failure data: the test name, exception type, message, stack trace, step logs, screenshots, console and network errors, environment, build and commit info, and the history of that test.\n2. Cluster the failures: normalise the messages (strip the ids and timestamps), group by signature (exception plus top stack frames), and add embedding-based clustering for semantically similar messages. 150 failures often collapse into 5–10 root causes.\n3. Classify each cluster with rules plus an LLM: product bug, test bug, environment or infrastructure, data issue, flaky. The prompt has the logs plus the recent commits plus historical labels (few-shot examples from past triage decisions).\n4. Suggest actions: link to existing Jira issues (similarity search), draft new bug reports with the evidence, auto-rerun the suspected flakes, notify the owners (CODEOWNERS).\n5. Human in the loop: engineers confirm or correct the labels; the corrections feed back into the examples.\n6. Measure the triage time, classification accuracy and the duplicate bug rate.",
+   "explanation": "Start simple: signature-based clustering alone often gives most of the value, and the LLM summarisation adds readable explanations.\n\nAllure categories plus history already provide basic classification. Mention building on existing tools.\n\nPrivacy: logs can contain tokens and personal data, so redact them before sending to an LLM.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Can AI replace testers?",
+   "section": "ai",
+   "topic_tags": [
+    "Can AI replace testers?"
+   ],
+   "question": "An executive asks: \"With AI, do we still need testers?\" How do you answer?",
+   "interview_answer": "AI changes the work, but doesn't remove the need for quality expertise:\n1. AI automates the repetitive parts (boilerplate code, test case drafts, data generation, triage), which raises productivity.\n2. Someone must still define what \"correct\" means (the oracle), assess risk, design meaningful tests, understand users and the business, review AI output (which can be confidently wrong), and make release decisions. Those are judgement tasks.\n3. AI features themselves need new kinds of testing: evaluation datasets, safety, red teaming, bias, monitoring.\n4. Accountability: regulators and customers hold companies responsible, not tools.\n\nSo the role evolves toward quality engineering and AI-augmented testing: fewer people doing manual repetition, more doing strategy, automation architecture, evaluation and risk. I'd invest in upskilling the team rather than cutting it.",
+   "explanation": "Support with examples: hallucinated test cases (wrong business rules), self-healing masking regressions, AI-generated code with subtle bugs.\n\nThe EU AI Act and other regulations increase the need for documented testing of AI systems (risk management, robustness and accuracy evaluation).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

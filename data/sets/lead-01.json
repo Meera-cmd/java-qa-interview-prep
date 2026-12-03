@@ -1,0 +1,125 @@
+{
+ "set_id": "lead-01",
+ "kind": "topic",
+ "topic": "lead",
+ "topic_name": "Lead-level Scenarios",
+ "day": 1,
+ "title": "Lead-level Scenarios - Day 1: Strategy and ownership",
+ "label": "Lead-level Scenarios · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Automation team vs embedded testers",
+  "Building a test automation strategy",
+  "Saying no to a director",
+  "Your first 90 days as QA lead"
+ ],
+ "pdf": "pdf/sets/lead-01.pdf",
+ "data": "data/sets/lead-01.json",
+ "questions": [
+  {
+   "key": "lead-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Your first 90 days as QA lead",
+   "section": "lead",
+   "topic_tags": [
+    "Your first 90 days as QA lead"
+   ],
+   "question": "You join a company as Lead Automation Tester for a 25-engineer product group. What do you do in your first 90 days?",
+   "interview_answer": "- Days 1–30, listen and learn: meet the engineering managers, POs, developers and testers one-on-one; understand the product, architecture, release process, current test assets, CI/CD, defect data and pain points. Shadow a release.\n- Days 31–60, diagnose and quick wins: an assessment report (test pyramid shape, automation health, flakiness, coverage of the critical flows, environment and data issues, skills gaps). Deliver 2–3 visible quick wins, such as stabilising the smoke suite, adding failure screenshots and Slack notifications, or fixing the flakiest 10 tests.\n- Days 61–90, strategy and roadmap: agree a quality strategy and a 2–3 quarter roadmap with measurable goals (for example regression from 2 days to 2 hours, flakiness below 2%, leakage down 30%), the team structure and responsibilities, and the standards (coding guidelines, review process). Start the execution and the regular reporting.",
+   "explanation": "Key principle: earn trust before changing things. Quick wins buy credibility for larger changes.\n\nArtefacts: a stakeholder map, the assessment document, the roadmap, a metrics dashboard.\n\nInterview tip: mention a real example from your experience, with numbers.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Building a test automation strategy",
+   "section": "lead",
+   "topic_tags": [
+    "Building a test automation strategy"
+   ],
+   "question": "Leadership asks for a test automation strategy document for a product with a web app, mobile apps and 15 microservices. What does it contain?",
+   "interview_answer": "1. Goals tied to business outcomes: release frequency, lead time, defect leakage, confidence.\n2. Scope and the test pyramid per component: unit (developers), component and API with contract tests (Pact), integration, a thin UI end-to-end layer (web and mobile), and non-functional (performance, security, accessibility).\n3. What to automate (criteria: stable, repeatable, high-risk, high-frequency) and what not to (one-off, highly visual, rapidly changing UI).\n4. The tool and framework choices with rationale: Java, Selenium or Playwright, Appium, RestAssured, TestNG or JUnit 5, Cucumber where business-facing, Allure, Docker or Kubernetes grid.\n5. Environments and test data strategy.\n6. CI/CD integration: which suites run where (PR, merge, nightly, pre-release), the quality gates.\n7. Ownership and process: developers own unit and component tests, QA owns the framework and end-to-end; definition of done; code reviews.\n8. Reporting and metrics.\n9. Roadmap and staffing.\n10. Risks and maintenance approach (flakiness policy, deprecation).",
+   "explanation": "Keep it short and actionable (5–10 pages plus diagrams). Revisit it quarterly.\n\nBe explicit about the anti-pattern you're avoiding: the \"ice cream cone\" (mostly UI tests).\n\nStakeholder alignment: review the draft with the engineering managers and architects before publishing, so ownership is shared.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Automation team vs embedded testers",
+   "section": "lead",
+   "topic_tags": [
+    "Automation team vs embedded testers"
+   ],
+   "question": "Your org has a separate automation team writing scripts after features ship, while manual testers sit in the scrum teams. Automation is always 2 sprints behind. How would you restructure?",
+   "interview_answer": "Move to embedded quality engineers with a central enablement function:\n1. Each scrum team gets an SDET or QA engineer who automates within the sprint as part of the definition of done, together with the developers (shared ownership; developers contribute API and UI tests).\n2. A small central \"quality platform\" team (2–3 people) owns the framework core, CI integration, the grid and infrastructure, reporting, standards and coaching. They're not a ticket queue.\n3. Upskill the manual testers through a structured programme (Java basics, then API automation, then UI), pairing and mentoring, with clear career paths.\n4. Transition gradually: start with 2 pilot teams, measure the automation lag and escaped defects, then roll out. Clear the backlog of old automation by risk priority, not chronologically.",
+   "explanation": "Conway's law: test ownership follows the org structure. Separate automation teams produce disconnected suites.\n\nMetrics: the percentage of stories automated within the sprint, the automation backlog size, cycle time.\n\nRisks: inconsistent quality across teams (address with guilds or chapters, code review standards and the shared framework), and loss of deep framework expertise (keep the platform team).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Saying no to a director",
+   "section": "lead",
+   "topic_tags": [
+    "Saying no to a director"
+   ],
+   "question": "A director demands \"100% automation of all test cases by end of quarter\" for a status report. You know this would be wasteful and impossible. How do you handle it?",
+   "interview_answer": "I wouldn't flatly refuse. I'd reframe the goal around the director's real objective (probably faster, safer releases, or a commitment made upwards):\n1. Ask what outcome they need and why this quarter.\n2. Show the data: the current test inventory by risk and type; some cases aren't automatable or worthwhile (exploratory, usability, one-time); the cost and timeline estimate for 100%.\n3. Propose an alternative, measurable target: automate 100% of the critical regression flows (for example 320 prioritised cases), cut the regression time from 3 days to 4 hours, and report the coverage of business-critical journeys.\n4. Offer a dashboard so they have a good story to report upwards.\nAgree in writing, and follow up with progress updates.",
+   "explanation": "Principle: managing up means understanding the stakeholder's incentives, offering options with trade-offs, and protecting the team from wasteful targets while delivering visible value.\n\nThe \"100% automation\" myth: an automation percentage is a vanity metric. Business-risk coverage and feedback speed are the meaningful measures.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

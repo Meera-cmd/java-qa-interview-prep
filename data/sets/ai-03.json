@@ -1,0 +1,127 @@
+{
+ "set_id": "ai-03",
+ "kind": "topic",
+ "topic": "ai",
+ "topic_name": "AI in Automation Testing",
+ "day": 3,
+ "title": "AI in Automation Testing - Day 3: Assertions for non-deterministic output",
+ "label": "AI in Automation Testing · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "AI agent that explores the app",
+  "Flaky AI evaluations in CI",
+  "Pure-Java core",
+  "Visual AI testing"
+ ],
+ "pdf": "pdf/sets/ai-03.pdf",
+ "data": "data/sets/ai-03.json",
+ "questions": [
+  {
+   "key": "ai-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Visual AI testing",
+   "section": "ai",
+   "topic_tags": [
+    "Visual AI testing"
+   ],
+   "question": "What's visual AI testing, and how does it differ from pixel-by-pixel screenshot comparison?",
+   "interview_answer": "Pixel comparison flags any pixel difference, so anti-aliasing, font rendering differences across OSes, dynamic content and 1px shifts cause many false positives, and teams end up ignoring it.\n\nVisual AI (Applitools Eyes, Percy's smart diffing, or open-source tools with perceptual diffs) uses computer vision to compare the way a human perceives it. Match levels (strict, layout, content) ignore rendering noise while catching meaningful changes: overlapping elements, missing buttons, broken layouts, wrong text. It also supports ignore regions for dynamic content, baselines per browser and viewport, grouping of similar diffs across pages for batch approval, and root-cause hints (the DOM or CSS change behind a diff).\n\nIt's best for layout and responsive checks across many browsers or devices with few assertions in code, catching what functional asserts miss.",
+   "explanation": "Layout match level: checks the structure and relative positions rather than the exact content. Useful for pages with changing data.\n\nProcess: baselines are reviewed and approved by humans; the workflow is integrated in PRs.\n\nCost and limits: commercial pricing; baseline maintenance for frequently redesigned pages; not a substitute for functional assertions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: semantic similarity assertion",
+   "section": "ai",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "To test an LLM-backed FAQ bot without exact string matches, a simple first layer is a bag-of-words cosine similarity between the bot's answer and a reference answer, plus required keywords. Implement `SemanticCheck.cosine(String a, String b)` (lowercase, split on non-alphanumerics, ignore stop words \"the\",\"a\",\"an\",\"is\",\"to\",\"of\",\"and\",\"in\",\"for\",\"your\",\"you\", compute the term-frequency cosine, rounded to 2 decimals) and `SemanticCheck.passes(String answer, String reference, List<String> mustContain, double threshold)`, which requires cosine ≥ threshold and every required keyword present (case-insensitive).",
+   "interview_answer": "Tokenise both texts into term-frequency maps, skipping stop words and empty tokens. The cosine is the dot product over the shared terms divided by the product of the vector norms, and is 0 if either is empty. Round half-up to 2 decimals. `passes` checks the keywords first (cheap and explainable), then the similarity threshold. In real suites, I'd replace the bag-of-words with embeddings (sentence-transformers or the Gemini embeddings API) or an LLM judge, but the structure (a similarity score plus hard keyword checks plus a threshold) stays the same.",
+   "explanation": "Why both checks: similarity alone can pass an answer that misses the critical fact (\"refund in 7 days\" vs \"refund in 70 days\" look nearly identical as bags of words). Required facts catch that. Conversely, keywords alone can pass nonsense containing the words.\n\nLimitations of bag-of-words: no synonyms (\"return\" vs \"refund\"), no word order, no negation (\"not eligible\"). That's why embeddings or judges are used in production.\n\nThresholds: calibrate them on labelled good and bad answers from your dataset, and track the score distribution over model versions.",
+   "solution_code": "import java.util.*;\n\npublic class SemanticCheck {\n    private static final Set<String> STOP = Set.of(\"the\",\"a\",\"an\",\"is\",\"to\",\"of\",\"and\",\"in\",\"for\",\"your\",\"you\");\n\n    static Map<String, Integer> tf(String text) {\n        Map<String, Integer> m = new HashMap<>();\n        for (String tok : text.toLowerCase().split(\"[^a-z0-9]+\")) {\n            if (tok.isEmpty() || STOP.contains(tok)) continue;\n            m.merge(tok, 1, Integer::sum);                  // term frequency\n        }\n        return m;\n    }\n\n    public static double cosine(String a, String b) {\n        Map<String, Integer> x = tf(a), y = tf(b);\n        if (x.isEmpty() || y.isEmpty()) return 0.0;\n        double dot = 0;\n        for (Map.Entry<String, Integer> e : x.entrySet()) {\n            Integer other = y.get(e.getKey());\n            if (other != null) dot += e.getValue() * other;  // only shared terms contribute\n        }\n        double nx = 0, ny = 0;\n        for (int v : x.values()) nx += v * v;\n        for (int v : y.values()) ny += v * v;\n        double c = dot / (Math.sqrt(nx) * Math.sqrt(ny));\n        return Math.round(c * 100.0) / 100.0;              // 2 decimals\n    }\n\n    public static boolean passes(String answer, String reference, List<String> mustContain, double threshold) {\n        String lower = answer.toLowerCase();\n        for (String k : mustContain) {\n            if (!lower.contains(k.toLowerCase())) return false;  // hard fact missing\n        }\n        return cosine(answer, reference) >= threshold;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(n + m) for texts of n and m tokens.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class SemanticHarness {\n    static int fails = 0;\n    static void check(String name, boolean cond) { if (!cond) { fails++; System.out.println(\"FAIL  \" + name); } else System.out.println(\"ok    \" + name); }\n    public static void main(String[] args) {\n        String ref = \"You can return the item within 7 days for a full refund to your original payment method.\";\n        String good = \"Return the item within 7 days and the full refund goes to the original payment method.\";\n        String wrongFact = \"Return the item within 70 days and the full refund goes to the original payment method.\";\n        String offTopic = \"Our delivery partners operate in 500 cities across India.\";\n        double cg = SemanticCheck.cosine(good, ref), co = SemanticCheck.cosine(offTopic, ref);\n        System.out.println(\"cos(good)=\" + cg + \" cos(offTopic)=\" + co);\n        check(\"identical text gives 1.0\", SemanticCheck.cosine(ref, ref) == 1.0);\n        check(\"paraphrase scores high (>= 0.7)\", cg >= 0.7);\n        check(\"off-topic scores low (< 0.2)\", co < 0.2);\n        check(\"empty text gives 0.0\", SemanticCheck.cosine(\"\", ref) == 0.0 && SemanticCheck.cosine(\"the a an\", ref) == 0.0);\n        check(\"rounded to 2 decimals\", Math.round(cg * 100) / 100.0 == cg);\n        List<String> must = List.of(\"7 days\", \"refund\");\n        check(\"good answer passes\", SemanticCheck.passes(good, ref, must, 0.6));\n        check(\"wrong fact (70 days) fails on keyword even though similar\", !SemanticCheck.passes(wrongFact, ref, must, 0.6));\n        check(\"70 days answer does not contain '7 days' as a phrase\", !SemanticCheck.passes(\"Refund within 70 day period\", ref, must, 0.0));\n        check(\"off-topic fails\", !SemanticCheck.passes(offTopic + \" refund 7 days\", ref, must, 0.6));\n        check(\"keywords case-insensitive\", SemanticCheck.passes(good.toUpperCase(), ref, must, 0.6));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "SemanticHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.*;\n\npublic class SemanticCheck {\n    private static final Set<String> STOP = Set.of(\"the\",\"a\",\"an\",\"is\",\"to\",\"of\",\"and\",\"in\",\"for\",\"your\",\"you\");\n\n    static Map<String, Integer> tf(String text) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static double cosine(String a, String b) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static boolean passes(String answer, String reference, List<String> mustContain, double threshold) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "AI agent that explores the app",
+   "section": "ai",
+   "topic_tags": [
+    "AI agent that explores the app"
+   ],
+   "question": "A vendor pitches an \"autonomous AI testing agent\" that explores your web app and reports bugs, with no scripts needed. How do you evaluate it before buying?",
+   "interview_answer": "1. Define the success criteria first: what problem are we solving (exploration coverage, regression maintenance, test authoring speed)? Target metrics.\n2. A PoC on our own app (not the vendor demo), on a staging environment with known seeded bugs (bug seeding) to measure detection rate vs false positives.\n3. Evaluate:\n   - What it finds: crashes and console errors are easy; business-logic bugs need oracles. How does it know \"correct\"?\n   - Determinism and reproducibility: can findings be reproduced and turned into regression tests?\n   - Explainability: logs, videos, steps.\n   - Control: scoping (don't place real orders or send emails), authentication, test data.\n   - Integration: CI, Jira, our frameworks (export to code?).\n   - Security and privacy: where the data and screenshots go, SOC 2, data residency, the LLM providers used.\n   - Cost: licensing, LLM usage, and the triage effort for false positives.\n4. Compare against the baseline (existing exploratory and automation effort), then decide on a limited adoption with a review in 3 months.",
+   "explanation": "Realistic expectations in 2026: agents are good at broad smoke exploration, accessibility and console-error discovery, and generating draft tests; weaker at complex domain rules and stateful multi-step business flows without guidance.\n\nAgentic tooling to mention: Playwright MCP (letting LLM agents drive browsers through the accessibility tree), browser-use, and vendor agents (mabl, Testim, Functionize, Applitools Autonomous).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Flaky AI evaluations in CI",
+   "section": "ai",
+   "topic_tags": [
+    "Flaky AI evaluations in CI"
+   ],
+   "question": "Your CI runs an LLM evaluation suite on every PR. The same commit passes and fails across runs. How do you make AI evaluations reliable enough to gate merges?",
+   "interview_answer": "1. Reduce the variance at the source: temperature 0 (or low), a fixed model version (pin `gemini-2.5-flash-001`-style versions instead of floating aliases), fixed seeds where supported, deterministic retrieval.\n2. Statistical gating: run each case N times (3–5), and gate on the aggregate pass rate over the dataset (for example at least 92% of cases pass, versus the main-branch baseline minus a tolerance), not single-case results.\n3. Separate the layers: deterministic checks (format, schema, required fields, forbidden content) gate hard; semantic or judge scores gate on thresholds with tolerance.\n4. Cache the responses for unchanged prompts, models and inputs, to save cost and noise.\n5. Quarantine and review the borderline cases; improve the rubrics; expand the dataset where noise appears.\n6. Report the trends per PR (score deltas) rather than binary results only.",
+   "explanation": "Model versioning matters: providers update floating aliases, which changes behaviour without any code change. Pin, and test the upgrades deliberately.\n\nCost management: smaller judge models for routine checks, the big model for weekly deep evaluation.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

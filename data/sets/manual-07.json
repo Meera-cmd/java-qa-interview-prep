@@ -1,0 +1,125 @@
+{
+ "set_id": "manual-07",
+ "kind": "topic",
+ "topic": "manual",
+ "topic_name": "Manual Testing",
+ "day": 7,
+ "title": "Manual Testing - Day 7: QA leadership through manual testing",
+ "label": "Manual Testing · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 2,
+  "scenario": 2,
+  "locator": 0
+ },
+ "topics": [
+  "Estimating testing effort",
+  "Exhaustive testing",
+  "Go/no-go decision under pressure",
+  "STLC phases"
+ ],
+ "pdf": "pdf/sets/manual-07.pdf",
+ "data": "data/sets/manual-07.json",
+ "questions": [
+  {
+   "key": "manual-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "STLC phases",
+   "section": "manual",
+   "topic_tags": [
+    "STLC phases"
+   ],
+   "question": "Describe the Software Testing Life Cycle (STLC) phases, and how they adapt in an agile team.",
+   "interview_answer": "The classic STLC:\n1. Requirement analysis (testability, questions).\n2. Test planning (scope, approach, estimates, risks).\n3. Test case design and development (cases, data, automation scripts).\n4. Environment setup.\n5. Test execution and defect reporting.\n6. Test closure (reports, metrics, lessons learned).\n\nIn agile, these happen continuously per story and sprint rather than in sequence. Analysis happens in refinement, planning in sprint planning (a lightweight release-level plan), design and automation during development, execution as stories finish, and closure in the sprint review and retro. Environments are ideally automated (ephemeral, through CI/CD).",
+   "explanation": "Entry and exit criteria exist per phase in the classic model (for example execution starts when the build passes smoke and the environment is ready).\n\nAgile testing quadrants (Brian Marick, Lisa Crispin and Janet Gregory) are useful to describe the test types: Q1 technology-facing tests supporting the team (unit); Q2 business-facing tests supporting the team (functional, examples); Q3 business-facing tests critiquing the product (exploratory, UAT); Q4 technology-facing tests critiquing the product (performance, security).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Estimating testing effort",
+   "section": "manual",
+   "topic_tags": [
+    "Estimating testing effort"
+   ],
+   "question": "A PM asks for a testing estimate for a new \"loyalty points\" feature in the next release. How do you estimate, and how do you communicate it?",
+   "interview_answer": "1. Break the work down: understand the scope (earning rules, redemption, expiry, the admin console, reports, the integrations with checkout and CRM); list the test activities (analysis, test design, data setup, API and UI automation, exploratory sessions, regression of checkout, performance of the points calculation, UAT support).\n2. Estimate each with the team: three-point estimates (optimistic, most likely, pessimistic), and PERT = (O + 4M + P) / 6. Use historical data from similar features.\n3. Add the environment and dependency risks (CRM sandbox availability) and the defect-fix and retest cycles (typically 20–30% buffer).\n4. Communicate a range with its assumptions (\"6–8 days of QA effort, assuming a stable build by the 10th and CRM sandbox access; excludes performance testing at scale\"), plus the risks and what would change the estimate.",
+   "explanation": "Agile alternative: QA effort included in the story points per story (whole-team estimation), plus explicit tasks for cross-cutting testing (regression, performance).\n\nNever give a single number without assumptions. Estimates are probabilistic.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Go/no-go decision under pressure",
+   "section": "manual",
+   "topic_tags": [
+    "Go/no-go decision under pressure"
+   ],
+   "question": "It's release day. There's one open major defect: about 2% of users on older Android devices see a blank screen on the order history page (orders aren't lost; users can see them via email). The business wants to release for a marketing campaign. What do you recommend, and how?",
+   "interview_answer": "I'd frame the decision with the facts, not a gatekeeper veto:\n1. Impact: 2% of the Android users (how many people is that?); order history only; no data loss or money impact; a workaround exists (email, customer support).\n2. Risk of releasing: support tickets, negative reviews. Risk of delaying: the campaign revenue impact.\n3. Options:\n   - Release with a known issue: in-app messaging or a fallback, the support team briefed, the fix in a hotfix within 48 hours.\n   - Release, with a feature flag to disable the new history page for affected devices (fall back to the old view).\n   - Delay.\n4. Recommendation: likely release with the mitigation (a feature-flag fallback for older Android, the support FAQ, a hotfix scheduled), documented in the release notes, with the PO's or business owner's explicit acceptance of the risk.\n\nThen monitor after the release: crash and error rates for those devices, and support ticket volume.",
+   "explanation": "QA's role is to provide information and recommendations about risk. The business owns the decision. Record the decision and its rationale in the release ticket.\n\nIt would be a no-go if it involved data loss, money, security, legal/compliance, or a large user share without a workaround.\n\nInterviewers look for balanced judgement, stakeholder communication, and mitigation thinking.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Exhaustive testing",
+   "section": "manual",
+   "topic_tags": [
+    "Exhaustive testing"
+   ],
+   "question": "A form has 10 fields, each with 5 relevant input classes. A stakeholder asks to \"test all combinations\". How many is that, and what technique do you propose instead?",
+   "interview_answer": "5^10 = 9,765,625 combinations, which is infeasible (exhaustive testing is impossible).\n\nPropose combinatorial (pairwise or all-pairs) testing: it covers every pair of values across any two fields at least once, which catches most interaction defects (research suggests most failures are triggered by one or two interacting factors). For 10 parameters with 5 values each, pairwise needs only about 35–45 tests (the theoretical minimum is 25, 5×5), generated with tools like PICT or ACTS. Add constraints (invalid combinations excluded), plus specific high-risk triples, and boundary tests for the individual fields.",
+   "explanation": "Evidence: NIST studies found that 2-way interactions trigger the majority of failures, and almost all failures are triggered by up to 4–6-way interactions. So increase the strength (t=3) for critical systems.\n\nTools: Microsoft PICT (free CLI), NIST ACTS, and online pairwise generators. Feed the output into DataProviders or Examples tables for automation.\n\nLead communication: explain the trade-off in coverage terms (\"all pairs covered with 40 tests instead of 9.7 million\").",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

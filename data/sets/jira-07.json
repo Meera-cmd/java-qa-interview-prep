@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-07",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 7,
+ "title": "Jira & Test Management - Day 7: Leading with Jira data",
+ "label": "Jira & Test Management · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Audit and compliance traceability",
+  "Jira Service Management and production defects",
+  "Jira as a single source of truth?",
+  "Using Jira for capacity planning"
+ ],
+ "pdf": "pdf/sets/jira-07.pdf",
+ "data": "data/sets/jira-07.json",
+ "questions": [
+  {
+   "key": "jira-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Using Jira for capacity planning",
+   "section": "jira",
+   "topic_tags": [
+    "Using Jira for capacity planning"
+   ],
+   "question": "How do you use Jira data to plan your QA team's capacity for the next quarter?",
+   "interview_answer": "1. Look at the historical data: QA effort per story type (from time tracking or cycle time in QA statuses), the defect inflow and retest load per release, the regression effort per release, and unplanned work (production bugs, support).\n2. Look at the upcoming roadmap: the epics planned (Advanced Roadmaps or Plans), their size and risk; new platforms (mobile app launch) needing extra testing; automation initiatives.\n3. Estimate the demand: feature testing + regression + automation backlog + framework work + unplanned buffer (for example 15–20%).\n4. Compare it with capacity: people × available days (minus holidays, training, meetings), and identify the gaps.\n5. Decide: hire, borrow, reduce scope, or shift the effort (more developer testing, more automation), and present the trade-offs to leadership.",
+   "explanation": "Plans (Advanced Roadmaps) can model team capacity per sprint and show over-allocation.\n\nBe careful with time tracking data quality. Cycle times and counts can be more reliable proxies than logged hours.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Jira Service Management and production defects",
+   "section": "jira",
+   "topic_tags": [
+    "Jira Service Management and production defects"
+   ],
+   "question": "Customer support uses Jira Service Management, while engineering uses Jira Software. How do you design the flow so customer-reported issues become well-formed bugs that QA can reproduce?",
+   "interview_answer": "1. The intake form in JSM: request types with required fields (steps, device or browser, app version, account id, screenshots, time of occurrence), so support captures the essentials.\n2. Support triage (L1/L2): check known issues and the knowledge base, try to reproduce, and gather logs.\n3. Escalation: an automation rule or the \"Create linked issue\" action creates a Bug in the engineering project, linked to the JSM ticket(s), copying the fields, with a label `customer-reported`.\n4. QA triage: reproduce and enrich the bug (reproducible steps, environment, severity), and link duplicates (multiple customer tickets to one bug, which shows the impact).\n5. Status sync: when the bug is fixed or released, automation updates the linked JSM tickets, so support can inform the customers.\n6. Metrics: customer-reported bugs per release, time from report to fix, the number of customers affected (linked tickets).",
+   "explanation": "The impact signal: count the linked JSM tickets per bug. It's a powerful prioritisation input in triage (\"47 customers affected\").\n\nPrivacy: customer data in the tickets must be handled carefully. Restrict the visibility of fields containing personal data in engineering projects.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Audit and compliance traceability",
+   "section": "jira",
+   "topic_tags": [
+    "Audit and compliance traceability"
+   ],
+   "question": "Your company (fintech) faces a regulatory audit. Auditors want evidence that every production change was tested and approved. How do you use Jira (plus integrations) to demonstrate this end to end?",
+   "interview_answer": "Show the traceability chain for any release or change:\n1. Requirement: the Jira story or change request with acceptance criteria and approvals (workflow transitions with approver fields and timestamps).\n2. Code: linked commits and PRs (through the Git integration) with the code review approvals.\n3. Tests: Xray tests linked to the requirement; the Test Executions for that release with results, environment, build and the tester (manual) or CI job (automated); attached evidence (screenshots and reports).\n4. Defects: linked bugs found during testing, with their resolution status; exceptions approved for known issues.\n5. Release approval: a change ticket or release issue with go/no-go approvals (a JSM change management workflow or an approval step), linked to the deployment records (CI/CD deployment info in Jira).\n6. Post-release: monitoring and incident links.\n\nProvide auditors with saved filters, reports (an Xray traceability report, test plan reports exported to PDF), and the workflow history showing who did what and when. Make sure permissions prevent tampering (results can't be edited after the execution is closed; audit logs are enabled).",
+   "explanation": "Automate the evidence collection: CI attaches the reports to Test Executions automatically, which reduces manual effort and the audit risk.\n\nCommon audit gaps: approvals done in chat instead of the system, test evidence stored on local drives, and missing links between deployments and change records.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Jira as a single source of truth?",
+   "section": "jira",
+   "topic_tags": [
+    "Jira as a single source of truth?"
+   ],
+   "question": "Someone proposes keeping all test cases, automation code references, results, bugs and documentation in Jira, as the \"single source of truth\". What are the pros and cons, and where should each artifact live?",
+   "interview_answer": "Pros: one place for traceability and reporting, Jira permissions, and familiar for everyone.\n\nCons: Jira isn't a code repository (versioning, reviews and diffs are poor for test code); huge numbers of execution issues slow the instance; documentation in Jira issue descriptions is hard to navigate; tool lock-in.\n\nWhere things should live:\n- Automation code: in Git (versioned and reviewed), with the test ids linking to Jira or Xray.\n- Automated results: generated by CI, stored in reporting tools (Allure, ReportPortal), and summarised or imported into Xray for traceability.\n- Manual test cases: Xray or Zephyr in Jira (fine).\n- Bugs, stories and releases: Jira.\n- Documentation (strategy, guidelines): Confluence or the docs in the repo (README, ADRs), linked from Jira.\n\nThe \"single source of truth\" should be per artifact type, with links between them.",
+   "explanation": "The principle: the system of record per artifact, integrated through links and automation, rather than forcing everything into one tool.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

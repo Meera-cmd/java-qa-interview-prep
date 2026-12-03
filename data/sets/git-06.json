@@ -1,0 +1,125 @@
+{
+ "set_id": "git-06",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 6,
+ "title": "Git - Day 6: Git in CI and releases",
+ "label": "Git · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Merge conflict in a lock or generated file",
+  "Release branch regression and hotfix flow",
+  "Running only affected tests based on Git diff",
+  "Tags and releases"
+ ],
+ "pdf": "pdf/sets/git-06.pdf",
+ "data": "data/sets/git-06.json",
+ "questions": [
+  {
+   "key": "git-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Tags and releases",
+   "section": "git",
+   "topic_tags": [
+    "Tags and releases"
+   ],
+   "question": "What are Git tags (lightweight vs annotated)? How would you use them for versioning a shared test framework library?",
+   "interview_answer": "Tags are named pointers to specific commits that don't move.\n- Lightweight tags: just a name pointing to a commit.\n- Annotated tags (`git tag -a v2.3.0 -m \"...\"`): full objects with the tagger, date and message, and they can be signed. Use annotated tags for releases.\n\nFor a shared framework library: semantic versioning (MAJOR.MINOR.PATCH), where breaking API changes bump MAJOR. Tag the release commit, and let CI publish the artifact to Nexus or Artifactory on the tag push. Changelogs are generated from Conventional Commits. Consumers pin the versions (`<version>2.3.0</version>`) and upgrade deliberately.\n\nPush tags explicitly: `git push origin v2.3.0` (or `--follow-tags`).",
+   "explanation": "Signed tags (`-s`, GPG or SSH signatures) verify their authenticity, a supply-chain security practice.\n\nRelease automation: semantic-release or release-please create tags, changelogs and GitHub releases automatically.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Running only affected tests based on Git diff",
+   "section": "git",
+   "topic_tags": [
+    "Running only affected tests based on Git diff"
+   ],
+   "question": "How can you use Git to run only the tests affected by a PR's changes in CI? What are the risks?",
+   "interview_answer": "Approaches:\n1. Path-based: `git diff --name-only origin/main...HEAD` lists the changed files; map the folders and modules to test suites (changes in `payments/` run the payments API and UI tests). Simple to implement in Jenkins or Actions through path filters.\n2. Dependency-graph based: build tools (Gradle, Bazel, Nx) know the module dependencies and run the tests of the changed modules and their dependents.\n3. Coverage-based test impact analysis: map the tests to the source files they execute.\n\nRisks: missed dependencies (config, shared libraries, database migrations, environment changes affect everything), dynamic or reflective dependencies, UI tests that cover many services. Mitigate with a \"run everything\" trigger for shared paths, and a full regression nightly or before release.",
+   "explanation": "The three-dot diff `A...B` compares against the merge base (what the PR changes), and the two-dot diff `A..B` compares the tips directly. For PRs you want the three-dot form.\n\nGitHub Actions `paths:` filters and the Jenkins `when { changeset \"payments/**\" }` implement simple path-based selection.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Release branch regression and hotfix flow",
+   "section": "git",
+   "topic_tags": [
+    "Release branch regression and hotfix flow"
+   ],
+   "question": "A production bug is found in v4.1 while main already has v4.2 features under testing. Describe the end-to-end Git and test workflow to hotfix v4.1 safely.",
+   "interview_answer": "1. Reproduce it on the v4.1 code: `git switch -c hotfix/4.1.1 v4.1.0` (from the tag, or from the `release/4.1` branch if maintained).\n2. Write a failing automated test first (a regression test for the bug), then fix it. Commit both.\n3. CI on the hotfix branch: build, the unit and API tests, the targeted regression around the area, and a smoke suite on a staging environment deployed with 4.1.1.\n4. Merge it to `release/4.1` (or tag directly): tag `v4.1.1`, deploy to production, run the post-deploy smoke.\n5. Forward-port the fix and its test to main (cherry-pick or merge), so v4.2 doesn't reintroduce the bug. Verify on main's CI.\n6. Communicate: the release notes, closing the incident ticket with the commit links.",
+   "explanation": "The \"fix on main first, then backport\" alternative works when main is deployable (trunk-based). Choose based on the release model. Either way, the fix must end up on all the maintained lines.\n\nTests for the bug should go to every branch where the fix lands. That's how you prevent regression.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Merge conflict in a lock or generated file",
+   "section": "git",
+   "topic_tags": [
+    "Merge conflict in a lock or generated file"
+   ],
+   "question": "Two PRs both updated `package-lock.json` (for the JS tooling around your tests) or a generated `allure-categories.json`, causing frequent conflicts. What's the right way to handle conflicts in lock or generated files?",
+   "interview_answer": "Don't hand-merge lock files line by line. Take one side (usually main's version: `git checkout --theirs package-lock.json` during a rebase, where the sides are swapped, or `--ours` during a merge, so be careful), then regenerate with the tool (`npm install` updates the lock file to include your changes), and commit the regenerated file.\n\nFor generated artifacts (reports, compiled categories), they usually shouldn't be committed at all: generate them in the build and .gitignore them. If they must be committed, configure a merge driver in `.gitattributes`, or regenerate after the merge.",
+   "explanation": "Note the --ours/--theirs swap during a rebase: \"ours\" is the branch being rebased onto (upstream), \"theirs\" is your commit being replayed. It's a common source of mistakes.\n\n`.gitattributes` with `merge=union` or a custom driver can help for certain append-only files (changelogs), but use it carefully.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

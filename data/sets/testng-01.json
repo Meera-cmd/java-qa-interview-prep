@@ -1,0 +1,125 @@
+{
+ "set_id": "testng-01",
+ "kind": "topic",
+ "topic": "testng",
+ "topic_name": "TestNG",
+ "day": 1,
+ "title": "TestNG - Day 1: Lifecycle, assertions and dependencies",
+ "label": "TestNG · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Annotation execution order",
+  "Hard vs soft assertions",
+  "Test priority and default ordering",
+  "dependsOnMethods and test independence"
+ ],
+ "pdf": "pdf/sets/testng-01.pdf",
+ "data": "data/sets/testng-01.json",
+ "questions": [
+  {
+   "key": "testng-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Annotation execution order",
+   "section": "testng",
+   "topic_tags": [
+    "Annotation execution order"
+   ],
+   "question": "List the TestNG configuration annotations in execution order, and say where you'd create and quit the WebDriver in a parallel suite.",
+   "interview_answer": "The order is `@BeforeSuite`, `@BeforeTest` (per `<test>` tag in testng.xml), `@BeforeClass`, `@BeforeMethod`, then `@Test`, then `@AfterMethod`, `@AfterClass`, `@AfterTest` and `@AfterSuite`. `@BeforeGroups` and `@AfterGroups` run around the first and last method of a group.\n\nFor parallel UI tests, I create the driver in `@BeforeMethod` and quit it in `@AfterMethod(alwaysRun = true)`, stored in a `ThreadLocal`. With `parallel=\"methods\"`, each method may run on a different thread, so class-level drivers would be shared between threads. Suite-level hooks are for one-time setup: environment health checks, report initialisation, seeding reference data.",
+   "explanation": "`alwaysRun = true` on `@After*` methods ensures cleanup runs even if the test failed, or was skipped due to a configuration failure. Without it, a failing `@BeforeMethod` can leak browsers.\n\nConfiguration failures: if a `@Before*` fails, the dependent tests are skipped, not failed. Reports must show configuration failures clearly, or you'll think tests were \"skipped\" for no reason.\n\nInheritance: TestNG runs base-class `@Before` methods before subclass ones, and `@After` in reverse order.\n\n`@BeforeTest` is per `<test>` tag, not per test method. That's a common misconception interviewers probe.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Hard vs soft assertions",
+   "section": "testng",
+   "topic_tags": [
+    "Hard vs soft assertions"
+   ],
+   "question": "What's the difference between `Assert` and `SoftAssert` in TestNG? When is a soft assertion appropriate, and what's the classic bug when using it?",
+   "interview_answer": "`Assert.assertEquals(...)` (a hard assertion) throws immediately and stops the test at the first failure. `SoftAssert` records failures and continues, and the test fails only when you call `softAssert.assertAll()`, which reports every collected failure together.\n\nSoft assertions fit verifying many independent fields of one screen or response, like an order summary's name, address, total and status, where seeing all mismatches in one run saves debugging cycles.\n\nThe classic bug is forgetting `assertAll()`: the test passes even though checks failed. Another is sharing one `SoftAssert` instance across tests or threads (a field reused across methods), which leaks failures between tests. Create it per test method.",
+   "explanation": "Use hard assertions for preconditions: if login fails, continuing makes later checks meaningless noise.\n\nAssertJ alternatives: `SoftAssertions.assertSoftly(s -> { s.assertThat(...); ... })` calls `assertAll` automatically, which removes the forgotten-assertAll risk. AssertJ also gives richer messages and fluent collection assertions.\n\nCustom messages: always add context (`assertEquals(actual, expected, \"Order total for \" + orderId)`). TestNG's parameter order is (actual, expected), the opposite of JUnit's (expected, actual), a frequent source of confusing messages.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "dependsOnMethods and test independence",
+   "section": "testng",
+   "topic_tags": [
+    "dependsOnMethods and test independence"
+   ],
+   "question": "A suite uses `dependsOnMethods` heavily: `createUser`, then `loginUser`, then `placeOrder`, then `cancelOrder`, with data shared through static fields. Parallel runs break and one failure skips 40 tests. How would you restructure it?",
+   "interview_answer": "I'd make every test independent. Each test sets up its own preconditions via fast API calls or builders, without relying on other tests. For example, `cancelOrder` creates a user and an order through the API in its own setup, and then tests cancellation through the UI or API. Data is passed through local variables or a per-test context, never statics.\n\n`dependsOnMethods` creates hidden ordering and data coupling: it can't run in parallel, a single failure cascades into many skips, and you can't run one test alone to debug it.\n\nI'd keep dependencies only for real gating, such as `dependsOnGroups = \"smoke\"`, so the regression suite skips quickly when the environment is broken. If an end-to-end journey must be one flow, it becomes one test with clear steps, not four dependent tests.",
+   "explanation": "TestNG dependency semantics:\n- Hard dependency (the default): if the dependency fails, the dependent is skipped.\n- `alwaysRun = true` makes it a soft dependency: it runs regardless, but in order.\n- `dependsOnGroups` gates on a whole group.\n\nWhy skips are bad: they inflate \"not run\" counts, hide coverage gaps, and slow triage.\n\nThe setup-via-API pattern (\"arrange through the back door\") is the main tool for independence. It also speeds tests up.\n\nInterview tip: say clearly that tests should be runnable in any order and in isolation, and that you'd randomise the order in CI to prove it.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Test priority and default ordering",
+   "section": "testng",
+   "topic_tags": [
+    "Test priority and default ordering"
+   ],
+   "question": "In TestNG, what's the default execution order of `@Test` methods in a class, and how does `priority` interact with `dependsOnMethods`? What happens to methods without a priority?",
+   "interview_answer": "By default, TestNG orders test methods within a class alphabetically by method name. Neither declaration order nor random order is guaranteed, unless you use `preserve-order` semantics in testng.xml for classes and methods listed there.\n\n`priority` is an int: lower runs first, and the default is 0. Methods without a priority have 0, so they run before methods with positive priorities and after negative ones, and ties are broken alphabetically. Negative priorities are allowed.\n\n`dependsOnMethods` takes precedence over priority: a dependent method always runs after its dependency, regardless of the priority numbers. With parallel execution, priority is only a scheduling hint and doesn't give strict ordering across threads.\n\nRelying on order is a smell. It usually signals hidden test dependencies.",
+   "explanation": "`preserve-order=\"true\"` (the default for `<test>` in testng.xml) keeps the order of classes and of methods listed in `<include>` tags, but not of methods discovered by reflection without includes.\n\nPriority quirks across TestNG versions: in some older versions, priority applied across classes in a `<test>`, interleaving methods from different classes. Know your version and don't depend on it.\n\nBetter alternatives to ordering: independent tests, explicit setup methods, or a single test for a genuinely sequential flow.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

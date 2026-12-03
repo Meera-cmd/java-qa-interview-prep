@@ -1,0 +1,125 @@
+{
+ "set_id": "jenkins-04",
+ "kind": "topic",
+ "topic": "jenkins",
+ "topic_name": "Jenkins & CI/CD",
+ "day": 4,
+ "title": "Jenkins & CI/CD - Day 4: Quality gates and reporting",
+ "label": "Jenkins & CI/CD · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Pipeline for mobile app automation",
+  "Publishing test results in Jenkins",
+  "Quality gates in pipelines",
+  "Why did the post block not run?"
+ ],
+ "pdf": "pdf/sets/jenkins-04.pdf",
+ "data": "data/sets/jenkins-04.json",
+ "questions": [
+  {
+   "key": "jenkins-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Publishing test results in Jenkins",
+   "section": "jenkins",
+   "topic_tags": [
+    "Publishing test results in Jenkins"
+   ],
+   "question": "Which Jenkins plugins and steps do you use to publish automation results, and what does each give you?",
+   "interview_answer": "- The `junit` step (JUnit plugin): parses the JUnit or Surefire XML; trend graphs; the failed tests list with stack traces; marks the build UNSTABLE on failures. The baseline for any test job.\n- The Allure plugin: a rich HTML report (steps, attachments, categories, history, flaky marks, environment info).\n- HTML Publisher (`publishHTML`): Extent reports, Cucumber HTML, any static report.\n- Cucumber Reports plugin: from the cucumber JSON.\n- `archiveArtifacts`: screenshots, videos, logs.\n- Warnings NG: static analysis results.\n- Notifications: Slack, Teams or email with summaries and links.",
+   "explanation": "Content Security Policy: Jenkins' default CSP blocks the JavaScript in some HTML reports. Configure it carefully, or use plugins designed for it (Allure works).\n\nKeep the history (build discarder settings), so the trends are meaningful.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Quality gates in pipelines",
+   "section": "jenkins",
+   "topic_tags": [
+    "Quality gates in pipelines"
+   ],
+   "question": "What quality gates would you enforce in a pipeline before deploying to staging or production? How are they implemented in Jenkins?",
+   "interview_answer": "Gates:\n- All unit and API tests pass.\n- Critical UI suite pass rate of 100% (excluding quarantined tests).\n- Code coverage on new code of at least a threshold (for example 80% via JaCoCo + Sonar).\n- SonarQube quality gate passed (no new blocker or critical issues).\n- No critical or high vulnerabilities (dependency scans with OWASP Dependency-Check or Snyk; container scans with Trivy).\n- Performance smoke within the SLAs (p95 under a threshold).\n- Contract tests verified (Pact can-i-deploy).\n\nImplementation: stages that fail or abort the pipeline when a gate fails: `waitForQualityGate abortPipeline: true` (the Sonar plugin), `sh 'pact-broker can-i-deploy ...'`, checking `currentBuild.result` before the deploy stage, and `input` steps for manual approvals with role restrictions.",
+   "explanation": "Gates must be trusted: flaky gates lead people to bypass them. Keep them stable, and the overrides auditable (an approver plus a reason).\n\nShift the gates left: the same checks run on PRs, so main stays releasable.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Pipeline for mobile app automation",
+   "section": "jenkins",
+   "topic_tags": [
+    "Pipeline for mobile app automation"
+   ],
+   "question": "Design a Jenkins pipeline for Android app automation with Appium: build the APK, run the tests on emulators and real devices, and report.",
+   "interview_answer": "1. Build stage: on a Docker agent with the Android SDK, `./gradlew assembleDebug assembleAndroidTest`; archive or stash the APK; run unit tests and lint.\n2. Emulator tests (PR level): spin up emulators in containers (docker-android images, or the emulator on KVM-enabled agents) with an Appium server; run the smoke suite in parallel across 2–3 API levels.\n3. Real-device tests (nightly or pre-release): upload the APK to a device cloud (BrowserStack App Automate, Sauce Labs, AWS Device Farm) through their APIs; run the regression in parallel across the device matrix (popular Indian devices: Samsung, Xiaomi, OnePlus across Android versions).\n4. Reporting: JUnit and Allure merged across devices, videos and logs from the device cloud linked into the report, failures grouped by device.\n5. Gates: block the release on smoke failures; notify the team.\nPlus: credentials for the cloud in the Jenkins credential store, timeouts, emulator cleanup in `post`.",
+   "explanation": "Emulator stability tips: hardware acceleration (KVM), disabled animations (`adb shell settings put global window_animation_scale 0`), cold boots per run or snapshots, enough RAM.\n\nDevice selection: base the matrix on production analytics (the top devices and OS versions by user share).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Why did the post block not run?",
+   "section": "jenkins",
+   "topic_tags": [
+    "Why did the post block not run?"
+   ],
+   "question": "A pipeline's `post { always { junit ... } }` didn't publish results after a build was aborted by a timeout in a stage. Developers say `always` should always run. What could explain it?",
+   "interview_answer": "`post { always }` does run on aborted builds in most cases, but there are caveats:\n1. If the `post` is defined at the stage level, it runs for that stage. A top-level post runs after all the stages; check where it was defined.\n2. When the agent is lost (pod killed, node disconnected) during the timeout, the workspace may not be accessible, and the `junit` step fails because the files are missing or there's no node context. With `agent none` at the top level, a top-level post has no workspace, so junit can't find the files.\n3. A forcible abort (a second abort click, or \"kill\") can terminate without running post.\n4. `junit` with `allowEmptyResults: false` fails if no XML was produced (the tests never wrote results before the timeout).\n\nFix: publish in a post block at the stage level, on the same agent where the tests ran; set `allowEmptyResults: true` for aborted runs; and set timeouts that let the tests finish writing results (a TestNG suite timeout shorter than the Jenkins timeout).",
+   "explanation": "The order of post conditions: always, changed, fixed, regression, aborted, failure, success, unstable, unsuccessful, then cleanup (last).\n\nTimeouts send an interrupt. Maven or Java processes may not flush the reports. Prefer test-level timeouts inside the framework, so results are still written.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

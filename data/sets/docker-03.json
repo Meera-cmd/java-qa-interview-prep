@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-03",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 3,
+ "title": "Docker & Kubernetes - Day 3: Kubernetes basics for testers",
+ "label": "Docker & Kubernetes · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Core Kubernetes objects",
+  "CrashLoopBackOff vs ImagePullBackOff vs Pending",
+  "Running the test suite as a Kubernetes Job",
+  "kubectl for debugging test environments"
+ ],
+ "pdf": "pdf/sets/docker-03.pdf",
+ "data": "data/sets/docker-03.json",
+ "questions": [
+  {
+   "key": "docker-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Core Kubernetes objects",
+   "section": "docker",
+   "topic_tags": [
+    "Core Kubernetes objects"
+   ],
+   "question": "Explain Pod, Deployment, Service, ConfigMap, Secret, Namespace and Job in Kubernetes, with a testing-related example for each.",
+   "interview_answer": "- Pod: the smallest deployable unit, one or more containers sharing the network and storage. A Chrome node pod.\n- Deployment: manages replicated pods with rolling updates and self-healing. The orders-api with 3 replicas.\n- Service: a stable network endpoint (DNS name plus load balancing) for pods. `orders-api.qa.svc.cluster.local:8080` used by the tests.\n- ConfigMap: non-secret configuration injected as environment variables or files. The test environment URLs, feature flags for the test env.\n- Secret: sensitive values (base64-encoded, ideally encrypted at rest or from an external vault). The test user passwords, API tokens.\n- Namespace: logical isolation within the cluster. `qa`, `staging`, `pr-1234` ephemeral environments.\n- Job / CronJob: run-to-completion workloads. A test-runner Job executing the regression suite; a CronJob for nightly synthetic checks.",
+   "explanation": "Ingress (or the Gateway API) exposes HTTP services externally: `pr-1234.qa.example.com`.\n\nReadiness vs liveness probes: readiness gates traffic until the app is ready (important for tests not hitting half-started apps); liveness restarts stuck containers.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "kubectl for debugging test environments",
+   "section": "docker",
+   "topic_tags": [
+    "kubectl for debugging test environments"
+   ],
+   "question": "Your API tests fail against the QA environment on Kubernetes with 503 errors. Which kubectl commands do you use to investigate, and what do you look for?",
+   "interview_answer": "- `kubectl get pods -n qa`: are the pods Running and Ready? Any CrashLoopBackOff, Pending or high restart counts?\n- `kubectl describe pod <pod> -n qa`: events (image pull errors, failed probes, OOMKilled, insufficient CPU or memory, scheduling failures).\n- `kubectl logs <pod> -n qa [--previous] [-c container]`: application errors, or the previous crashed instance's logs.\n- `kubectl get svc,endpoints -n qa`: does the service have endpoints? (No ready pods means no endpoints, which means 503 from the ingress.)\n- `kubectl get ingress -n qa` plus the ingress controller logs: routing issues.\n- `kubectl rollout status deployment/orders-api -n qa` and `kubectl rollout history`: a bad recent deploy?\n- `kubectl top pods -n qa`: resource pressure.\n- `kubectl port-forward svc/orders-api 8080:8080 -n qa`: test directly, bypassing the ingress.\n- `kubectl exec -it <pod> -- sh`: check configuration or connectivity from inside.",
+   "explanation": "Report the findings to developers with evidence (the pod events and log snippets), or flag \"environment down\" to stop the test run and avoid noise.\n\nAccess: testers usually get read-only RBAC roles for namespaces (get, list, logs, port-forward), which is a reasonable request to make to the platform teams.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Running the test suite as a Kubernetes Job",
+   "section": "docker",
+   "topic_tags": [
+    "Running the test suite as a Kubernetes Job"
+   ],
+   "question": "Design how to run your containerised regression suite inside the Kubernetes cluster (close to the services) as part of the CD pipeline, including the parallelism, reports and failure handling.",
+   "interview_answer": "1. Package the tests as an image (the runner Dockerfile), pushed to the registry with a tag matching the app version.\n2. A Kubernetes Job manifest (rendered by Helm or the pipeline): `parallelism: 6` and `completions: 6` with an indexed completion mode (`JOB_COMPLETION_INDEX` environment variable 0–5) so each pod runs its shard; env from a ConfigMap (environment URLs) and Secrets (credentials); resource requests; `backoffLimit: 0` (don't auto-retry failing test pods, since a retry would mask failures); `activeDeadlineSeconds` as a timeout; `ttlSecondsAfterFinished` for cleanup.\n3. Tests call the services through the internal DNS (fast, no ingress), and the browsers come from the in-cluster Grid.\n4. Reports: each pod uploads its allure-results to object storage (S3/GCS) under the run id at the end (a trap or finally step), or writes to a shared volume. A final step merges them and generates the report.\n5. The pipeline (Jenkins, Argo Workflows or GitHub Actions) applies the Job, waits (`kubectl wait --for=condition=complete job/... --timeout=45m`), checks for failure conditions, fetches the summary, and fails or passes the stage.",
+   "explanation": "Exit codes: the pod's container exit code determines the Job's success or failure. Make sure the test command returns non-zero on test failures (or evaluate the results separately).\n\nArgo Workflows offers DAGs, artifacts and retries natively, which makes it popular for test orchestration on Kubernetes.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "CrashLoopBackOff vs ImagePullBackOff vs Pending",
+   "section": "docker",
+   "topic_tags": [
+    "CrashLoopBackOff vs ImagePullBackOff vs Pending"
+   ],
+   "question": "A test environment deploy shows pods in different states: `ImagePullBackOff`, `CrashLoopBackOff` and `Pending`. What does each mean, and what do you check first?",
+   "interview_answer": "- ImagePullBackOff (or ErrImagePull): Kubernetes can't pull the image. Check the image name and tag (does the tag exist? a typo?), registry credentials (imagePullSecrets), registry availability, and rate limits (Docker Hub). `kubectl describe pod` shows the exact error.\n- CrashLoopBackOff: the container starts and then exits repeatedly; Kubernetes backs off the restarts. Check `kubectl logs --previous` (app errors: missing configuration or env, DB unreachable, bad migrations), the exit code (137 OOMKilled means raise the memory limit or fix a leak), and liveness probe misconfiguration (killing a slow-starting app; use a startupProbe).\n- Pending: the pod can't be scheduled. Check the events: insufficient CPU or memory on the nodes, node selectors, taints or affinity not matching, PersistentVolumeClaims not bound, or quota exceeded in the namespace.",
+   "explanation": "For testers: knowing these states lets you quickly tell \"environment problem\" from \"product bug\", which saves triage time and noisy bug reports.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

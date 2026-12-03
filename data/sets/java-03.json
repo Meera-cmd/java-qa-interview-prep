@@ -1,0 +1,157 @@
+{
+ "set_id": "java-03",
+ "kind": "topic",
+ "topic": "java",
+ "topic_name": "Core Java",
+ "day": 3,
+ "title": "Core Java - Day 3: Maps, records and data comparison",
+ "label": "Core Java · Day 3",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Choosing a Map implementation",
+  "Configuration precedence",
+  "Maps",
+  "Pass-by-value with object references",
+  "Records and immutability"
+ ],
+ "pdf": "pdf/sets/java-03.pdf",
+ "data": "data/sets/java-03.json",
+ "questions": [
+  {
+   "key": "java-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Choosing a Map implementation",
+   "section": "java",
+   "topic_tags": [
+    "Choosing a Map implementation"
+   ],
+   "question": "`HashMap`, `LinkedHashMap`, `TreeMap`, `ConcurrentHashMap`: which would you pick for each case below, and why?\n(a) caching parsed test-data rows by ID; (b) building a report where columns must appear in insertion order; (c) printing API response headers alphabetically; (d) a cache shared by parallel test threads.",
+   "interview_answer": "- (a) `HashMap`: O(1) average lookup, and the order doesn't matter.\n- (b) `LinkedHashMap`: it keeps insertion order, with a doubly linked list over the entries, at almost HashMap speed.\n- (c) `TreeMap`: it's sorted by key (a red-black tree, O(log n)). I'd pass `String.CASE_INSENSITIVE_ORDER`, since HTTP header names are case-insensitive.\n- (d) `ConcurrentHashMap`: thread-safe without locking the whole map. I'd use `computeIfAbsent` so each key is loaded only once.\n\n`Hashtable` and `Collections.synchronizedMap` work too but lock the entire map, so I avoid them.",
+   "explanation": "Quick comparison:\n- HashMap: one null key allowed, not ordered, not thread-safe.\n- LinkedHashMap: insertion order, or access order with the `(cap, lf, true)` constructor, which is the basis of an LRU cache.\n- TreeMap: sorted, no null keys with natural ordering, and navigation methods like `firstKey`, `headMap`, `ceilingKey`.\n- ConcurrentHashMap: no null keys or values, weakly consistent iterators that never throw CME, and atomic `compute`, `merge` and `putIfAbsent`.\n\nFollow-ups:\n- Why no nulls in CHM? `get` returning null would be ambiguous (absent, or mapped to null) with no way to check atomically.\n- `EnumMap` is the fastest for enum keys, such as `Map<Browser, DriverConfig>`.\n- `Map.of` is immutable with unspecified iteration order, so never assert on its print order.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "java-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Maps: diff two API responses",
+   "section": "java",
+   "topic_tags": [
+    "Maps"
+   ],
+   "question": "Write `MapDiff.diff(Map<String,Object> expected, Map<String,Object> actual)` that compares two flat API responses and returns a list of differences, one per key, sorted alphabetically by key:\n- `MISSING <key>` when the key is in expected but not actual;\n- `EXTRA <key>` when it's in actual but not expected;\n- `CHANGED <key>: <exp> -> <act>` when both have the key but the values differ (use `Objects.equals`, so nulls are fine).\n\nReturn an empty list when the maps are equal.",
+   "interview_answer": "I take the union of both key sets in a `TreeSet`, which sorts the keys alphabetically. For each key: if it's only in expected, add `MISSING`; if only in actual, add `EXTRA`; if in both and `!Objects.equals`, add `CHANGED`. I use `containsKey` rather than `get() != null`, so a key mapped to null is still \"present\".\n\nThat's O(k log k) for k distinct keys because of the sort, and O(k) extra space. It's useful as a custom assertion message: instead of \"maps differ\" you get exactly which fields broke.",
+   "explanation": "Subtle points:\n- `containsKey` vs `get`: `{\"middleName\": null}` and `{}` are different responses, and contract tests should catch that.\n- `Objects.equals(a, b)` handles nulls on both sides.\n- Numbers: Jackson may give `Integer 1` on one side and `Long 1` on the other, and `Objects.equals` says they differ. Real tools normalise numbers or compare `BigDecimal`s. Mention it as an extension.\n- Nested JSON: flatten it first (see the JSON flattener question) or recurse.\n\nAssertJ's `assertThat(actual).containsExactlyInAnyOrderEntriesOf(expected)` gives a similar diff out of the box. Knowing when to write a custom comparator vs use a library is a lead-level judgment.",
+   "solution_code": "import java.util.*;\n\npublic class MapDiff {\n    /** Differences between expected and actual, sorted by key (one line per key). */\n    public static List<String> diff(Map<String, Object> expected, Map<String, Object> actual) {\n        Map<String, Object> exp = expected == null ? Map.of() : expected;\n        Map<String, Object> act = actual == null ? Map.of() : actual;\n        Set<String> keys = new TreeSet<>(exp.keySet());   // TreeSet => alphabetical order\n        keys.addAll(act.keySet());                         // union of both key sets\n        List<String> out = new ArrayList<>();\n        for (String k : keys) {\n            boolean inExp = exp.containsKey(k), inAct = act.containsKey(k);  // containsKey: null values still count\n            if (inExp && !inAct) out.add(\"MISSING \" + k);\n            else if (!inExp) out.add(\"EXTRA \" + k);\n            else if (!Objects.equals(exp.get(k), act.get(k)))\n                out.add(\"CHANGED \" + k + \": \" + exp.get(k) + \" -> \" + act.get(k));\n        }\n        return out;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(k log k) time for k distinct keys (TreeSet), O(k) space.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class MapDiffHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!Objects.equals(exp, got)) { fails++; System.out.println(\"FAIL  \" + name + \"\\n      expected \" + exp + \"\\n      got      \" + got); }\n        else System.out.println(\"ok    \" + name);\n    }\n    static Map<String, Object> m(Object... kv) { Map<String, Object> r = new HashMap<>(); for (int i = 0; i < kv.length; i += 2) r.put((String) kv[i], kv[i + 1]); return r; }\n    public static void main(String[] args) {\n        eq(\"equal maps\", List.of(), MapDiff.diff(m(\"id\", 1, \"name\", \"Asha\"), m(\"name\", \"Asha\", \"id\", 1)));\n        eq(\"all three kinds\", List.of(\"CHANGED age: 30 -> 31\", \"EXTRA email\", \"MISSING id\"),\n            MapDiff.diff(m(\"id\", 7, \"age\", 30), m(\"age\", 31, \"email\", \"a@b.com\")));\n        eq(\"null value is present\", List.of(\"CHANGED middle: null -> K\"), MapDiff.diff(m(\"middle\", null), m(\"middle\", \"K\")));\n        eq(\"key with null vs absent\", List.of(\"MISSING middle\"), MapDiff.diff(m(\"middle\", null), m()));\n        eq(\"both null values equal\", List.of(), MapDiff.diff(m(\"x\", null), m(\"x\", null)));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "MapDiffHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.*;\n\npublic class MapDiff {\n\n    public static List<String> diff(Map<String, Object> expected, Map<String, Object> actual) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-03:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Configuration precedence",
+   "section": "java",
+   "topic_tags": [
+    "Configuration precedence"
+   ],
+   "question": "Your framework runs locally, in Jenkins and in Docker against QA, UAT and staging. Today, environment URLs and credentials are hard-coded in a `Constants` class. Design a Java configuration loader. Where should values come from, in what precedence, and how do you keep secrets safe?",
+   "interview_answer": "I'd build a single `Config` class with a clear precedence, highest first:\n1. JVM system properties (`-Denv=uat -Dbrowser=firefox` from Maven or Jenkins);\n2. environment variables (Docker or CI);\n3. an environment-specific file such as `config/uat.properties` or YAML;\n4. `config/default.properties`.\n\nIt's loaded once and is immutable and thread-safe, either an eagerly initialised singleton or a holder class. Values come out through typed getters like `getInt` and `getDuration`, and a missing required key fails fast at startup.\n\nSecrets never go in the repo. They come from Jenkins credentials or a vault and are injected as environment variables, and the loader masks them in logs.",
+   "explanation": "Implementation sketch: `Properties` loaded from the classpath with `getResourceAsStream`, overlaid in order (defaults, then env file, then env vars, then system props), and wrapped in an unmodifiable map.\n\nAn initialization-on-demand holder (`private static class Holder { static final Config I = load(); }`) gives lazy, thread-safe init with no locking.\n\nMapping env vars: `BASE_URL` ↔ `base.url`.\n\nValidation: list the required keys and fail with a single message listing everything missing, not on first use 20 minutes into a run.\n\nLibraries that do this: Owner (`@Config.Sources`), Typesafe Config (HOCON) and Spring's `@ConfigurationProperties`. Mention them, but show you understand the precedence model.\n\nSecurity: `.gitignore` local override files, read secrets from env or vault, mask values whose keys contain `password`, `token` or `secret` when printing config at startup, and never take screenshots of login pages with real credentials.",
+   "solution_code": "import java.util.*;\n\npublic class ConfigDemo {\n    static final class Config {\n        private final Map<String, String> values;\n        Config(Map<String, String> defaults, Map<String, String> envFile, Map<String, String> env, Properties sys) {\n            Map<String, String> m = new HashMap<>(defaults);       // 4. defaults (lowest)\n            m.putAll(envFile);                                      // 3. env-specific file\n            env.forEach((k, v) -> m.put(k.toLowerCase().replace('_', '.'), v)); // 2. env vars BASE_URL -> base.url\n            sys.stringPropertyNames().forEach(k -> m.put(k, sys.getProperty(k))); // 1. -D system props (highest)\n            values = Map.copyOf(m);                                 // immutable => thread-safe\n        }\n        String get(String k) {\n            String v = values.get(k);\n            if (v == null) throw new IllegalStateException(\"Missing required config key: \" + k);\n            return v;\n        }\n        String masked(String k) { return k.matches(\".*(password|token|secret).*\") ? \"****\" : get(k); }\n    }\n\n    public static void main(String[] args) {\n        Properties sys = new Properties(); sys.setProperty(\"browser\", \"firefox\");\n        Config c = new Config(Map.of(\"browser\", \"chrome\", \"base.url\", \"http://localhost\", \"api.token\", \"x\"),\n                Map.of(\"base.url\", \"https://uat.shop.com\"), Map.of(\"API_TOKEN\", \"s3cr3t\"), sys);\n        for (String k : List.of(\"browser\", \"base.url\", \"api.token\")) System.out.println(k + \" = \" + c.masked(k));\n        try { c.get(\"grid.url\"); } catch (IllegalStateException e) { System.out.println(e.getMessage()); }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "ConfigDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-03:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "theory",
+   "topic": "Records and immutability",
+   "section": "java",
+   "topic_tags": [
+    "Records and immutability"
+   ],
+   "question": "Your team wants to use Java records for test-data objects such as `User(String name, String email, List<String> roles)`. What do records generate, how do you validate input, and is a record truly immutable?",
+   "interview_answer": "A record generates a canonical constructor, private final fields, accessors like `name()` (not `getName()`), and `equals`, `hashCode` and `toString` based on all components. It's implicitly `final` and can't extend another class.\n\nI validate in a compact constructor: `public User { Objects.requireNonNull(email); if (!email.contains(\"@\")) throw ...; roles = List.copyOf(roles); }`.\n\nRecords are only shallowly immutable. The `roles` field is final, but if I store the caller's `ArrayList`, the caller can still mutate it. That's why I make a defensive copy with `List.copyOf`, which also rejects nulls. Records work well as test-data DTOs and as keys in maps or sets because their equality is value-based.",
+   "explanation": "What records are: transparent carriers for immutable data, added in Java 16 (previewed in 14). Allowed: static fields and methods, instance methods, implementing interfaces, compact and custom constructors (which must delegate to the canonical one), and nested records. Not allowed: instance fields beyond the components, and `extends`.\n\nJackson supports records natively since version 2.12, so they deserialize API responses cleanly. Older Hibernate entities can't be records because they need a no-arg constructor and mutability.\n\nBuilder pattern vs records: records with many optional fields get unwieldy. Teams often add a static nested builder or \"wither\" methods (`withEmail(...)` returning a new instance).\n\nGotchas: an array component (`String[]`) gets reference-based `equals` in the generated method, so prefer `List`. The accessor can be overridden, but should return a copy if the component is mutable.",
+   "solution_code": "import java.util.*;\n\npublic class RecordDemo {\n    record User(String name, String email, List<String> roles) {\n        User {                                             // compact canonical constructor\n            Objects.requireNonNull(name, \"name\");\n            if (email == null || !email.contains(\"@\")) throw new IllegalArgumentException(\"bad email: \" + email);\n            roles = List.copyOf(roles);                    // defensive copy => deep-enough immutability\n        }\n        User withEmail(String e) { return new User(name, e, roles); }  // \"wither\"\n    }\n\n    public static void main(String[] args) {\n        List<String> roles = new ArrayList<>(List.of(\"ADMIN\"));\n        User u = new User(\"Asha\", \"asha@shop.com\", roles);\n        roles.add(\"HACKER\");                                          // caller mutates original list\n        System.out.println(u);                                        // still only ADMIN\n        System.out.println(\"equals by value: \" + u.equals(new User(\"Asha\", \"asha@shop.com\", List.of(\"ADMIN\"))));\n        System.out.println(\"wither: \" + u.withEmail(\"a@x.io\").email());\n        try { new User(\"Bad\", \"no-at-sign\", List.of()); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "RecordDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-03:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Pass-by-value with object references",
+   "section": "java",
+   "topic_tags": [
+    "Pass-by-value with object references"
+   ],
+   "question": "What does this print?\n\n```\nstatic void update(StringBuilder sb, String s, int[] arr, Integer n) {\n    sb.append(\" world\");\n    sb = new StringBuilder(\"replaced\");\n    s = s + \"!\";\n    arr[0] = 99;\n    arr = new int[]{-1};\n    n++;\n}\n// main:\nStringBuilder sb = new StringBuilder(\"hello\"); String s = \"hi\"; int[] arr = {1}; Integer n = 5;\nupdate(sb, s, arr, n);\nSystem.out.println(sb + \" | \" + s + \" | \" + arr[0] + \" | \" + n);\n```",
+   "interview_answer": "It prints `hello world | hi | 99 | 5`.\n\nJava is always pass-by-value, and for objects the value passed is a copy of the reference. So mutating the object through that reference (`sb.append`, `arr[0] = 99`) is visible to the caller. Reassigning the parameter (`sb = new ...`, `arr = new ...`) only changes the local copy.\n\n`String` and `Integer` are immutable. `s + \"!\"` and `n++` create new objects and rebind only the local parameter, so the caller still sees `hi` and `5`.",
+   "explanation": "The mental model: a variable holds either a primitive value or a reference (like an address). A method call copies that value into the parameter, and both copies point to the same object.\n\n- Mutation through the reference is shared.\n- Reassignment of the parameter breaks the link for the method only.\n- Immutable types (String, wrapper classes, records with immutable fields, `LocalDate`) can't be mutated, so every \"change\" creates a new object.\n\n`n++` on an `Integer` is `n = Integer.valueOf(n.intValue() + 1)`: an unbox, add, rebox and reassign of the local variable.\n\nWhy it matters in automation: helper methods that \"reset\" a driver by reassigning a parameter don't affect the caller, and passing a mutable `List` of test data into a method that modifies it causes cross-test pollution.",
+   "solution_code": "public class PassByValueDemo {\n    static void update(StringBuilder sb, String s, int[] arr, Integer n) {\n        sb.append(\" world\");              // mutates caller's object\n        sb = new StringBuilder(\"replaced\"); // rebinds local copy only\n        s = s + \"!\";                       // new String, local only\n        arr[0] = 99;                       // mutates caller's array\n        arr = new int[]{-1};               // local only\n        n++;                               // new Integer, local only\n    }\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder(\"hello\"); String s = \"hi\"; int[] arr = {1}; Integer n = 5;\n        update(sb, s, arr, n);\n        System.out.println(sb + \" | \" + s + \" | \" + arr[0] + \" | \" + n);\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "PassByValueDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  }
+ ]
+}

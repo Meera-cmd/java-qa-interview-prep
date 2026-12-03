@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-06",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 6,
+ "title": "Jira & Test Management - Day 6: Scaling Jira for QA organisations",
+ "label": "Jira & Test Management · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Components",
+  "Integrating Jira with test automation reporting",
+  "Migrating test cases from spreadsheets/TestLink to Xray",
+  "Too many custom fields"
+ ],
+ "pdf": "pdf/sets/jira-06.pdf",
+ "data": "data/sets/jira-06.json",
+ "questions": [
+  {
+   "key": "jira-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Components, labels and versions",
+   "section": "jira",
+   "topic_tags": [
+    "Components"
+   ],
+   "question": "How should a QA lead use Jira components, labels, epics and fix versions consistently? What's the difference between components and labels?",
+   "interview_answer": "- Components: a controlled, admin-defined list per project (Checkout, Search, Payments). They can have a default assignee or lead. Use them for the product areas: stable, used in reporting and routing.\n- Labels: free-form tags anyone can create. Use them for ad hoc, cross-cutting grouping (`regression`, `customer-reported`, `ui-polish`), but they proliferate and get misspelled, so govern them lightly.\n- Epics: large features or initiatives grouping stories.\n- Fix versions: the release in which the issue will be (or was) delivered. Affects versions: where a bug was found.\n\nConsistency rules: components required for bugs; a short documented label list; fix versions set at triage; affects version set by the reporter.",
+   "explanation": "Use the \"Affects Version\" and \"Fix Version\" pair for regression analysis: a bug affecting 4.1 and fixed in 4.2 means it was in production for one release.\n\nJira Cloud team-managed vs company-managed projects differ in their component and field configuration flexibility. Know which your organisation uses.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Integrating Jira with test automation reporting",
+   "section": "jira",
+   "topic_tags": [
+    "Integrating Jira with test automation reporting"
+   ],
+   "question": "How can your automation framework automatically create or update Jira bugs from test failures? What are the risks, and how do you design it safely?",
+   "interview_answer": "Approach: after a run, the triage service (or a listener) groups the failures by signature. For new, confirmed product failures (not flaky or environment), it creates a Jira bug through the REST API (`POST /rest/api/3/issue`) with the summary, environment, build, steps from the test, the error, links to the screenshots and report, and the labels (`automation-found`). For known failures, it comments on the existing issue (deduplicated through the signature stored in a custom field) instead of creating duplicates.\n\nRisks: bug spam from flaky tests or environment outages; duplicates; noise reducing trust; credentials in pipelines.\n\nSafe design: create bugs only after the retry and classification logic; require a human confirmation step (a Slack button or triage queue), at least initially; rate limits; a dedicated service account with minimal permissions; the signature-based dedupe; auto-close or comment when the test passes again.",
+   "explanation": "Jira REST API v3 (Cloud) uses Atlassian Document Format for descriptions. v2 accepts wiki markup. Use API tokens (Cloud) or PATs (Data Center).\n\nReportPortal and Allure TestOps offer built-in integrations for posting defects from failed tests with linking.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Migrating test cases from spreadsheets/TestLink to Xray",
+   "section": "jira",
+   "topic_tags": [
+    "Migrating test cases from spreadsheets/TestLink to Xray"
+   ],
+   "question": "Your organisation is moving 5,000 manual test cases from Excel and TestLink to Jira Xray. Plan the migration.",
+   "interview_answer": "1. Scope and cleanup first: don't migrate garbage. Identify the active, relevant test cases with the feature owners, and archive the rest outside Jira (cuts often 30–50%).\n2. Design the target model: the Xray test repository folder structure, the issue fields (component, priority, automation status, labels), the requirement links (map the test cases to Jira stories or epics where possible), preconditions as reusable issues.\n3. Transform: export to CSV; normalise the steps (action, data, expected result columns); map the fields; scripts (Python) handle the formatting and splitting of multi-step cells.\n4. Pilot import: Xray's Test Case Importer (CSV) for one module; validate the formatting, steps and links with the testers; adjust the mapping.\n5. Full import in batches by module; verify the counts and spot-check; set up the Test Sets for regression.\n6. Cutover: freeze edits in the old tools, a final delta import, make the old tools read-only, train the team, and update the processes (how to create tests and executions in Xray).",
+   "explanation": "For TestLink, use its XML export or API, then a transformation script. Keep execution history only if it's needed for audits (it can be imported as Test Executions, but that's often not worth it).\n\nCommunicate the benefits: traceability, dashboards and CI integration, and support the team through the transition (office hours, quick reference guides).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Too many custom fields",
+   "section": "jira",
+   "topic_tags": [
+    "Too many custom fields"
+   ],
+   "question": "Your Jira instance has 600 custom fields, many created by QA over the years. Users complain that issue screens are cluttered and Jira is slow. What's the problem, and what do you do?",
+   "interview_answer": "Problems: performance (custom fields increase indexing and search load; Atlassian recommends minimising them, especially globally scoped ones), cluttered screens hurt data quality (users skip fields or fill them randomly), duplicate fields with similar meanings (\"Severity\", \"Bug Severity\", \"QA Severity\") fragment the reporting, and the maintenance and admin burden.\n\nActions: audit the field usage (Jira's custom field optimiser in Data Center, or scripts or apps to find unused or rarely used fields); consolidate the duplicates (migrate the values with bulk edits or scripts); restrict the field contexts to the relevant projects and issue types; remove fields from screens where they're not needed; establish governance (a request process for new fields, with justification and an owner).",
+   "explanation": "Field configuration schemes and screen schemes allow tailoring which fields appear per issue type. Bugs need different fields than stories.\n\nBefore deleting a field, check its use in filters, dashboards, automation rules and workflow validators, since deleting it can silently break them.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "set_id": "selenium-02",
+ "kind": "topic",
+ "topic": "selenium",
+ "topic_name": "Selenium with Java",
+ "day": 2,
+ "title": "Selenium with Java - Day 2: Selenium 4, tables, frames and windows",
+ "label": "Selenium with Java · Day 2",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 1
+ },
+ "topics": [
+  "Payment widget in iframes and shadow DOM",
+  "Pure-Java core",
+  "What's new in Selenium 4",
+  "XPath axes",
+  "close"
+ ],
+ "pdf": "pdf/sets/selenium-02.pdf",
+ "data": "data/sets/selenium-02.json",
+ "questions": [
+  {
+   "key": "selenium-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "What's new in Selenium 4",
+   "section": "selenium",
+   "topic_tags": [
+    "What's new in Selenium 4"
+   ],
+   "question": "What changed in Selenium 4 compared to Selenium 3 that matters to a framework owner?",
+   "interview_answer": "- W3C WebDriver protocol by default. The JSON Wire Protocol is gone, so capabilities are standardised (use `ChromeOptions` and similar, not `DesiredCapabilities`).\n- Selenium Manager (4.6+) downloads and configures drivers automatically, which removes WebDriverManager in most setups.\n- Relative locators: `RelativeLocator.with(By.tagName(\"input\")).below(label)`.\n- `driver.switchTo().newWindow(WindowType.TAB)`.\n- Element screenshots, and `getRect()` replacing `getSize`/`getLocation`.\n- Chrome DevTools Protocol access (network interception, console logs, geolocation) and the new cross-browser WebDriver BiDi API.\n- A rewritten Grid 4 with Router, Distributor and Session Map, a standalone or hub-node mode, and Docker and Kubernetes friendliness.",
+   "explanation": "Migration notes:\n- Deprecated `findElementBy*` methods are removed, so use `findElement(By...)`.\n- `WebDriverWait` takes a `Duration` instead of seconds as a long.\n- `Actions` and the timeouts APIs use `Duration`.\n- `getAttribute` semantics are kept, but `getDomAttribute` and `getDomProperty` were added for precise behaviour.\n\nBiDi (bidirectional) is the future: event-driven logging, network interception and script evaluation that work across Chrome, Firefox and Edge, unlike the Chrome-only CDP.\n\nGrid 4 also supports observability through OpenTelemetry tracing, and its GraphQL endpoint lets you query sessions and slots, which is useful for dashboards and autoscaling.\n\nInterview tip: mention which Selenium version you run and one Selenium 4 feature you actually used, such as CDP network mocking for an error-state test.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "locator",
+   "topic": "XPath axes: action button in a table row",
+   "section": "selenium",
+   "topic_tags": [
+    "XPath axes"
+   ],
+   "question": "In the users table below, write a locator for the **Edit** button in the row whose email is `ravi.k@shop.com`. The row order changes with sorting, so no row indexes.",
+   "interview_answer": "The row is identified by a cell's text, so XPath is the right tool:\n`//table[@id='users']//tr[td[normalize-space()='ravi.k@shop.com']]//button[normalize-space()='Edit']`\n\nThat reads as: \"the row that has a cell with this email, then its Edit button\". An alternative uses axes: `//td[text()='ravi.k@shop.com']/following-sibling::td/button[@class='edit']`, or going up with `ancestor::tr`.\n\nCSS can't select by text, so it's only possible here through the `data-row` id (`tr[data-row='u-207'] button.edit`). That assumes I know the id, so in a page object I'd build the XPath dynamically: `String.format(ROW_ACTION, email, \"Edit\")`.",
+   "explanation": "Useful XPath axes for tables: `ancestor::tr`, `following-sibling::td`, `preceding-sibling::td`, `parent::*` and `descendant::button`.\n\nA predicate inside a predicate (`tr[td[...]]`) filters rows by their children without moving the context. It's often cleaner than going down and back up.\n\nFind by column header, not position: compute the column index from the header (`count(//th[.='Email']/preceding-sibling::th)+1`) and use `td[position()=$idx]`, or do it in Java. Then a column reorder doesn't break the test.\n\nPage-object design: `usersTable.row(byEmail(\"ravi.k@shop.com\")).edit()` returns a row component object. That's the \"component object\" pattern, and it beats one giant page class.\n\nSecurity note: escape quotes when building XPath from data (`concat('O', \"'\", 'Brien')`), or tests break on names like O'Brien.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<table id=\"users\" class=\"grid\">\n  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>\n  <tbody>\n    <tr data-row=\"u-101\"><td>Asha N</td><td>asha.n@shop.com</td><td>Admin</td>\n      <td><button class=\"edit\">Edit</button> <button class=\"delete\">Delete</button></td></tr>\n    <tr data-row=\"u-207\"><td>Ravi K</td><td>ravi.k@shop.com</td><td>QA Lead</td>\n      <td><button class=\"edit\">Edit</button> <button class=\"delete\">Delete</button></td></tr>\n    <tr data-row=\"u-305\"><td>Meena P</td><td>meena.p@shop.com</td><td>Viewer</td>\n      <td><button class=\"edit\">Edit</button> <button class=\"delete\">Delete</button></td></tr>\n  </tbody>\n</table>\n",
+   "target": "tr[data-row=\"u-207\"] button.edit",
+   "model_locators": [
+    "//table[@id='users']//tr[td[normalize-space()='ravi.k@shop.com']]//button[normalize-space()='Edit']",
+    "//td[text()='ravi.k@shop.com']/following-sibling::td/button[@class='edit']"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-02:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: generic FluentWait",
+   "section": "selenium",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "Implement a small, browser-free version of Selenium's `FluentWait` that your framework can reuse for API and database polling too:\n\n`Poller.until(Supplier<T> condition, Duration timeout, Duration interval, Set<Class<? extends Throwable>> ignored)`\n- returns the first value that's non-null and not `Boolean.FALSE`;\n- an exception whose class is assignable to one of `ignored` is swallowed, and polling continues;\n- any other exception propagates immediately;\n- on timeout it throws `PollTimeoutException` (unchecked) with the message `\"Timed out after <ms> ms\"`, carrying the last ignored exception as its cause.",
+   "interview_answer": "A loop that computes a deadline with `System.nanoTime()` (monotonic, unlike `currentTimeMillis`):\n- call the supplier;\n- if the result is non-null and not `FALSE`, return it;\n- if an ignored exception is thrown, remember it;\n- otherwise rethrow;\n- if the deadline has passed, throw `PollTimeoutException` with the last ignored exception as the cause;\n- otherwise sleep for the interval and retry.\n\nInterrupts restore the flag and fail fast. Selenium's own `FluentWait` works the same way: `ExpectedCondition` returns null or false to mean \"keep waiting\".",
+   "explanation": "Design points interviewers look for:\n- A monotonic clock (`nanoTime`) for elapsed time, so wall-clock adjustments don't break waits.\n- Checking ignored exception types with `Class.isInstance` or `isAssignableFrom`, so subclasses are ignored too.\n- Preserving the last exception as the cause, so the report shows why it never became true (`NoSuchElementException` vs a 500 from the API).\n- Handling `InterruptedException` by restoring the interrupt flag (`Thread.currentThread().interrupt()`).\n- Generics: `<T> T until(...)` returns a typed value, for example the found element or the response body.\n\nSelenium equivalent: `new FluentWait<>(driver).withTimeout(ofSeconds(10)).pollingEvery(ofMillis(250)).ignoring(NoSuchElementException.class).until(d -> d.findElement(by))`.",
+   "solution_code": "import java.time.Duration;\nimport java.util.Set;\nimport java.util.function.Supplier;\n\npublic class Poller {\n    public static class PollTimeoutException extends RuntimeException {\n        public PollTimeoutException(String msg, Throwable cause) { super(msg, cause); }\n    }\n\n    public static <T> T until(Supplier<T> condition, Duration timeout, Duration interval,\n                              Set<Class<? extends Throwable>> ignored) {\n        long start = System.nanoTime(), deadline = start + timeout.toNanos();   // monotonic clock\n        Throwable lastIgnored = null;\n        while (true) {\n            try {\n                T v = condition.get();\n                if (v != null && !Boolean.FALSE.equals(v)) return v;             // success\n            } catch (RuntimeException e) {\n                if (ignored.stream().noneMatch(c -> c.isInstance(e))) throw e;  // not ignorable: fail fast\n                lastIgnored = e;                                                 // remember why we kept waiting\n            }\n            if (System.nanoTime() >= deadline)\n                throw new PollTimeoutException(\"Timed out after \" + timeout.toMillis() + \" ms\", lastIgnored);\n            try {\n                Thread.sleep(interval.toMillis());\n            } catch (InterruptedException ie) {\n                Thread.currentThread().interrupt();                              // restore interrupt flag\n                throw new PollTimeoutException(\"Interrupted while polling\", ie);\n            }\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(timeout / interval) condition evaluations.",
+   "sources": [],
+   "test_harness": "import java.time.Duration;\nimport java.util.*;\nimport java.util.concurrent.atomic.AtomicInteger;\n\npublic class PollerHarness {\n    static int fails = 0;\n    static void check(String name, boolean cond) { if (!cond) { fails++; System.out.println(\"FAIL  \" + name); } else System.out.println(\"ok    \" + name); }\n    public static void main(String[] args) {\n        Set<Class<? extends Throwable>> ign = Set.of(NoSuchElementException.class);\n        AtomicInteger n = new AtomicInteger();\n        String v = Poller.until(() -> { int i = n.incrementAndGet(); if (i < 3) throw new NoSuchElementException(\"not yet\"); return i < 5 ? null : \"found@\" + i; },\n            Duration.ofSeconds(2), Duration.ofMillis(10), ign);\n        check(\"returns first non-null value after ignored exceptions (\" + v + \")\", \"found@5\".equals(v));\n        AtomicInteger m = new AtomicInteger();\n        Boolean b = Poller.until(() -> m.incrementAndGet() >= 3, Duration.ofSeconds(2), Duration.ofMillis(10), ign);\n        check(\"Boolean.FALSE means keep polling\", b && m.get() == 3);\n        try {\n            Poller.until(() -> { throw new NoSuchElementException(\"never\"); }, Duration.ofMillis(150), Duration.ofMillis(20), ign);\n            check(\"timeout thrown\", false);\n        } catch (Poller.PollTimeoutException e) {\n            check(\"timeout message: \" + e.getMessage(), e.getMessage().equals(\"Timed out after 150 ms\"));\n            check(\"last ignored exception kept as cause\", e.getCause() instanceof NoSuchElementException);\n        }\n        try {\n            Poller.until(() -> { throw new IllegalStateException(\"HTTP 500\"); }, Duration.ofSeconds(2), Duration.ofMillis(10), ign);\n            check(\"non-ignored exception propagates\", false);\n        } catch (IllegalStateException e) { check(\"non-ignored exception propagates immediately\", true); }\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "PollerHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.time.Duration;\nimport java.util.Set;\nimport java.util.function.Supplier;\n\npublic class Poller {\n    public static class PollTimeoutException extends RuntimeException {\n        public PollTimeoutException(String msg, Throwable cause) { super(msg, cause); }\n    }\n\n    public static <T> T until(Supplier<T> condition, Duration timeout, Duration interval,\n                              Set<Class<? extends Throwable>> ignored) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-02:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Payment widget in iframes and shadow DOM",
+   "section": "selenium",
+   "topic_tags": [
+    "Payment widget in iframes and shadow DOM"
+   ],
+   "question": "Checkout embeds a third-party payment widget. The card-number field is inside an `<iframe>`, and the widget's \"Pay\" button is inside a shadow root of a `<payment-form>` custom element on the main page. Tests fail with `NoSuchElementException` on both. How do you automate this reliably?",
+   "interview_answer": "These are two different isolation boundaries.\n\nFor the iframe, WebDriver only sees the current browsing context, so I switch into it: `wait.until(frameToBeAvailableAndSwitchToIt(By.cssSelector(\"iframe[title='Secure card number']\")))`. Then I type the card number and call `switchTo().defaultContent()` (or `parentFrame()` for nested frames) when I'm done. I'd locate the frame by a stable attribute, not an index.\n\nFor the shadow DOM, normal locators don't pierce shadow roots. In Selenium 4 I use `driver.findElement(By.cssSelector(\"payment-form\")).getShadowRoot().findElement(By.cssSelector(\"button.pay\"))`. The shadow root only supports CSS selectors, not XPath. A closed shadow root isn't accessible, so I'd ask the vendor for test mode or test ids.\n\nI'd wrap both in a `PaymentWidget` component object so tests just call `payWith(card)`, and use the provider's sandbox cards, never real ones.",
+   "explanation": "Iframes:\n- `switchTo().frame(...)` accepts an index, a name or id, or a WebElement. Prefer the element or wait-based switching.\n- Every frame is a separate document. Elements found in one context go stale when you switch away, and timeouts there can be silent.\n- Nested frames need you to switch step by step. `parentFrame()` moves up one level; `defaultContent()` goes to the top.\n\nShadow DOM:\n- Open shadow roots: `getShadowRoot()` (Selenium 4, Chromium 96+ and Firefox 113+), or the older JS fallback `return arguments[0].shadowRoot`.\n- Nested shadow roots need to be chained.\n- Playwright's CSS engine pierces open shadow roots by default. Mention it if asked about tooling trade-offs.\n\nPayments specifically: use sandbox credentials, handle 3-D Secure challenge iframes, and test declines and timeouts by mocking the gateway at the API layer, where E2E isn't the right tool. Never log full card numbers, even test ones, in shared reports.",
+   "solution_code": "// Display-only sketch (needs a real browser and the widget)\nWebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));\nwait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(By.cssSelector(\"iframe[title='Secure card number']\")));\ndriver.findElement(By.name(\"cardnumber\")).sendKeys(\"4111 1111 1111 1111\");   // sandbox test card\ndriver.switchTo().defaultContent();                                         // back to main document\n\nSearchContext shadow = driver.findElement(By.cssSelector(\"payment-form\")).getShadowRoot();\nWebElement pay = shadow.findElement(By.cssSelector(\"button.pay\"));          // CSS only inside shadow roots\nwait.until(ExpectedConditions.elementToBeClickable(pay)).click();\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-02:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "close() vs quit() and window handles",
+   "section": "selenium",
+   "topic_tags": [
+    "close"
+   ],
+   "question": "A test opens a second tab by clicking a link, calls `driver.close()` to close it, then tries `driver.findElement(...)` on the original tab and gets `NoSuchWindowException`. Why? And is `driver.getWindowHandles()` ordered so that the new tab is always last?",
+   "interview_answer": "`close()` closes the current window, but the driver's focus doesn't automatically move back to another window. The session's current window handle now points at a closed window, so the next command fails. You must `switchTo().window(originalHandle)` after closing. `quit()` ends the whole session, closing every window and the driver process.\n\nOn ordering: `getWindowHandles()` returns a `Set<String>`. The W3C spec doesn't guarantee any order, even though Selenium uses a `LinkedHashSet` in practice. The robust pattern is to store the original handle, wait for the window count to increase (`numberOfWindowsToBe(2)`), and pick the handle that isn't the original one.",
+   "explanation": "The robust pattern:\n1. `String original = driver.getWindowHandle();`\n2. Click the link.\n3. `wait.until(numberOfWindowsToBe(2));`\n4. `String newTab = driver.getWindowHandles().stream().filter(h -> !h.equals(original)).findFirst().orElseThrow();`\n5. `driver.switchTo().window(newTab);` and do the work.\n6. `driver.close(); driver.switchTo().window(original);`\n\nSelenium 4 shortcut: `driver.switchTo().newWindow(WindowType.TAB)` opens and switches in one step.\n\nTeardown: always `quit()` in `@AfterMethod` or a listener, inside `finally`, or zombie browsers and driver processes pile up on Grid nodes. Calling `close()` on the last window ends the browser in most drivers, but the session may linger. `quit()` is the correct teardown.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

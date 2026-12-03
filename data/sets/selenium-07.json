@@ -1,0 +1,157 @@
+{
+ "set_id": "selenium-07",
+ "kind": "topic",
+ "topic": "selenium",
+ "topic_name": "Selenium with Java",
+ "day": 7,
+ "title": "Selenium with Java - Day 7: Browser options, forms, downloads and tool choice",
+ "label": "Selenium with Java · Day 7",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 1
+ },
+ "topics": [
+  "Headless mode and browser options",
+  "PageFactory proxies",
+  "Pure-Java core",
+  "Selenium vs Playwright",
+  "Visible submit button inside a fieldset by legend"
+ ],
+ "pdf": "pdf/sets/selenium-07.pdf",
+ "data": "data/sets/selenium-07.json",
+ "questions": [
+  {
+   "key": "selenium-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Headless mode and browser options",
+   "section": "selenium",
+   "topic_tags": [
+    "Headless mode and browser options"
+   ],
+   "question": "How do you run Chrome headless in Selenium 4, and which ChromeOptions do you typically set for CI? Are there differences between headless and headed runs you need to watch for?",
+   "interview_answer": "`ChromeOptions o = new ChromeOptions(); o.addArguments(\"--headless=new\", \"--window-size=1920,1080\");`. The new headless mode (Chrome 109+) runs the real browser without a UI, so it behaves much more like headed Chrome than the old `--headless` did.\n\nTypical CI options:\n- `--window-size` (a fixed viewport);\n- `--disable-dev-shm-usage` (small `/dev/shm` in Docker);\n- `--no-sandbox` only inside containers that need it;\n- `--lang=en-IN` or a locale pref;\n- download prefs;\n- `setAcceptInsecureCerts(true)` for test environments with self-signed certificates;\n- `setPageLoadStrategy(PageLoadStrategy.EAGER)` when the full load isn't needed.\n\nDifferences to watch: the default viewport is small, user-agent sniffing may serve a different site, GPU-related rendering differs, and file downloads and permission prompts behave differently.",
+   "explanation": "Old vs new headless: the old headless was a separate implementation with gaps (extensions, downloads, some APIs). `--headless=new` shares the headed code path, and Chrome 132+ removed the old mode from the main binary (it's now `chrome-headless-shell`).\n\nPage load strategies: `normal` waits for the load event, `eager` for DOMContentLoaded, and `none` returns immediately. Eager speeds up heavy pages, but your explicit waits must be solid.\n\nOther useful settings: `excludeSwitches: enable-automation` (hides the infobar), disabling password-manager prompts through prefs, and `--incognito` for a clean profile (a new profile per session is the default anyway).\n\nDebugging CI-only failures: take a screenshot plus the page source, run headed in a container with VNC (docker-selenium's `-debug` images or noVNC), or record video.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "locator",
+   "topic": "Visible submit button inside a fieldset by legend",
+   "section": "selenium",
+   "topic_tags": [
+    "Visible submit button inside a fieldset by legend"
+   ],
+   "question": "The payment page contains two \"Pay now\" buttons: a hidden one kept for the old layout, and the real one. There are also two fieldsets. Locate the **visible \"Pay now\" button in the \"Card details\" fieldset**.",
+   "interview_answer": "`//fieldset[legend[normalize-space()='Card details']]//button[normalize-space()='Pay now' and not(@hidden)]`\n\nI scope by the fieldset's legend (the accessible name of the group), then pick the button by its text, excluding the one with the `hidden` attribute.\n\nIn CSS I can exclude the hidden one (`button.pay:not([hidden])`), but I can't select the fieldset by legend text, so I'd fall back to a position, which is brittle. That's another argument for XPath here, or for asking developers to add `data-testid=\"pay-card\"`.\n\nAt runtime I'd also add a visibility wait: hidden can come from CSS rather than the attribute, so `elementToBeClickable` protects me there.",
+   "explanation": "Hidden via attribute vs CSS: the `hidden` attribute and `aria-hidden` are visible in markup and usable in locators. `display:none` from a stylesheet isn't, so your locator matches it and only `isDisplayed()` or a visibility wait reveals it. Locators handle what's in the markup, and waits handle rendering state.\n\nA filter for visible matches, as a framework helper: `driver.findElements(by).stream().filter(WebElement::isDisplayed).findFirst()`. Useful for legacy apps with duplicated hidden markup, but log when more than one match exists, because it signals a fragile page.\n\nAccessibility: `fieldset`/`legend` grouping is good practice for related form controls. Locating by legend reinforces it, and Playwright's `getByRole('group', {name:'Card details'})` does the same.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<form id=\"pay\">\n  <fieldset><legend>UPI</legend>\n    <input name=\"vpa\" placeholder=\"name@bank\"><button type=\"submit\" class=\"pay\">Pay now</button>\n  </fieldset>\n  <fieldset><legend>Card details</legend>\n    <input name=\"card\" autocomplete=\"cc-number\">\n    <button type=\"submit\" class=\"pay legacy\" hidden>Pay now</button>\n    <button type=\"submit\" class=\"pay\">Pay now</button>\n  </fieldset>\n</form>\n",
+   "target": "fieldset:nth-of-type(2) button.pay:not([hidden])",
+   "model_locators": [
+    "//fieldset[legend[normalize-space()='Card details']]//button[normalize-space()='Pay now' and not(@hidden)]",
+    "//legend[.='Card details']/following-sibling::button[not(@hidden)]"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-07:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: wait for a completed download",
+   "section": "selenium",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "Browsers write partial files (`.crdownload` for Chrome, `.part` for Firefox, `.tmp`) while downloading. Implement a browser-free waiter:\n\n`DownloadWaiter.waitFor(Supplier<Map<String,Long>> listing, String nameRegex, Duration timeout, Duration poll)`\n\nThe `listing` returns the current folder contents as file name to size in bytes. Return the file name once:\n1. a file fully matches `nameRegex`;\n2. no in-progress file (`.crdownload`, `.part`, `.tmp`) exists;\n3. its size is > 0 and unchanged since the previous poll (stable).\n\nOn timeout, throw `IllegalStateException(\"Download not complete: <last listing>\")`.",
+   "interview_answer": "I poll in a loop with a `nanoTime` deadline. On each poll I take a snapshot of the listing:\n- If any name ends with an in-progress suffix, keep waiting.\n- Otherwise find a name matching the regex with `Pattern.matcher(name).matches()`.\n- If its size is > 0 and equals the size from the previous poll, return it.\n- Otherwise remember this size and sleep for the poll interval.\nOn timeout, throw with the last listing in the message, which makes CI failures diagnosable.\n\nThe stable-size rule protects against browsers that write the final file name before flushing all the bytes.",
+   "explanation": "Why abstract the filesystem? It makes the logic testable without a browser or disk. In production, `listing` is `Files.list(dir)`, collected to `name -> Files.size(p)`, and on Grid 4 it's `HasDownloads.getDownloadableFiles()`.\n\nEdge cases:\n- Duplicate downloads get renamed `report (1).csv`, so match with a regex, not an exact name.\n- Leftover files from earlier runs: use a unique download folder per test, or clear it in setup.\n- Zero-byte files from failed downloads.\n- Antivirus or file locks on Windows agents.\n\nAfter waiting, validate the content (row count, headers, checksum). \"A file exists\" isn't the requirement; correct data is.",
+   "solution_code": "import java.time.Duration;\nimport java.util.Map;\nimport java.util.function.Supplier;\nimport java.util.regex.Pattern;\n\npublic class DownloadWaiter {\n    private static final String[] IN_PROGRESS = {\".crdownload\", \".part\", \".tmp\"};\n\n    public static String waitFor(Supplier<Map<String, Long>> listing, String nameRegex, Duration timeout, Duration poll) {\n        Pattern p = Pattern.compile(nameRegex);\n        long deadline = System.nanoTime() + timeout.toNanos();\n        String candidate = null; long lastSize = -1;\n        Map<String, Long> snap = Map.of();\n        while (System.nanoTime() < deadline) {\n            snap = listing.get();\n            boolean busy = snap.keySet().stream().anyMatch(n -> { for (String s : IN_PROGRESS) if (n.endsWith(s)) return true; return false; });\n            if (!busy) {\n                String match = snap.keySet().stream().filter(n -> p.matcher(n).matches()).sorted().findFirst().orElse(null);\n                if (match != null) {\n                    long size = snap.get(match);\n                    if (size > 0 && match.equals(candidate) && size == lastSize) return match;   // stable across 2 polls\n                    candidate = match; lastSize = size;\n                }\n            }\n            try { Thread.sleep(poll.toMillis()); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }\n        }\n        throw new IllegalStateException(\"Download not complete: \" + snap);\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(timeout / poll × files) work.",
+   "sources": [],
+   "test_harness": "import java.time.Duration;\nimport java.util.*;\nimport java.util.concurrent.atomic.AtomicInteger;\n\npublic class DownloadWaiterHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!Objects.equals(exp, got)) { fails++; System.out.println(\"FAIL  \" + name + \" expected \" + exp + \" got \" + got); }\n        else System.out.println(\"ok    \" + name + \" -> \" + got);\n    }\n    public static void main(String[] args) {\n        List<Map<String, Long>> timeline = List.of(\n            Map.of(), Map.of(\"orders.csv.crdownload\", 100L), Map.of(\"orders.csv.crdownload\", 900L),\n            Map.of(\"orders.csv\", 1200L), Map.of(\"orders.csv\", 1500L), Map.of(\"orders.csv\", 1500L));\n        AtomicInteger t = new AtomicInteger();\n        String got = DownloadWaiter.waitFor(() -> timeline.get(Math.min(t.getAndIncrement(), timeline.size() - 1)),\n            \"orders.*\\\\.csv\", Duration.ofSeconds(3), Duration.ofMillis(10));\n        eq(\"returns once size is stable\", \"orders.csv\", got);\n        eq(\"needed the stable second poll\", true, t.get() >= 6);\n        eq(\"regex handles renamed duplicate\", \"report (1).csv\",\n            DownloadWaiter.waitFor(() -> Map.of(\"report (1).csv\", 50L, \"notes.txt\", 5L), \"report.*\\\\.csv\", Duration.ofSeconds(2), Duration.ofMillis(10)));\n        try {\n            DownloadWaiter.waitFor(() -> Map.of(\"big.zip.part\", 10L), \"big\\\\.zip\", Duration.ofMillis(120), Duration.ofMillis(20));\n            eq(\"timeout\", \"exception\", \"none\");\n        } catch (IllegalStateException e) { eq(\"timeout message has listing\", true, e.getMessage().contains(\"big.zip.part\")); }\n        try {\n            DownloadWaiter.waitFor(() -> Map.of(\"empty.csv\", 0L), \"empty\\\\.csv\", Duration.ofMillis(120), Duration.ofMillis(20));\n            eq(\"zero-byte never completes\", \"exception\", \"none\");\n        } catch (IllegalStateException e) { eq(\"zero-byte file never completes\", true, true); }\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "DownloadWaiterHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.time.Duration;\nimport java.util.Map;\nimport java.util.function.Supplier;\nimport java.util.regex.Pattern;\n\npublic class DownloadWaiter {\n    private static final String[] IN_PROGRESS = {\".crdownload\", \".part\", \".tmp\"};\n\n    public static String waitFor(Supplier<Map<String, Long>> listing, String nameRegex, Duration timeout, Duration poll) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-07:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Selenium vs Playwright: a lead's decision",
+   "section": "selenium",
+   "topic_tags": [
+    "Selenium vs Playwright"
+   ],
+   "question": "Your director asks whether the team should migrate its 2,500-test Selenium Java framework to Playwright. As the automation lead, how do you evaluate it and what would you recommend?",
+   "interview_answer": "I'd treat it as an evidence-based decision, not a trend-following one:\n1. Define the problems we actually have: flakiness rate, execution time, maintenance hours, browser coverage gaps, skills.\n2. Run a time-boxed proof of concept: port 30–50 representative tests, including the flaky ones, to Playwright for Java, and measure stability, speed, effort and debugging (trace viewer).\n3. Compare on fit: Playwright gives auto-waiting, browser contexts (fast isolation), built-in network mocking, tracing and parallelism. Selenium gives the W3C standard, real Safari, a huge ecosystem, Grid and cloud vendors, and our existing investment and skills.\n\nMy usual recommendation is incremental. Keep Selenium for the existing stable suite, start new UI coverage in Playwright if the PoC shows clear gains, share the test-data, API and reporting layers between them, and retire the old tests opportunistically. A big-bang rewrite freezes coverage for months.",
+   "explanation": "Evaluation matrix: stability (flake rate in the PoC), speed (suite minutes), authoring and maintenance effort, debugging tools, browser and device coverage (WebKit is not real Safari; Selenium covers real Safari and iOS through Appium and clouds), language support (both have Java), CI and Grid infrastructure, licensing (both open source), community, and hiring.\n\nHidden costs: retraining, rewriting custom utilities and reporting, parallel maintenance during the transition, and stakeholder confidence when coverage temporarily drops.\n\nArchitecture that keeps options open: put the business-level steps (page and component objects, or a screenplay layer) behind interfaces, so the driver technology is swappable. Keep the test data, API clients and assertions tool-agnostic.\n\nCommunicate with numbers: \"The PoC reduced flakiness from 6% to 1.5% and runtime by 40% for 40 tests. The estimated migration cost is X person-weeks. Proposed phased plan: ...\" Directors buy ROI and risk management, not tool preferences.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-07:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "PageFactory proxies, @CacheLookup and stale elements",
+   "section": "selenium",
+   "topic_tags": [
+    "PageFactory proxies"
+   ],
+   "question": "A page object uses `@FindBy(css = \".cart-count\") @CacheLookup WebElement cartCount;` and `PageFactory.initElements(driver, this)`. After adding an item, which re-renders the header, reading `cartCount.getText()` throws `StaleElementReferenceException`. Removing `@CacheLookup` fixes it. Explain why. Is PageFactory recommended today?",
+   "interview_answer": "`PageFactory.initElements` doesn't find elements immediately. It injects proxy objects, and every method call on the proxy re-runs `findElement`, so normally you always get a fresh element. `@CacheLookup` tells the proxy to find the element once and reuse it, which is good for static elements but wrong for anything that re-renders. After the header re-render, the cached reference points to a removed node, so it's stale.\n\nRemoving `@CacheLookup` brings back the find-on-every-call behaviour.\n\nToday even the Selenium project calls PageFactory optional and its docs discourage it. Many teams prefer plain `By` locators with explicit waits, which make the find time explicit and avoid the proxy surprises. `AjaxElementLocatorFactory` adds an implicit-style wait inside the proxies, which hides timing and mixes poorly with explicit waits.",
+   "explanation": "How the proxy works: `DefaultFieldDecorator` creates a dynamic proxy (`java.lang.reflect.Proxy`) that implements `WebElement`, `WrapsElement` and `Locatable`. Its invocation handler calls `locator.findElement()` on every method invocation, unless the field is cached.\n\nConsequences:\n- Finding happens lazily at use time, so a `NoSuchElementException` surfaces far from where the page object was created.\n- `List<WebElement>` fields re-find the whole list on every access, which is expensive in loops.\n- Debugging is confusing, because `toString()` shows a proxy.\n\nModern recommendation:\n```\nprivate final By cartCount = By.cssSelector(\".cart-count\");\npublic int cartCount() { return Integer.parseInt(wait.until(visibilityOfElementLocated(cartCount)).getText()); }\n```\nExplicit, readable, synchronised, with no caching surprises. Mention that you understand PageFactory, because legacy frameworks still use it, and explain why you'd choose `By` plus waits for new code.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

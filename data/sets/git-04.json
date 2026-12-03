@@ -1,0 +1,125 @@
+{
+ "set_id": "git-04",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 4,
+ "title": "Git - Day 4: Repository hygiene",
+ "label": "Git · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Git hooks for test quality",
+  "Splitting a monolithic test repo",
+  "Writing good commit messages",
+  "git fetch vs git pull and stale CI checkouts"
+ ],
+ "pdf": "pdf/sets/git-04.pdf",
+ "data": "data/sets/git-04.json",
+ "questions": [
+  {
+   "key": "git-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Writing good commit messages",
+   "section": "git",
+   "topic_tags": [
+    "Writing good commit messages"
+   ],
+   "question": "What makes a good commit message? Give an example for an automation change.",
+   "interview_answer": "Conventions:\n- A short imperative subject (about 50 characters, no full stop): \"Fix flaky coupon test by waiting for price recalculation\".\n- A blank line, then a body explaining what and why (wrapped at about 72 characters), not how (the diff shows how).\n- References (JIRA-123), and breaking changes noted.\n\nExample:\n```\nFix flaky coupon test by waiting for price update\n\nThe total was read before the async price recalculation finished,\nfailing ~1 in 8 runs on Grid. Wait for the \"recalculating\" spinner to\ndisappear and the total to change before asserting.\n\nRefs: QA-482\n```\nConventional Commits (`fix(tests): ...`, `feat(framework): ...`) enable automated changelogs and versioning for shared framework libraries.",
+   "explanation": "Why it matters: `git log`, `git blame` and bisect become useful for understanding why the code is the way it is, which matters especially for framework code that others depend on.\n\nEnforce it with commit-msg hooks (commitlint) in shared libraries if needed.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Git hooks for test quality",
+   "section": "git",
+   "topic_tags": [
+    "Git hooks for test quality"
+   ],
+   "question": "How can Git hooks improve the quality of automation code? Which hooks would you set up, and how do you share them with the team?",
+   "interview_answer": "- `pre-commit`: format the code (Spotless, google-java-format), lint (Checkstyle rules: no Thread.sleep in tests, no `System.out`), scan for secrets (Gitleaks), block large files (videos, reports).\n- `commit-msg`: enforce the message format or the Jira key.\n- `pre-push`: run fast checks (compile, unit tests for framework utilities); avoid long UI suites.\n\nSharing: hooks in `.git/hooks` aren't versioned. Use `core.hooksPath` pointing to a versioned `.githooks/` folder, the pre-commit framework (`.pre-commit-config.yaml`), or the Maven or Gradle plugins (githook-maven-plugin) that install the hooks on build. Hooks are client-side and bypassable (`--no-verify`), so enforce the same checks in CI as the real gate.",
+   "explanation": "Keep hooks fast (a few seconds), or developers will disable them.\n\nServer-side enforcement: branch protection with required status checks; push rules (GitLab); GitHub push protection for secrets.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Splitting a monolithic test repo",
+   "section": "git",
+   "topic_tags": [
+    "Splitting a monolithic test repo"
+   ],
+   "question": "Your automation repo has grown to 8 years of history, 4 GB (screenshots and videos committed in the past), and 6 teams' tests mixed together. Cloning takes 20 minutes in CI. What do you do?",
+   "interview_answer": "1. Immediate CI relief: shallow clones (`--depth 1`), partial clones (`--filter=blob:none`), sparse checkout of only the needed folders, and cached mirrors on the agents.\n2. Remove the big binaries from history: identify them (`git filter-repo --analyze`), then rewrite the history to remove them (`git filter-repo --path-glob '*.mp4' --invert-paths`), coordinating a flag day: everyone re-clones, and the old forks or PRs are handled. Move any needed binaries to Git LFS or artifact storage.\n3. Decide the structure: split per team (`git filter-repo --subdirectory-filter team-a/` keeps each part's history), with the shared framework as a versioned library; or keep a monorepo with clear module ownership (CODEOWNERS), sparse checkout and CI path filters. Splitting suits independent teams; a monorepo suits a heavily shared framework.\n4. Prevent regrowth: .gitignore, pre-commit size limits, server-side file size limits.",
+   "explanation": "Git LFS stores large files outside the normal object database (only pointers in Git). Useful for test fixtures like sample PDFs and images, but it adds tooling requirements.\n\nCommunicate the history rewrite carefully: it invalidates the SHAs (links in Jira and old PRs break). Archive the old repo read-only for reference.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "git fetch vs git pull and stale CI checkouts",
+   "section": "git",
+   "topic_tags": [
+    "git fetch vs git pull and stale CI checkouts"
+   ],
+   "question": "What's the difference between `git fetch` and `git pull`? A CI job reuses its workspace and runs `git checkout main`, but tests old code. Why?",
+   "interview_answer": "`git fetch` downloads the new commits and updates the remote-tracking branches (`origin/main`) without touching your local branches or working tree. `git pull` = fetch + merge (or rebase) into the current local branch.\n\nIn the CI case, `git checkout main` switches to the local `main` branch, which still points to wherever it was when last updated in that workspace. Without fetching and updating it (`git fetch && git reset --hard origin/main`, or `git pull`), the job runs old code. Fix: let the CI SCM step handle the checkout of the exact commit (`checkout scm`), or explicitly fetch and check out the target SHA. Clean the workspace or use fresh clones for reliability.",
+   "explanation": "Jenkins and Actions checkouts check out the specific commit SHA of the trigger, which is deterministic. Custom scripts often get this wrong.\n\n`git status` shows \"Your branch is behind 'origin/main' by N commits\" only after a fetch.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

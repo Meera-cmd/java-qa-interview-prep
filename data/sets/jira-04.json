@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-04",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 4,
+ "title": "Jira & Test Management - Day 4: Agile delivery with Jira",
+ "label": "Jira & Test Management · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Definition of Ready and Done with QA criteria",
+  "Jira fields that ruin reporting",
+  "Metrics from Jira that mislead",
+  "Scrum vs Kanban boards for QA work"
+ ],
+ "pdf": "pdf/sets/jira-04.pdf",
+ "data": "data/sets/jira-04.json",
+ "questions": [
+  {
+   "key": "jira-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Scrum vs Kanban boards for QA work",
+   "section": "jira",
+   "topic_tags": [
+    "Scrum vs Kanban boards for QA work"
+   ],
+   "question": "Compare Scrum and Kanban boards in Jira. Which suits a QA team's work, for example a test automation platform team that handles requests from many teams?",
+   "interview_answer": "- Scrum boards: work planned in time-boxed sprints from a backlog, with sprint goals, velocity and burndown charts. Suits product teams delivering features in iterations.\n- Kanban boards: continuous flow with WIP limits per column, no sprints, with cumulative flow and control charts (cycle time). Suits teams with unpredictable incoming work and varied priorities: support, operations, platform teams.\n\nFor an automation platform team serving many teams' requests (framework features, CI issues, consultations), Kanban often fits better: requests arrive anytime, priorities shift, and cycle time matters. Add classes of service (expedite for broken pipelines) and WIP limits. Embedded QA engineers in scrum teams follow their team's Scrum board.",
+   "explanation": "Scrumban: sprints for planning cadence plus WIP limits and flow metrics.\n\nBoard column design for QA visibility: To Do, In Dev, Code Review, Ready for QA, In QA, Done, with WIP limits on the QA columns to expose bottlenecks.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Definition of Ready and Done with QA criteria",
+   "section": "jira",
+   "topic_tags": [
+    "Definition of Ready and Done with QA criteria"
+   ],
+   "question": "What QA-related criteria do you put into the Definition of Ready and the Definition of Done for user stories?",
+   "interview_answer": "Definition of Ready (before the sprint):\n- Acceptance criteria are clear and testable (examples for complex rules).\n- The test data needs are known.\n- Dependencies (APIs, designs, environments) are identified.\n- The non-functional requirements are noted (performance, accessibility, security).\n- The story is small enough to finish and test within the sprint.\n- QA participated in refinement (three amigos).\n\nDefinition of Done:\n- Code reviewed and merged.\n- Unit and API tests written and passing; acceptance criteria verified (manual or automated).\n- Automation added for regression-worthy scenarios (in the same sprint).\n- No open Blocker or Critical bugs for the story.\n- Exploratory testing done for risky stories.\n- Tests linked in Jira or Xray.\n- Accessibility checks for UI changes.\n- Deployed to the test environment, and the PO accepted it.",
+   "explanation": "Keep the DoD realistic and visible. A DoD the team routinely ignores is worse than a smaller one that's honoured.\n\nUse Jira checklists (apps) or sub-task templates to make the DoD items trackable per story.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Metrics from Jira that mislead",
+   "section": "jira",
+   "topic_tags": [
+    "Metrics from Jira that mislead"
+   ],
+   "question": "Leadership compares teams by \"bugs found per sprint\" and \"velocity\" from Jira, and makes staffing decisions on them. As the QA lead, what's your concern, and what do you propose instead?",
+   "interview_answer": "Concerns:\n- Bugs found per sprint depends on code quality, story complexity, how early QA is involved (bugs prevented in refinement aren't counted), and logging conventions (some teams log every typo, others fix them directly). It incentivises splitting bugs and penalises prevention.\n- Velocity is team-specific, relative estimation. It's not comparable across teams, and pressure on it inflates the points.\n- Both are easily gamed (Goodhart's law), and decisions based on them can punish good practices.\n\nProposal: outcome and flow metrics that are comparable over time within a team, and meaningful across teams with context: DORA metrics (lead time, deployment frequency, change failure rate, time to restore), escaped defects by severity normalised by release size, cycle time, the predictability (planned vs completed), customer-reported incidents, and the automation health. Present the trends, with qualitative context from the team leads.",
+   "explanation": "If comparisons are needed, compare each team's trend against its own baseline.\n\nBring an example: a team with \"fewer bugs found\" turned out to have weaker testing, and higher production incidents.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Jira fields that ruin reporting",
+   "section": "jira",
+   "topic_tags": [
+    "Jira fields that ruin reporting"
+   ],
+   "question": "Your defect reports show 40% of bugs with the component \"None\", and the environment field is free text with 25 variants (\"Stg\", \"staging\", \"STAGE\", \"uat2\"). How did this happen, and how do you fix the data quality going forward and backward?",
+   "interview_answer": "Cause: optional fields, free-text inputs instead of controlled lists, no guidance or enforcement, and many reporters (developers, support, business).\n\nForward: make Component required on bug creation (field configuration plus validators in the workflow); change the environment to a single-select custom field with fixed values (Dev, QA, Staging, UAT, Production); add field descriptions and examples; use automation rules to flag or auto-fill (for example set the component from labels or the reporter's team); include the data quality in the triage checklist.\n\nBackward: bulk-edit the existing issues using JQL (`\"Environment\" ~ \"stg\" OR \"Environment\" ~ \"STAGE\"`), mapping them to the new field values; for components, use triage sessions or heuristics (keywords in summaries) to backfill the important recent ones (the last 6 months).",
+   "explanation": "The bulk change in Jira can edit up to 1,000 issues at a time (Cloud), with notifications disabled to avoid spam.\n\nData quality is a leadership responsibility: reports drive decisions, so garbage in leads to wrong decisions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

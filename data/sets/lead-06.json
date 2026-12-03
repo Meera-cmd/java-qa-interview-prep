@@ -1,0 +1,125 @@
+{
+ "set_id": "lead-06",
+ "kind": "topic",
+ "topic": "lead",
+ "topic_name": "Lead-level Scenarios",
+ "day": 6,
+ "title": "Lead-level Scenarios - Day 6: Communication and influence",
+ "label": "Lead-level Scenarios · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Disagreement with an architect",
+  "Explaining automation value to non-technical stakeholders",
+  "Offshore/onshore QA coordination",
+  "Pressure to skip testing for a hotfix"
+ ],
+ "pdf": "pdf/sets/lead-06.pdf",
+ "data": "data/sets/lead-06.json",
+ "questions": [
+  {
+   "key": "lead-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Explaining automation value to non-technical stakeholders",
+   "section": "lead",
+   "topic_tags": [
+    "Explaining automation value to non-technical stakeholders"
+   ],
+   "question": "How do you explain the value of test automation to a non-technical business stakeholder in 2 minutes?",
+   "interview_answer": "\"Every release, we need to check that hundreds of existing features still work: login, payments, orders. Doing this by hand takes our team 4 days, so we release monthly, and things still slip through when people are rushed. Automated tests are like a robot checklist that runs the same checks in 2 hours, every night and on every change, and tells developers within minutes if they broke something. That means we can release weekly with more confidence. Last quarter, it caught 37 issues before customers saw them, including a pricing bug in the festive sale. The team then spends its time on testing new features thoughtfully instead of repeating the same clicks.\"",
+   "explanation": "Structure: the problem (cost, risk), the solution in plain words, the business outcome (speed, safety, savings), and evidence (a story plus a number).\n\nAvoid jargon (Selenium, CI, flaky). Speak in their KPIs: revenue, customer experience, time to market.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Disagreement with an architect",
+   "section": "lead",
+   "topic_tags": [
+    "Disagreement with an architect"
+   ],
+   "question": "The solution architect insists that end-to-end UI tests are the only \"real\" tests and wants 1,000 of them. You believe in a pyramid. How do you resolve it?",
+   "interview_answer": "1. Understand their concern: maybe they've been burnt by unit tests passing while integrations failed. That's valid.\n2. Find common ground: we both want confidence that the system works end to end.\n3. Bring evidence: the current UI suite's run time, flakiness and maintenance cost; examples of bugs caught at each layer; industry practice (Google, Martin Fowler's test pyramid, Spotify's honeycomb for microservices emphasising integration tests).\n4. Propose a balanced experiment: contract and integration tests at the service level, plus a curated UI suite for the critical journeys (about 50–100), and measure defect detection and feedback time over 2 months.\n5. Agree on the decision criteria in advance, and review the results together.",
+   "explanation": "Know the alternative models: the testing trophy (Kent C. Dodds, emphasising integration tests) and the honeycomb (microservices). Showing nuance earns credibility over dogma.\n\nInfluence without authority: data, small experiments, shared goals.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Offshore/onshore QA coordination",
+   "section": "lead",
+   "topic_tags": [
+    "Offshore/onshore QA coordination"
+   ],
+   "question": "Your QA team is split between Bengaluru and a vendor team in another timezone. Handoffs are messy, there's duplicate work, and quality varies. How do you make the distributed model work?",
+   "interview_answer": "1. Clear ownership: split by feature or product area rather than by activity (not \"they execute, we design\"). Each location owns areas end to end.\n2. Overlap and handoffs: a 1–2 hour overlap for syncs, written handoff notes (a template: done, in progress, blockers, environment status), and async updates in a shared channel.\n3. Common standards: the same framework, coding guidelines, definition of done, review process (cross-location code reviews spread the knowledge), and shared dashboards.\n4. Vendor management: SLAs and quality KPIs (defect leakage in their areas, review rejection rate), regular governance meetings, and treating them as one team (joint planning, recognition).\n5. Knowledge sharing: recorded demos, a wiki, rotation visits if possible.",
+   "explanation": "Follow-the-sun works only with excellent documentation and automation (CI runs overnight and results are ready for the other timezone).\n\nCultural awareness: encourage people to raise problems early. Some cultures avoid saying no, so ask open questions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Pressure to skip testing for a hotfix",
+   "section": "lead",
+   "topic_tags": [
+    "Pressure to skip testing for a hotfix"
+   ],
+   "question": "A production bug needs a hotfix in 1 hour. The developer says the fix is \"one line\" and wants to deploy without testing. What do you do?",
+   "interview_answer": "Balance speed and safety. Don't block, and don't skip blindly:\n1. Understand the change: review the diff together (2 minutes). One line can still break a lot (a config, a query, a null check).\n2. Agree a minimal, targeted verification: run the automated smoke and the relevant API or unit tests (10–15 minutes in CI); a quick manual check of the fixed scenario and its immediate neighbours in staging.\n3. Deploy with safety nets: a feature flag or canary if available, a rollback plan ready, monitoring dashboards watched for 30 minutes after deploy.\n4. Afterwards: add a regression test for the bug, and run a fuller regression in the next cycle.\nDocument the decision in the incident ticket.",
+   "explanation": "A hotfix process should exist in advance (an expedited pipeline, a defined minimum test set), so these decisions aren't improvised under pressure.\n\nThe cost asymmetry: a bad hotfix can cause a second, bigger incident. 15 minutes of targeted checks is cheap insurance.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

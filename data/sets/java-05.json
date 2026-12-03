@@ -1,0 +1,157 @@
+{
+ "set_id": "java-05",
+ "kind": "topic",
+ "topic": "java",
+ "topic_name": "Core Java",
+ "day": 5,
+ "title": "Core Java - Day 5: Concurrency for parallel execution",
+ "label": "Core Java · Day 5",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 2,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Comparator",
+  "ConcurrentHashMap",
+  "ExecutorService",
+  "Threads",
+  "volatile"
+ ],
+ "pdf": "pdf/sets/java-05.pdf",
+ "data": "data/sets/java-05.json",
+ "questions": [
+  {
+   "key": "java-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Threads: Runnable, Callable, start vs run",
+   "section": "java",
+   "topic_tags": [
+    "Threads"
+   ],
+   "question": "What's the difference between `Runnable` and `Callable`, and between calling `thread.start()` and `thread.run()`? How do you get a result back from a background task?",
+   "interview_answer": "`Runnable.run()` returns nothing and can't throw checked exceptions. `Callable<V>.call()` returns a value and can throw `Exception`.\n\n`start()` creates a new OS thread and the JVM calls `run()` on it. Calling `run()` directly just executes the method on the current thread, so there's no concurrency at all. That's a classic bug.\n\nTo get a result, I submit a `Callable` to an `ExecutorService`, which returns a `Future<V>`, and call `future.get(timeout, unit)`. Exceptions thrown in the task are wrapped in an `ExecutionException`. Or I use `CompletableFuture`.\n\nIn practice I never create raw threads in a framework; I use executors so threads are pooled and shut down properly.",
+   "explanation": "Thread lifecycle: NEW → RUNNABLE → (BLOCKED / WAITING / TIMED_WAITING) → TERMINATED. Calling `start()` twice throws `IllegalThreadStateException`.\n\n`ExecutorService` essentials:\n- `Executors.newFixedThreadPool(n)` for bounded parallelism. Avoid unbounded `newCachedThreadPool` for heavy I/O.\n- `submit` returns a `Future`; `invokeAll` runs a batch and waits.\n- `shutdown()` stops accepting new tasks; `awaitTermination` waits; `shutdownNow()` interrupts running tasks.\n- Always shut down, otherwise non-daemon threads keep the JVM (and your Maven build) alive.\n\nJava 21 virtual threads (`Executors.newVirtualThreadPerTaskExecutor()`) make blocking I/O tasks cheap. They're great for firing thousands of API calls in load-ish checks, but they don't help CPU-bound work.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "java-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Comparator: semantic version comparison",
+   "section": "java",
+   "topic_tags": [
+    "Comparator"
+   ],
+   "question": "Release notes list versions as strings such as `\"1.10.0\"`, `\"1.9.3\"`, `\"2.0\"`, `\"1.10\"`. Write `VersionComparator.compare(String a, String b)` that returns a negative number, zero or a positive number like `Comparator`. Compare numeric parts left to right; missing parts count as 0, so `\"1.10\"` equals `\"1.10.0\"`. Ignore a leading `v` or `V`. Then use it to find the latest version in a list (`latest(List<String>)`).",
+   "interview_answer": "I split both strings on `\\.` after stripping a leading v, then loop up to the longer length. Each part is parsed with `Integer.parseInt`, and a missing part is 0. The first non-equal part decides, using `Integer.compare`.\n\nPlain string comparison is wrong: `\"1.10\"` vs `\"1.9\"` compares the characters `'1'` and `'9'`, so it would say 1.9 is newer.\n\n`latest` is `versions.stream().max(VersionComparator::compare).orElseThrow()`. That's O(n·p) for n versions with p parts.",
+   "explanation": "Why not `compareTo` on strings? Lexicographic order compares character by character, so `\"10\" < \"9\"`. Numeric segment comparison is the correct approach.\n\nEdge cases worth mentioning:\n- Different lengths (`1.0` vs `1.0.0.0`) are equal when the extra parts are zeros.\n- A leading `v` (git tags like `v2.3.1`).\n- Pre-release tags like `1.0.0-beta`: under full SemVer, a pre-release sorts lower than the release. Handle that with a separate rule, or use a library (Maven's `ComparableVersion`, semver4j).\n- Leading zeros (`1.01`): `parseInt` treats them as 1.\n\nUsing `Integer.compare` instead of subtraction avoids overflow. Exposing the logic as a `Comparator<String>` lets you sort a list with it: `list.sort(VersionComparator::compare)`.",
+   "solution_code": "import java.util.List;\n\npublic class VersionComparator {\n    /** Compares dotted numeric versions; missing parts are 0; leading 'v' ignored. */\n    public static int compare(String a, String b) {\n        String[] pa = strip(a).split(\"\\\\.\"), pb = strip(b).split(\"\\\\.\");\n        int n = Math.max(pa.length, pb.length);\n        for (int i = 0; i < n; i++) {\n            int x = i < pa.length ? Integer.parseInt(pa[i]) : 0;   // missing part => 0\n            int y = i < pb.length ? Integer.parseInt(pb[i]) : 0;\n            if (x != y) return Integer.compare(x, y);              // first difference decides\n        }\n        return 0;\n    }\n\n    public static String latest(List<String> versions) {\n        return versions.stream().max(VersionComparator::compare).orElseThrow();\n    }\n\n    private static String strip(String v) {\n        String t = v.trim();\n        return (t.startsWith(\"v\") || t.startsWith(\"V\")) ? t.substring(1) : t;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(p) per comparison (p = number of parts); latest() is O(n·p).",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class VersionComparatorHarness {\n    static int fails = 0;\n    static void sign(String a, String b, int exp) {\n        int got = Integer.signum(VersionComparator.compare(a, b));\n        if (got != exp) { fails++; System.out.println(\"FAIL  compare(\" + a + \", \" + b + \") sign expected \" + exp + \" got \" + got); }\n        else System.out.println(\"ok    compare(\" + a + \", \" + b + \") -> \" + got);\n    }\n    public static void main(String[] args) {\n        sign(\"1.10.0\", \"1.9.3\", 1);\n        sign(\"1.10\", \"1.10.0\", 0);\n        sign(\"2.0\", \"10.0\", -1);\n        sign(\"v2.3.1\", \"2.3.1\", 0);\n        sign(\"1.0.0.1\", \"1.0\", 1);\n        sign(\"1.01\", \"1.1\", 0);\n        String l = VersionComparator.latest(List.of(\"1.9.3\", \"1.10.0\", \"v1.10.1\", \"1.2\"));\n        if (!\"v1.10.1\".equals(l)) { fails++; System.out.println(\"FAIL  latest expected v1.10.1 got \" + l); } else System.out.println(\"ok    latest -> \" + l);\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "VersionComparatorHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.List;\n\npublic class VersionComparator {\n\n    public static int compare(String a, String b) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static String latest(List<String> versions) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    private static String strip(String v) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "ExecutorService: bulk health checks",
+   "section": "java",
+   "topic_tags": [
+    "ExecutorService"
+   ],
+   "question": "Before a regression run, your pipeline must check 500 service endpoints in under 60 s. Each check can hang. Write out, in words or code, how you'd do it with an `ExecutorService`: the pool size, per-task timeouts, collecting results, and making sure the JVM exits even if some calls hang.",
+   "interview_answer": "I'd use a fixed pool of around 50 threads. The work is I/O-bound, so the pool can be much bigger than the core count, but it's bounded so the services aren't flooded.\n\nEach endpoint becomes a `Callable<Result>` that uses an HTTP client with connect and read timeouts. That per-request timeout is the real protection against hangs. I submit them all with `invokeAll(tasks, 55, SECONDS)`, which cancels any task still running at the deadline. Then I map each `Future` to a result: `isCancelled` means timeout, an `ExecutionException` means the call failed, otherwise I take the status.\n\nIn `finally` I call `shutdownNow()`, and the pool's threads are daemon or named through a `ThreadFactory` so a stuck socket can't block the JVM from exiting. Finally I print a summary and fail the pipeline stage if any critical endpoint is down.",
+   "explanation": "Sizing: CPU-bound pool ≈ cores; I/O-bound pool ≈ cores × (1 + wait/compute). For HTTP checks that's easily 20–100, but remember the downstream services and the rate limits.\n\n`invokeAll(tasks, timeout, unit)` returns futures in the same order as the tasks and cancels unfinished ones. That's simpler than tracking deadlines yourself. `ExecutorCompletionService` processes results as they finish, which is good for streaming progress.\n\nInterrupts: `cancel(true)` and `shutdownNow()` only interrupt the thread. Blocking socket reads ignore interrupts, so set the client timeouts (`HttpClient.newBuilder().connectTimeout(...)`, `HttpRequest.timeout(...)`).\n\nClean exit: non-daemon pool threads keep the JVM alive, so use `shutdown` / `awaitTermination` / `shutdownNow` in `finally`, or a daemon `ThreadFactory`.\n\nJava 21 option: virtual threads let you create one per endpoint (500) cheaply; you'd still keep timeouts and a concurrency limit with a `Semaphore`.",
+   "solution_code": "import java.util.*;\nimport java.util.concurrent.*;\n\npublic class HealthCheckDemo {\n    record Result(String endpoint, String status) { }\n\n    public static void main(String[] args) throws InterruptedException {\n        ExecutorService pool = Executors.newFixedThreadPool(20, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });\n        List<Callable<Result>> tasks = new ArrayList<>();\n        for (int i = 1; i <= 60; i++) {\n            final int n = i;\n            tasks.add(() -> {\n                if (n % 25 == 0) Thread.sleep(5_000);                 // simulated hang\n                if (n % 17 == 0) throw new IllegalStateException(\"HTTP 503\");\n                Thread.sleep(50);\n                return new Result(\"svc-\" + n, \"UP\");\n            });\n        }\n        try {\n            List<Future<Result>> fs = pool.invokeAll(tasks, 1, TimeUnit.SECONDS);   // global deadline\n            Map<String, Integer> summary = new TreeMap<>();\n            for (Future<Result> f : fs) {\n                String s;\n                if (f.isCancelled()) s = \"TIMEOUT\";\n                else try { s = f.get().status(); } catch (ExecutionException e) { s = \"DOWN\"; }\n                summary.merge(s, 1, Integer::sum);\n            }\n            System.out.println(\"summary: \" + summary);\n        } finally {\n            pool.shutdownNow();                                       // interrupt anything left\n        }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "HealthCheckDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-05:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "theory",
+   "topic": "volatile, synchronized and atomics",
+   "section": "java",
+   "topic_tags": [
+    "volatile"
+   ],
+   "question": "Explain `volatile`, `synchronized` and `AtomicInteger`. A shared `static int executedTests` counter incremented from 8 parallel test threads shows 9,960 instead of 10,000. Would making it `volatile` fix it?",
+   "interview_answer": "No. `volatile` guarantees visibility and ordering: every read sees the latest write, and there's a happens-before edge between them. It doesn't make compound operations atomic. `count++` is read, add, write, so two threads can read the same value and one increment is lost.\n\nThe fix is `AtomicInteger.incrementAndGet()`, which is lock-free compare-and-set, or `LongAdder` for highly contended counters, or a `synchronized` block. `synchronized` gives both mutual exclusion and visibility but serializes the threads.\n\nI use `volatile` for simple flags written by one thread and read by others, like `volatile boolean stopRequested`.",
+   "explanation": "The Java Memory Model: without a happens-before relationship, one thread may never see another's writes, because of CPU caches and compiler reordering. Happens-before edges come from: unlocking then locking the same monitor; a volatile write followed by a volatile read; `Thread.start`; `Thread.join`; and the `java.util.concurrent` classes.\n\nChoosing:\n- `volatile`: one writer, or independent writes, plus visibility. Also needed for double-checked-locking singletons.\n- Atomics (`AtomicInteger`, `AtomicReference`, `LongAdder`): single-variable read-modify-write without locks.\n- `synchronized` / `ReentrantLock`: invariants that span several variables, or check-then-act sequences. `ReentrantLock` adds `tryLock` with a timeout, fairness and interruptible locking.\n\n`LongAdder` keeps per-thread cells and sums them on read, so it's faster than `AtomicLong` under heavy contention. That suits metrics like executed-test counters.",
+   "solution_code": "import java.util.concurrent.*;\nimport java.util.concurrent.atomic.AtomicInteger;\n\npublic class CounterDemo {\n    static volatile int volatileCount = 0;          // visible, but ++ is NOT atomic\n    static final AtomicInteger atomicCount = new AtomicInteger();\n\n    public static void main(String[] args) throws Exception {\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        for (int i = 0; i < 8; i++) pool.submit(() -> {\n            for (int j = 0; j < 50_000; j++) { volatileCount++; atomicCount.incrementAndGet(); }\n        });\n        pool.shutdown(); pool.awaitTermination(30, TimeUnit.SECONDS);\n        System.out.println(\"expected 400000\");\n        System.out.println(\"volatile int ++     : \" + volatileCount + \"  (lost updates likely)\");\n        System.out.println(\"AtomicInteger       : \" + atomicCount.get());\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "CounterDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "java-05:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "ConcurrentHashMap: compound actions and nulls",
+   "section": "java",
+   "topic_tags": [
+    "ConcurrentHashMap"
+   ],
+   "question": "A shared driver-capabilities cache uses a `ConcurrentHashMap`:\n\n```\nif (!cache.containsKey(browser)) {\n    cache.put(browser, loadCapabilities(browser)); // slow: 2 s\n}\nreturn cache.get(browser);\n```\nIs this thread-safe? What happens with `cache.put(\"edge\", null)`? Fix the code.",
+   "interview_answer": "Each individual call is thread-safe, but the check-then-act sequence isn't atomic. Two threads can both see the key missing and both run the 2-second load; one overwrites the other. That's wasted work at best, and inconsistent objects at worst.\n\n`cache.put(\"edge\", null)` throws `NullPointerException`, because `ConcurrentHashMap` allows neither null keys nor null values.\n\nThe fix is `return cache.computeIfAbsent(browser, this::loadCapabilities);`. The mapping function runs at most once per key, atomically. It must be short and must not modify the same map, since other updates to that bin wait on it. If the loader can return \"nothing\", I'd store an `Optional` or a sentinel value instead of null.",
+   "explanation": "A thread-safe collection doesn't make your algorithm thread-safe. Compound operations need the atomic APIs:\n- `putIfAbsent`, `computeIfAbsent`, `computeIfPresent`, `compute`, `merge` (for example `counts.merge(key, 1, Integer::sum)` for a concurrent frequency count);\n- `replace(key, old, new)` for compare-and-set semantics.\n\n`computeIfAbsent` caveats: the function runs while holding a lock on that hash bin. Keep it fast, never call back into the same map recursively (on Java 8 that could livelock; on 9+ it throws `IllegalStateException`), and if it returns null, no mapping is recorded.\n\nWhy null is banned: in a concurrent map, `get(k) == null` can't distinguish \"absent\" from \"mapped to null\", and you can't check `containsKey` atomically afterwards.\n\nIterators are weakly consistent: no CME, but they may or may not reflect concurrent updates. `size()` is an estimate under concurrency.",
+   "solution_code": "import java.util.concurrent.*;\nimport java.util.concurrent.atomic.AtomicInteger;\n\npublic class ChmDemo {\n    static final AtomicInteger loads = new AtomicInteger();\n    static String load(String b) {\n        loads.incrementAndGet();\n        try { Thread.sleep(200); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }\n        return b + \"-caps\";\n    }\n    static void run(String label, boolean atomic) throws Exception {\n        ConcurrentHashMap<String, String> cache = new ConcurrentHashMap<>(); loads.set(0);\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        for (int i = 0; i < 8; i++) pool.submit(() -> {\n            if (atomic) cache.computeIfAbsent(\"chrome\", ChmDemo::load);\n            else if (!cache.containsKey(\"chrome\")) cache.put(\"chrome\", load(\"chrome\"));\n        });\n        pool.shutdown(); pool.awaitTermination(10, TimeUnit.SECONDS);\n        System.out.println(label + \": loadCapabilities called \" + loads.get() + \" time(s)\");\n    }\n    public static void main(String[] args) throws Exception {\n        run(\"check-then-act   \", false);\n        run(\"computeIfAbsent  \", true);\n        try { new ConcurrentHashMap<String, String>().put(\"edge\", null); }\n        catch (NullPointerException e) { System.out.println(\"put(\\\"edge\\\", null) -> NullPointerException\"); }\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "main_classes": [
+    "ChmDemo"
+   ],
+   "test_harness": null,
+   "starter_code": null,
+   "runnable": true,
+   "jvm_args": []
+  }
+ ]
+}

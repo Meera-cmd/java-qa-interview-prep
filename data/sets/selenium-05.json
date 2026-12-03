@@ -1,0 +1,157 @@
+{
+ "set_id": "selenium-05",
+ "kind": "topic",
+ "topic": "selenium",
+ "topic_name": "Selenium with Java",
+ "day": 5,
+ "title": "Selenium with Java - Day 5: User actions, visual checks and debugging",
+ "label": "Selenium with Java · Day 5",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 1
+ },
+ "topics": [
+  "Actions class",
+  "Class-token matching pitfall",
+  "Debugging with browser console and network logs",
+  "JavaScript click vs native click",
+  "Pure-Java core"
+ ],
+ "pdf": "pdf/sets/selenium-05.pdf",
+ "data": "data/sets/selenium-05.json",
+ "questions": [
+  {
+   "key": "selenium-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Actions class",
+   "section": "selenium",
+   "topic_tags": [
+    "Actions class"
+   ],
+   "question": "What is the `Actions` class used for? Give examples of hover menus, drag and drop, and keyboard shortcuts, and explain why `build().perform()` and `perform()` behave the same in Selenium 4.",
+   "interview_answer": "`Actions` builds complex user gestures through the W3C Actions API: mouse moves, clicks with modifiers, double-click, right-click (`contextClick`), click-and-hold, drag and drop, scrolling (`scrollToElement` and `scrollByAmount` in Selenium 4), and keyboard key down/up sequences.\n- Hover menu: `new Actions(driver).moveToElement(menu).pause(Duration.ofMillis(300)).click(subItem).perform();`\n- Drag and drop: `dragAndDrop(src, target)`, or click-and-hold, move by an offset, then release.\n- Shortcut: `keyDown(Keys.CONTROL).sendKeys(\"a\").keyUp(Keys.CONTROL).perform()` (on macOS use `Keys.COMMAND`).\n\n`perform()` internally builds and executes the sequence, so `build()` is redundant now. It was relevant in Selenium 2/3 for composite actions.",
+   "explanation": "How it works: Actions are sent as input-source \"ticks\" (pointer, key and wheel sources) to the driver, which dispatches native-like events, unlike the JS `click()`.\n\nGotchas:\n- HTML5 drag and drop (`draggable=true` with dataTransfer) often doesn't work with WebDriver actions in Chrome. The workarounds are a JS-simulated DnD, or the app's own keyboard alternative.\n- Hover on headless runs: menus that open on `:hover` need the element in the viewport, so scroll first.\n- `Keys.chord(Keys.CONTROL, \"a\")` with `sendKeys` on an element is a simpler shortcut.\n- Release state: an interrupted action chain can leave keys held down. `((RemoteWebDriver) driver).resetInputState()` clears it.\n\nAccessibility angle: if a feature is only possible with a precise drag, it probably fails keyboard accessibility (WCAG 2.1.1), which is worth raising as a defect.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "locator",
+   "topic": "Class-token matching pitfall",
+   "section": "selenium",
+   "topic_tags": [
+    "Class-token matching pitfall"
+   ],
+   "question": "The notification list below uses utility classes. Write a locator that matches **only the alerts whose class list contains the exact token `error`**. A naive `contains(@class,'error')` also matches `error-boundary` and `no-error`.",
+   "interview_answer": "CSS handles class tokens natively: `#notifications li.error`. The `.error` class selector matches the whitespace-separated token exactly, so it ignores `no-error` and `error-boundary`, and it doesn't care about extra spaces.\n\nIn XPath 1.0 (which browsers implement), I need the token trick:\n`//ul[@id='notifications']/li[contains(concat(' ', normalize-space(@class), ' '), ' error ')]`\n\n`normalize-space` collapses the double spaces, and padding with spaces on both sides turns a substring check into an exact token check. This is a classic interview trap, because `contains(@class,'error')` returns 4 elements here instead of 2.",
+   "explanation": "Why `@class='alert error'` is also wrong: the attribute order and spacing aren't guaranteed (`\"alert  error  dismissible\"`), so equality on the whole attribute is brittle.\n\nCSS attribute operators:\n- `[class~='error']` matches a whitespace-separated token, the same as `.error`.\n- `[class*='error']` is a substring match (bad here).\n- `[class^='alert']` is prefix and `[class$='x']` is suffix.\n\nXPath 2.0 has `tokenize()`, but browsers only implement XPath 1.0 for `document.evaluate`, so `concat` is the portable trick.\n\nValidation: always check the match count in DevTools (`$$(\"#notifications li.error\").length`). A locator that matches more elements than intended passes silently with `findElement`, which picks the first, and fails later in confusing ways.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<ul id=\"notifications\">\n  <li class=\"alert error\">Payment failed: card declined</li>\n  <li class=\"alert warning\">Session expires in 2 minutes</li>\n  <li class=\"alert no-error\">Sync completed</li>\n  <li class=\"alert  error  dismissible\">Upload failed: file too large</li>\n  <li class=\"error-boundary\">Widget crashed</li>\n</ul>\n",
+   "target": "#notifications li.error",
+   "model_locators": [
+    "#notifications li.error",
+    "//ul[@id='notifications']/li[contains(concat(' ', normalize-space(@class), ' '), ' error ')]"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-05:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: visual diff percentage",
+   "section": "selenium",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "For a lightweight visual check, screenshots are converted into `int[][]` matrices of grayscale pixels (0–255). Implement `ImageDiff.diffPercent(int[][] baseline, int[][] actual, int tolerance)`:\n- throw `IllegalArgumentException(\"Size mismatch\")` if the dimensions differ;\n- a pixel \"differs\" when `|a - b| > tolerance` (to absorb anti-aliasing noise);\n- return the percentage of differing pixels, rounded to 2 decimals.\n\nAlso implement `ImageDiff.matches(baseline, actual, tolerance, maxDiffPercent)`.",
+   "interview_answer": "I validate that the row count and every row length match, then do a double loop counting pixels where `Math.abs(b[i][j] - a[i][j]) > tolerance`. The percentage is `diff * 100.0 / total`, rounded with `Math.round(x * 100) / 100.0`, or `BigDecimal` for exact HALF_UP. An empty image has 0% difference. `matches` is `diffPercent(...) <= maxDiffPercent`.\n\nThat's O(w·h). In a real framework the matrices come from `ImageIO.read` on Selenium's `getScreenshotAs(OutputType.BYTES)`, and I'd also produce a diff image highlighting the changed pixels for the report.",
+   "explanation": "Why tolerance and a threshold? Fonts, anti-aliasing, GPU differences and sub-pixel rendering differ between machines, so a pixel-exact comparison is flaky. A per-pixel tolerance absorbs tiny intensity changes, and a global percentage threshold absorbs small areas such as a blinking cursor.\n\nPractical visual testing:\n- Mask dynamic regions (dates, ads, carousels) before comparing.\n- Compare element screenshots (`element.getScreenshotAs`), not full pages.\n- Fix the viewport size, fonts and browser version (run in Docker).\n- Store baselines per browser and resolution.\n\nTools: AShot (Java), Applitools (AI visual comparison), Percy, and Playwright's `toHaveScreenshot`. Mention that perceptual or AI diffing reduces false positives, which links to the AI-in-testing topic.",
+   "solution_code": "public class ImageDiff {\n    /** Percentage (0-100, 2 decimals) of pixels whose grayscale delta exceeds tolerance. */\n    public static double diffPercent(int[][] baseline, int[][] actual, int tolerance) {\n        if (baseline.length != actual.length) throw new IllegalArgumentException(\"Size mismatch\");\n        long total = 0, diff = 0;\n        for (int y = 0; y < baseline.length; y++) {\n            if (baseline[y].length != actual[y].length) throw new IllegalArgumentException(\"Size mismatch\");\n            for (int x = 0; x < baseline[y].length; x++) {\n                total++;\n                if (Math.abs(baseline[y][x] - actual[y][x]) > tolerance) diff++;   // beyond noise => changed\n            }\n        }\n        if (total == 0) return 0.0;\n        return Math.round(diff * 100.0 / total * 100) / 100.0;                     // 2 decimals\n    }\n\n    public static boolean matches(int[][] baseline, int[][] actual, int tolerance, double maxDiffPercent) {\n        return diffPercent(baseline, actual, tolerance) <= maxDiffPercent;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(w·h) time, O(1) extra space.",
+   "sources": [],
+   "test_harness": "public class ImageDiffHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!exp.equals(got)) { fails++; System.out.println(\"FAIL  \" + name + \" expected \" + exp + \" got \" + got); }\n        else System.out.println(\"ok    \" + name + \" -> \" + got);\n    }\n    public static void main(String[] args) {\n        int[][] base = {{10, 10, 10}, {10, 10, 10}, {10, 10, 10}};\n        int[][] noisy = {{12, 9, 10}, {10, 13, 10}, {10, 10, 7}};\n        int[][] changed = {{10, 10, 10}, {200, 10, 10}, {10, 10, 255}};\n        eq(\"identical\", 0.0, ImageDiff.diffPercent(base, base, 0));\n        eq(\"noise within tolerance 3\", 0.0, ImageDiff.diffPercent(base, noisy, 3));\n        eq(\"noise with tolerance 0\", 44.44, ImageDiff.diffPercent(base, noisy, 0));\n        eq(\"2 of 9 changed\", 22.22, ImageDiff.diffPercent(base, changed, 5));\n        eq(\"matches under threshold\", true, ImageDiff.matches(base, changed, 5, 25.0));\n        eq(\"fails over threshold\", false, ImageDiff.matches(base, changed, 5, 10.0));\n        eq(\"empty images\", 0.0, ImageDiff.diffPercent(new int[0][0], new int[0][0], 0));\n        try { ImageDiff.diffPercent(base, new int[][]{{1, 2}}, 0); eq(\"size mismatch\", \"exception\", \"none\"); }\n        catch (IllegalArgumentException e) { eq(\"size mismatch message\", \"Size mismatch\", e.getMessage()); }\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "ImageDiffHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\npublic class ImageDiff {\n\n    public static double diffPercent(int[][] baseline, int[][] actual, int tolerance) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static boolean matches(int[][] baseline, int[][] actual, int tolerance, double maxDiffPercent) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-05:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Debugging with browser console and network logs",
+   "section": "selenium",
+   "topic_tags": [
+    "Debugging with browser console and network logs"
+   ],
+   "question": "A checkout test fails about 1 time in 20 on CI with \"Order confirmation not displayed\". The screenshot shows a spinner. You can't reproduce it locally. How would you use Selenium 4's DevTools or BiDi capabilities and other evidence to find the root cause?",
+   "interview_answer": "I'd instrument the failing test to capture what the browser saw:\n1. Network: with Chrome DevTools (`DevTools devTools = ((HasDevTools) driver).getDevTools(); devTools.send(Network.enable(...))`) or BiDi `Network` listeners, record the requests and responses around checkout: status codes, timing, failed requests. Often the place-order API returns a 502 or takes 25 s on CI.\n2. Console: collect JS errors via BiDi `LogInspector.onJavaScriptException` or the browser logs. An unhandled promise rejection would leave the spinner up forever.\n3. Correlate: attach the request IDs and timestamps to the report and match them against backend logs or tracing (Kibana, Datadog), using a correlation id header.\n\nThat usually splits it into a product bug (an API error the UI doesn't handle, which needs a defect plus an error-state test), an environment issue (a slow CI dependency), or a test issue (an explicit wait too short for a legitimately slow operation).",
+   "explanation": "CDP vs BiDi: CDP is Chrome and Edge only and tied to browser versions, through Selenium's `devtools.vNNN` packages. WebDriver BiDi is the W3C cross-browser successor that Selenium is moving to (`org.openqa.selenium.bidi`). Prefer BiDi APIs where they're available.\n\nUseful capabilities:\n- Network interception and mocking: simulate a 500 from the payment API to test error handling deterministically.\n- Throttling: emulate 3G to reproduce timing issues.\n- Geolocation and timezone overrides.\n- Basic-auth injection.\n- Performance metrics.\n\nEvidence on every failure: a screenshot, the DOM snapshot (`getPageSource`), console errors, a HAR-like network summary, a video (Grid), and the test data used. Attach it through listeners so it never depends on individual tests.\n\nLead angle: classify flaky failures by root cause over time. \"Unhandled backend error leaves spinner\" should become a product defect with a UX requirement (timeouts and retry messaging), not a longer wait.",
+   "solution_code": "// Display-only sketch (Chrome/Edge, Selenium 4 CDP; version package depends on your browser)\nDevTools devTools = ((HasDevTools) driver).getDevTools();\ndevTools.createSession();\ndevTools.send(Network.enable(Optional.empty(), Optional.empty(), Optional.empty()));\ndevTools.addListener(Network.responseReceived(), r -> {\n    Response res = r.getResponse();\n    if (res.getStatus() >= 400) log.warn(\"HTTP {} {} ({} ms)\", res.getStatus(), res.getUrl(), res.getTiming().map(t -> t.getReceiveHeadersEnd()).orElse(null));\n});\ndevTools.addListener(Log.entryAdded(), e -> log.warn(\"console {}: {}\", e.getLevel(), e.getText()));\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-05:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "JavaScript click vs native click",
+   "section": "selenium",
+   "topic_tags": [
+    "JavaScript click vs native click"
+   ],
+   "question": "A teammate \"fixed\" an `ElementClickInterceptedException` by replacing `element.click()` with `((JavascriptExecutor) driver).executeScript(\"arguments[0].click()\", element)`. The test now passes. Why might this be a bad fix, and when is a JS click acceptable?",
+   "interview_answer": "The native WebDriver click simulates a real user. It scrolls the element into view, checks it's visible, enabled and not covered, and clicks at its centre. The intercepted exception means something else would receive the click: a cookie banner, a sticky header, a loading overlay or a modal. That's often exactly what a real user would hit, so it can be a genuine bug.\n\nA JS click calls the DOM `click()` directly, bypassing visibility and overlap checks. It can click hidden or disabled-looking elements, so the test passes while users are blocked.\n\nThe right fix is to wait for the overlay to disappear (`invisibilityOfElementLocated(spinner)`), close the banner, scroll the element out from under the sticky header, or wait for `elementToBeClickable`.\n\nA JS click is acceptable only as a deliberate, documented exception, for example a known third-party overlay outside the product's scope, and never as a default `click()` in the framework.",
+   "explanation": "What native click checks: the element is in the viewport after scrolling, displayed, enabled, and the element at its centre point is the element itself or a descendant (the hit test). Failing these gives `ElementNotInteractableException` or `ElementClickInterceptedException`.\n\nWhat JS click skips: everything above. It also doesn't fire the full pointer-event sequence (`pointerdown`, `mousedown`, `focus`, `mouseup`, `click`), so apps relying on `mousedown` or focus handlers may behave differently.\n\nSimilar anti-patterns: setting input values with JS instead of `sendKeys` (skips key events and validation), and `scrollIntoView` with `{block:'center'}` hacks everywhere instead of fixing layout issues.\n\nLead guidance: make it a code-review rule. JS interactions go through a clearly named helper (`jsClickBypassingChecks`) with a mandatory comment and a reason, so every usage is visible and can be audited.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

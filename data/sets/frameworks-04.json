@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-04",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 4,
+ "title": "Automation Frameworks & Design Patterns - Day 4: Fluent APIs, Decorator, flakiness and statics",
+ "label": "Automation Frameworks & Design Patterns · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Decorator pattern",
+  "Fluent interfaces and method chaining",
+  "Reducing flakiness framework-wide",
+  "Static WebDriver and static utility classes"
+ ],
+ "pdf": "pdf/sets/frameworks-04.pdf",
+ "data": "data/sets/frameworks-04.json",
+ "questions": [
+  {
+   "key": "frameworks-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Fluent interfaces and method chaining",
+   "section": "frameworks",
+   "topic_tags": [
+    "Fluent interfaces and method chaining"
+   ],
+   "question": "What is a fluent interface, and how do you use it in page objects or API test helpers? What are its downsides?",
+   "interview_answer": "A fluent interface returns an object, often `this` or the next page, from each method so calls can be chained into a readable sentence: `searchPage.enterTerm(\"laptop\").filterByBrand(\"Dell\").sortBy(PRICE_ASC).openFirstResult()`. RestAssured's `given().header(...).body(...).when().post(\"/orders\").then().statusCode(201)` is a famous fluent DSL.\n\nBenefits: readability, discoverability via autocomplete, and less temporary-variable noise.\n\nDownsides: long chains are hard to debug, because a stack trace points to one line. Mutable builders can be reused accidentally. And when a method's return type is the wrong page, the chain hides navigation mistakes until runtime. I keep chains to a reasonable length and break them at meaningful steps.",
+   "explanation": "Implementation tips:\n- For same-page actions, return `this`; for navigation, return the new page object.\n- For inheritance with fluent base methods, use self-bounded generics (`BasePage<T extends BasePage<T>>`) so base methods return the subclass type.\n- For builders, make `build()` return immutable objects to avoid shared-state bugs.\n\nLogging in fluent APIs: a decorator or AOP (AspectJ with Allure's `@Step`) can record each chained step for the report, without manual log calls.\n\nDebugging: IntelliJ can step into chained calls. Splitting a chain into variables temporarily helps isolate a failing step.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Decorator pattern: WebDriver listeners",
+   "section": "frameworks",
+   "topic_tags": [
+    "Decorator pattern"
+   ],
+   "question": "How does the Decorator pattern apply to WebDriver? Show how you'd add logging and highlighting of every click without touching the page objects.",
+   "interview_answer": "A decorator wraps an object implementing the same interface and adds behaviour before or after delegating. In Selenium 4, `EventFiringDecorator` wraps a `WebDriver` and calls a `WebDriverListener` around each command: `beforeClick`, `afterClick`, `beforeFindElement`, `onError` and so on.\n\nI create a `LoggingListener` that logs each action with its locator and duration, and optionally highlights the element with JS in debug mode. Then I decorate the driver once in the factory: `new EventFiringDecorator<>(listener).decorate(driver)`. Page objects keep using `WebDriver` and are unaware of it.\n\nThis is the open/closed principle in action: new cross-cutting behaviour (metrics, screenshots on error, a slow-mode delay) without modifying existing classes.",
+   "explanation": "Selenium 3 had `EventFiringWebDriver` and `WebDriverEventListener`. Both are deprecated in favour of `EventFiringDecorator` and `WebDriverListener` in Selenium 4.\n\nOther decorators in testing:\n- A `RetryingHttpClient` around the API client.\n- Caching decorators for expensive lookups.\n- Java I/O streams (`BufferedReader` wrapping a `FileReader`), the textbook example.\n\nGotchas: the decorated driver is a proxy, so casting it to `ChromeDriver` fails. Keep a reference to the original driver if you need vendor APIs, or use `WrapsDriver`. Keep the listener logic fast, because it runs on every command.",
+   "solution_code": "// Display-only sketch\npublic class LoggingListener implements WebDriverListener {\n    private static final Logger log = LoggerFactory.getLogger(LoggingListener.class);\n    private final ThreadLocal<Long> t0 = new ThreadLocal<>();\n    @Override public void beforeClick(WebElement el) { t0.set(System.nanoTime()); }\n    @Override public void afterClick(WebElement el) {\n        log.info(\"click {} ({} ms)\", el, (System.nanoTime() - t0.get()) / 1_000_000);\n    }\n    @Override public void onError(Object target, Method m, Object[] args, InvocationTargetException e) {\n        log.error(\"{} failed: {}\", m.getName(), e.getTargetException().getMessage());\n    }\n}\n// in DriverFactory: driver = new EventFiringDecorator<>(new LoggingListener()).decorate(rawDriver);\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Reducing flakiness framework-wide",
+   "section": "frameworks",
+   "topic_tags": [
+    "Reducing flakiness framework-wide"
+   ],
+   "question": "Your nightly suite of 1,800 tests has a 7% flaky failure rate, and the team has stopped trusting red builds. You're asked to bring it below 1% in one quarter. What's your plan?",
+   "interview_answer": "1. Measure first: record every test result with history (Allure history, ReportPortal, or a DB) and compute the flakiness per test: tests that flip pass/fail on the same commit. I'd categorise the top 50 offenders by root cause: synchronisation, test-data collisions, order dependence, environment/infrastructure, real product race conditions.\n2. Quarantine: move known-flaky tests to a separate non-blocking job, each with an owner and a ticket, so the main signal becomes trustworthy immediately.\n3. Fix systematically by category, not one test at a time: a framework-wide wait helper (no sleeps, implicit wait = 0), unique data per test, API-based setup instead of UI, test isolation (no shared users), stable locators (data-testid agreements with developers), and environment health checks before the run.\n4. Prevent: a PR gate that runs new tests 5–10 times, code-review rules, and a flakiness SLO on the team dashboard.\n\nRetries only for clearly infrastructure-related exceptions, and always reported, never silent.",
+   "explanation": "Root-cause categories and typical fixes:\n- Timing: explicit waits on app state, waiting for network idle or spinners.\n- Data: builders with unique ids, cleanup, no reliance on pre-existing data.\n- Order dependence: run in random order (Surefire `runOrder=random`) to expose it.\n- Environment: dedicated test environments, service virtualisation for unstable third parties.\n- Product bugs: real race conditions found by flaky tests. Report them, don't mask them.\n\nMetrics: flaky rate = flaky executions ÷ total executions; also MTTR for flaky tests and the quarantine size trend.\n\nGoogle's research reports that about 16% of its tests show some flakiness, and that flakiness correlates with test size and resource usage. Smaller, faster tests flake less, which argues for pushing coverage down the pyramid.\n\nStakeholder communication: a weekly dashboard showing the trend toward the 1% goal, top offenders and fixes merged.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Static WebDriver and static utility classes",
+   "section": "frameworks",
+   "topic_tags": [
+    "Static WebDriver and static utility classes"
+   ],
+   "question": "A framework stores the driver as `public static WebDriver driver` in `BaseTest`, and every page uses it directly. Tests pass sequentially. What breaks when you enable parallel execution, and why is `static` a testability problem beyond parallelism?",
+   "interview_answer": "With parallel threads, all tests share the one static field. Thread B's `driver = new ChromeDriver()` overwrites thread A's reference, so tests click in each other's browsers, sessions leak or quit underneath other tests, and failures look random.\n\nThe fix is per-thread scoping: `ThreadLocal<WebDriver>` in a `DriverManager` with `get()`, `set()` and `quit()` plus `remove()`, or DI scopes, with pages receiving the driver through their constructor.\n\nBeyond parallelism, statics create hidden global state. Classes have invisible dependencies, you can't substitute a fake or decorated driver in unit tests of the framework, initialisation order matters, and state leaks between tests even sequentially, for example when a previous test's driver is left in a bad state.",
+   "explanation": "Constructor injection (`new LoginPage(driver)`) makes dependencies explicit and testable. Page objects shouldn't reach out to a global.\n\nThreadLocal caveats: always `remove()` after `quit()`. TestNG and JUnit reuse pool threads, so a stale driver from a previous test could leak. Parallel modes in which one test's methods run on different threads (some data-provider parallelism) need care.\n\nStatic is fine for stateless, pure utilities (string formatting, date helpers) and constants. It's problematic for anything holding state or resources.\n\nDetecting the issue: run with `parallel=\"methods\"` and a thread count above 1 in a PR job. Shared static state quickly reveals itself. An ArchUnit rule can forbid `static WebDriver` fields in the codebase.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

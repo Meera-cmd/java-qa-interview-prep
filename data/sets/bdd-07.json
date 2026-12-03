@@ -1,0 +1,125 @@
+{
+ "set_id": "bdd-07",
+ "kind": "topic",
+ "topic": "bdd",
+ "topic_name": "BDD & Cucumber",
+ "day": 7,
+ "title": "BDD & Cucumber - Day 7: Advanced Cucumber engineering",
+ "label": "BDD & Cucumber · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Cucumber reports and plugins",
+  "Cucumber with RestAssured for API BDD",
+  "Migrating Cucumber 4 to 7 in a big suite",
+  "Step definition reuse vs readability"
+ ],
+ "pdf": "pdf/sets/bdd-07.pdf",
+ "data": "data/sets/bdd-07.json",
+ "questions": [
+  {
+   "key": "bdd-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Cucumber reports and plugins",
+   "section": "bdd",
+   "topic_tags": [
+    "Cucumber reports and plugins"
+   ],
+   "question": "Which Cucumber plugins and reporters do you use, and how do you attach screenshots and logs to a scenario?",
+   "interview_answer": "Built-in plugins: `pretty` (console), `html:target/cucumber.html`, `json:target/cucumber.json`, `junit:target/cucumber.xml` (for CI trend parsing), `message` (the newer NDJSON protocol), `rerun:target/rerun.txt`, `timeline`.\n\nThird-party: Allure (allure-cucumber7-jvm), Serenity, and the ExtentReports adapter.\n\nAttachments: in an `@After` hook, `if (scenario.isFailed()) scenario.attach(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES), \"image/png\", scenario.getName());` and `scenario.log(\"orderId=\" + ctx.orderId)` for text. Allure also captures the steps automatically, and supports attaching API request/response logs through its RestAssured filter.",
+   "explanation": "Publishing: cucumber.io's report publishing (`cucumber.publish.enabled`) creates a shareable online report, but make sure that's acceptable for company data (usually it's not, so keep reports internal).\n\nCI integration: Jenkins with the Cucumber Reports plugin (from the JSON) or the Allure plugin, keeping history for trends.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Cucumber with RestAssured for API BDD",
+   "section": "bdd",
+   "topic_tags": [
+    "Cucumber with RestAssured for API BDD"
+   ],
+   "question": "How would you structure Cucumber scenarios for API testing so they stay business-readable rather than becoming HTTP scripts?",
+   "interview_answer": "Avoid steps like `When I send a POST to \"/v2/orders\" with body \"order.json\"` and `Then the status code is 201`, unless the audience is API consumers testing the contract itself.\n\nWrite domain-level steps, and keep HTTP in the glue:\n```\nGiven Meera has ₹500 in her wallet\nWhen she pays ₹300 for order \"ORD-1\" using her wallet\nThen her wallet balance is ₹200\nAnd the order is marked as paid\n```\nThe steps call `WalletApi` and `OrderApi` clients built on RestAssured (base specs, auth filters, POJOs through Jackson, logging filters attached to the report). Status-code and schema checks go inside the client or in a separate contract test layer. The exception: public API products, where the consumers are developers, can legitimately have HTTP-level Gherkin.",
+   "explanation": "RestAssured base specification: `RequestSpecBuilder` with the base URI, an auth token filter, content type, and `AllureRestAssured` for the reporting. Response specs for the common checks.\n\nSchema validation: `matchesJsonSchemaInClasspath(\"schemas/order.json\")` in the client or the contract tests.\n\nThe same abstraction enables the UI/API layer switching discussed earlier.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Migrating Cucumber 4 to 7 in a big suite",
+   "section": "bdd",
+   "topic_tags": [
+    "Migrating Cucumber 4 to 7 in a big suite"
+   ],
+   "question": "Your framework runs on Cucumber 4 with JUnit 4 runners, regex steps and the deprecated tag syntax. Plan the migration to Cucumber 7 and the JUnit 5 platform for 1,500 scenarios with minimal disruption.",
+   "interview_answer": "1. Inventory: runners, custom plugins, the tag syntax used, hooks with `ScenarioInterface`/`cucumber.api` imports, the DI module, the reporting integrations, the parallel plugin.\n2. Upgrade in stages: first to the latest 6.x (fix the `io.cucumber` package imports and the tag expressions), then to 7.x with `cucumber-junit-platform-engine`, replacing `@RunWith(Cucumber.class)` runners with `@Suite` + `@IncludeEngines(\"cucumber\")` + `@SelectClasspathResource(\"features\")`, with the configuration moved to junit-platform.properties.\n3. Mechanical refactors with scripts or OpenRewrite recipes: imports, tags (`~@wip` to `not @wip`), and data table changes (`DataTable` to `@DataTableType`).\n4. Regex steps can stay (both expression types are supported), and migrate gradually to Cucumber Expressions.\n5. Parallel: replace the parallel plugin with the native scenario-level parallelism; verify thread-safety.\n6. Strict mode is now always on: fix the undefined and pending steps surfaced.\n7. Run old and new side by side in CI for a sprint, compare the results and counts, then switch over.",
+   "explanation": "Risks: plugin compatibility (Extent, custom formatters); the hook API changes; DataTable converters (XStream-based automatic conversion was removed in Cucumber 3+, so you need explicit `@DataTableType`); report path changes breaking CI parsing.\n\nCommunication: freeze big feature work for the migration window, publish a migration guide, pair with the teams on their first PRs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Step definition reuse vs readability",
+   "section": "bdd",
+   "topic_tags": [
+    "Step definition reuse vs readability"
+   ],
+   "question": "To maximise reuse, a team builds generic steps like `When I click on {string}` and `Then I should see {string}` and writes all scenarios with them. Reuse is 95%. Is that good?",
+   "interview_answer": "No. It's high reuse of the wrong kind. Generic UI steps turn feature files into imperative scripts (clicks and texts), which kills the business readability and documentation value, and couples the scenarios to UI wording. It also pushes the logic into feature files: no abstraction, harder maintenance when flows change, since every scenario has to be edited.\n\nThe right reuse is at the domain level (`When she checks out with UPI`), with reuse happening in the glue and page-object layers underneath. A modest step reuse ratio with expressive domain steps beats 95% reuse of \"click\" steps. If the team really wants generic UI steps, they don't need Gherkin: plain code is more maintainable.",
+   "explanation": "Metric caution: the step reuse ratio is a means, not a goal. Measure readability through stakeholder reviews and maintenance cost per change.\n\nThe pattern \"Cucumber as a UI scripting DSL\" is one of the most cited BDD anti-patterns, in Cucumber's own docs and in the community (Aslak Hellesøy, Seb Rose).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

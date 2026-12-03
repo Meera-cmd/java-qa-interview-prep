@@ -1,0 +1,125 @@
+{
+ "set_id": "jenkins-06",
+ "kind": "topic",
+ "topic": "jenkins",
+ "topic_name": "Jenkins & CI/CD",
+ "day": 6,
+ "title": "Jenkins & CI/CD - Day 6: Security, governance and alternatives",
+ "label": "Jenkins & CI/CD · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Jenkins security basics",
+  "Jenkins vs GitHub Actions vs GitLab CI",
+  "Replay and restart from stage",
+  "Test results dashboard across 30 jobs"
+ ],
+ "pdf": "pdf/sets/jenkins-06.pdf",
+ "data": "data/sets/jenkins-06.json",
+ "questions": [
+  {
+   "key": "jenkins-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Jenkins security basics",
+   "section": "jenkins",
+   "topic_tags": [
+    "Jenkins security basics"
+   ],
+   "question": "As the lead responsible for the automation CI, what Jenkins security practices do you enforce?",
+   "interview_answer": "- Authentication through SSO (LDAP, SAML, OIDC); no shared admin accounts.\n- Authorisation with role-based or matrix strategies; folder-level permissions per team.\n- Controller executors set to 0; agents isolated; ephemeral agents preferred.\n- Plugins minimal, updated regularly (many CVEs come from plugins); Jenkins LTS upgrades.\n- Credentials scoped to folders; an external vault; no secrets in Jenkinsfiles.\n- The script approval or sandbox for pipelines; restricted who can edit shared libraries.\n- CSRF protection on; agent-to-controller security on.\n- Audit logs; backups (or JCasC-based rebuilds).\n- Webhook secrets; HTTPS everywhere.",
+   "explanation": "Jenkins security advisories are frequent. Subscribe, and patch quickly.\n\nPipelines from untrusted forks (PRs from forks in public repos) shouldn't get access to secrets. Configure the trust settings in multibranch.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Jenkins vs GitHub Actions vs GitLab CI",
+   "section": "jenkins",
+   "topic_tags": [
+    "Jenkins vs GitHub Actions vs GitLab CI"
+   ],
+   "question": "Compare Jenkins with GitHub Actions and GitLab CI for running test automation. When would you choose each?",
+   "interview_answer": "- Jenkins: self-hosted and highly customisable (thousands of plugins), works with any SCM, strong for complex enterprise pipelines and on-prem constraints. But: maintenance overhead (controller, plugins, upgrades, security), and Groovy complexity.\n- GitHub Actions: native to GitHub, YAML workflows, a huge marketplace of actions, matrix builds, hosted runners (Linux, Windows, macOS) or self-hosted runners, easy PR integration. Hosted minutes cost money at scale, and complex orchestration is less flexible.\n- GitLab CI: integrated with GitLab (SCM, registry, environments, review apps), YAML pipelines with stages, DAGs and parent-child pipelines, good built-in test report visualisation.\n\nMy choice: follow the organisation's SCM and platform strategy. A new cloud-native team on GitHub goes with Actions; an existing heavy Jenkins estate with on-prem needs stays on Jenkins with modernisation (JCasC, Kubernetes agents, shared libraries). The test framework should be CI-agnostic (just `mvn test` plus reports), so migration is easy.",
+   "explanation": "Portability tip: keep the logic in scripts or Maven profiles, and the CI files thin. Then switching CI systems is mostly translating the YAML or Groovy.\n\nOthers: Azure DevOps Pipelines, CircleCI, TeamCity, Buildkite.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Test results dashboard across 30 jobs",
+   "section": "jenkins",
+   "topic_tags": [
+    "Test results dashboard across 30 jobs"
+   ],
+   "question": "Management wants one dashboard showing the automation health across 30 Jenkins jobs for 10 teams: pass rates, flakiness, durations, trends. How do you build it?",
+   "interview_answer": "1. Collect: each pipeline publishes its results to a central store, either through a shared-library step (posting JSON summaries per run: job, suite, environment, browser, pass/fail/skip counts, duration, failed test names, commit) or by scraping the Jenkins API (JUnit results via `/testReport/api/json`). Allure TestOps or ReportPortal can also aggregate the results natively.\n2. Store: a time-series or SQL DB (InfluxDB, Postgres, Elasticsearch).\n3. Visualise in Grafana or Kibana: pass rate per team or suite over time, flaky tests (flip counts), slowest tests, duration trends, failure categories (product, test, environment), MTTR for broken tests.\n4. Alerts: thresholds on a dropping pass rate or a duration spike, posted to the team channels.\n5. Governance: review the dashboard in weekly quality meetings; agree targets with the teams.",
+   "explanation": "ReportPortal adds ML-based auto-analysis of failures, which pairs with the AI triage topic.\n\nStart with 3–5 key metrics. Dashboards with 40 panels go unread.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Replay and restart from stage",
+   "section": "jenkins",
+   "topic_tags": [
+    "Replay and restart from stage"
+   ],
+   "question": "What are the \"Replay\" and \"Restart from Stage\" features in Jenkins pipelines? What are their risks for test pipelines?",
+   "interview_answer": "- Replay: re-run a completed build with a modified Jenkinsfile or library script (edited in the UI) without committing. Useful for debugging pipeline changes quickly.\n- Restart from Stage (declarative): re-run a completed pipeline from a chosen top-level stage, reusing the earlier stages' results (stashes can be preserved with `preserveStashes`).\n\nRisks: Replay creates runs whose pipeline code isn't in version control, so it's not reproducible or auditable, and could bypass reviews if abused for deployments. Restart from Stage reuses old artifacts or results, which may be stale (for example re-running only the deploy stage with an old build, or test results mixed across runs). Restrict these permissions in production pipelines, and use them for debugging only.",
+   "explanation": "Best practice: commit the pipeline changes through PRs; use Replay only on non-production jobs; audit who used Replay (it's logged in the build).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

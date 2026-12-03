@@ -1,0 +1,125 @@
+{
+ "set_id": "jenkins-03",
+ "kind": "topic",
+ "topic": "jenkins",
+ "topic_name": "Jenkins & CI/CD",
+ "day": 3,
+ "title": "Jenkins & CI/CD - Day 3: Shared libraries and reuse",
+ "label": "Jenkins & CI/CD · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Jenkins shared libraries",
+  "Matrix builds for cross-browser testing",
+  "Pipeline is slow and flaky itself",
+  "Stash vs archiveArtifacts"
+ ],
+ "pdf": "pdf/sets/jenkins-03.pdf",
+ "data": "data/sets/jenkins-03.json",
+ "questions": [
+  {
+   "key": "jenkins-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Jenkins shared libraries",
+   "section": "jenkins",
+   "topic_tags": [
+    "Jenkins shared libraries"
+   ],
+   "question": "What's a Jenkins shared library, and how does it help with automation pipelines across many teams?",
+   "interview_answer": "A shared library is a separate Git repo with reusable pipeline code (`vars/*.groovy` for global steps, `src/` for Groovy classes, `resources/` for files), loaded in Jenkinsfiles with `@Library('qa-pipeline-lib@v2') _`.\n\nBenefits: standardised stages (checkout, test, publish reports, notify) across 20+ repos; a single place to fix bugs or add features (for example adding Allure to everyone); concise Jenkinsfiles (`runUiTests(suite: 'smoke', browser: 'chrome')`); enforced quality gates and conventions.\n\nVersioning matters: pin versions or tags so changes don't break every pipeline at once, test the library itself, and document the steps.",
+   "explanation": "Example `vars/runUiTests.groovy`: `def call(Map cfg) { stage('UI tests') { sh \"mvn test -Dsuite=${cfg.suite}...\" } }`.\n\nTesting libraries: JenkinsPipelineUnit for unit tests of the pipeline logic.\n\nTrusted vs untrusted libraries: global (trusted) libraries can run outside the sandbox. Restrict who can modify them.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Matrix builds for cross-browser testing",
+   "section": "jenkins",
+   "topic_tags": [
+    "Matrix builds for cross-browser testing"
+   ],
+   "question": "How would you use the declarative `matrix` directive for cross-browser and cross-environment test runs? Show the structure, and mention excludes.",
+   "interview_answer": "`matrix { axes { axis { name 'BROWSER'; values 'chrome','firefox','edge' } axis { name 'ENV'; values 'qa','staging' } } excludes { exclude { axis { name 'BROWSER'; values 'edge' } axis { name 'ENV'; values 'qa' } } } stages { stage('Test') { steps { sh \"mvn test -Dbrowser=${BROWSER} -Denv=${ENV}\" } } } }`\n\nThis generates parallel cells for each combination (minus the excludes), each a separate branch with its own results. `agent` can be set per cell (`agent { label \"${BROWSER}-node\" }`). Publish the results per cell, with the axis values in the report names or Allure environment, so failures are attributable.",
+   "explanation": "Combine it with `failFast false`, and limit the concurrency to the grid capacity (the `throttle` plugin or lockable resources).\n\nAlternative: a dynamic parallel map in a script for very dynamic combinations.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Pipeline is slow and flaky itself",
+   "section": "jenkins",
+   "topic_tags": [
+    "Pipeline is slow and flaky itself"
+   ],
+   "question": "Developers complain the CI pipeline (not just the tests) is slow and unreliable: queue waits, Maven downloads every build, random agent disconnects, and Docker image pulls timing out. How do you fix the pipeline infrastructure?",
+   "interview_answer": "1. Measure: queue time vs execution time per stage (build time trends, the Pipeline Graph View), and the failure causes classified (infrastructure vs code).\n2. Agents: move to ephemeral Kubernetes or Docker agents with autoscaling to cut queue waits; right-size the executors; dedicate pools for heavy UI tests.\n3. Caching: a local Maven repository cache or proxy (Nexus or Artifactory as a mirror); persistent volume caches for `.m2` in pods; a Docker registry mirror or pull-through cache; pre-baked agent images with the JDK, Maven and browsers.\n4. Reliability: retry wrappers for genuinely transient infrastructure steps (`retry(2) { sh 'docker pull ...' }`), never around tests; health checks for agents; controller tuning (heap, plugin hygiene, regular upgrades).\n5. Pipeline design: run independent stages in parallel; skip unnecessary stages with `when { changeset ... }`; split the fast and slow suites.\n6. Monitor Jenkins with Prometheus metrics and Grafana; set alerts on queue length and agent failures.",
+   "explanation": "Plugin hygiene: too many outdated plugins are a top cause of Jenkins instability and security issues. Audit them regularly.\n\nConfiguration as Code (JCasC) makes the Jenkins configuration reproducible and reviewable.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jenkins-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Stash vs archiveArtifacts",
+   "section": "jenkins",
+   "topic_tags": [
+    "Stash vs archiveArtifacts"
+   ],
+   "question": "What's the difference between `stash`/`unstash` and `archiveArtifacts` in Jenkins? When do you use each?",
+   "interview_answer": "- `stash` stores files temporarily for use later in the same pipeline run, typically to move files between stages running on different agents (test results from parallel shards into a merge stage). Stashes are discarded when the run completes (unless preserved for restarts), and they're meant for small to medium files.\n- `archiveArtifacts` stores files permanently with the build record, downloadable from the UI and API after the build: reports, screenshots, logs, built binaries. Subject to the build discarder retention.\n\nUse stash for in-pipeline transfer, archive for the outputs people need afterwards. For large binaries, publish to an artifact repository (Nexus, S3) instead of archiving them in Jenkins.",
+   "explanation": "Performance: large stashes and archives slow down the controller (files go through it by default). Use external artifact storage plugins (S3) for heavy artifacts like videos.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

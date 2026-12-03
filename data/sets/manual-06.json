@@ -1,0 +1,125 @@
+{
+ "set_id": "manual-06",
+ "kind": "topic",
+ "topic": "manual",
+ "topic_name": "Manual Testing",
+ "day": 6,
+ "title": "Manual Testing - Day 6: Mobile, API and UAT from a manual lens",
+ "label": "Manual Testing · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "API testing without code",
+  "Mobile app manual test considerations",
+  "Positive bias and test case design",
+  "Running UAT with business users"
+ ],
+ "pdf": "pdf/sets/manual-06.pdf",
+ "data": "data/sets/manual-06.json",
+ "questions": [
+  {
+   "key": "manual-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Mobile app manual test considerations",
+   "section": "manual",
+   "topic_tags": [
+    "Mobile app manual test considerations"
+   ],
+   "question": "What do you test in a mobile app beyond its functional flows?",
+   "interview_answer": "- Interruptions: incoming calls, notifications, alarms, switching apps, the screen locking mid-transaction.\n- Network: 4G to Wi-Fi switch, airplane mode, low bandwidth, offline mode and sync.\n- Device and OS fragmentation: screen sizes, notches, OS versions, OEM skins (Xiaomi, Samsung battery optimisations killing background work).\n- Permissions: denied, revoked later, \"allow once\".\n- Battery and memory consumption, app size, cold start time.\n- Install, upgrade (data preserved from an older version), uninstall and reinstall.\n- Orientation changes, dark mode, font scaling, accessibility (TalkBack, VoiceOver).\n- Deep links and push notifications.\n- Store compliance: privacy labels, Play policies.",
+   "explanation": "Tools: Android Studio profiler, Xcode Instruments, Charles or Proxyman for network inspection, device clouds for coverage.\n\nUpgrade testing is the most commonly skipped: install the version in production, create data, upgrade to the release candidate, and verify migration of the local DB and sessions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "API testing without code (Postman, manual)",
+   "section": "manual",
+   "topic_tags": [
+    "API testing without code"
+   ],
+   "question": "How do you test a REST API manually, or with Postman, as part of exploratory testing? What do you check beyond a 200 status?",
+   "interview_answer": "Beyond the status code:\n- The response body: schema, data types, required fields, values matching the DB or business rules.\n- Headers: content type, caching, security headers, correlation ids.\n- Error handling: validation errors with clear messages and correct codes (400 vs 422), 401 vs 403, 404 for missing resources, no stack traces leaked.\n- Boundaries and invalid input (missing fields, wrong types, extra fields, huge payloads, special characters, SQL or script injection strings).\n- Authorisation (user A's token on user B's resource, which is broken object-level authorisation, BOLA), and token expiry.\n- Idempotency of PUT and DELETE.\n- Pagination, filters and sorting.\n- Response time.\n- Side effects verified through GET, the DB or events.\n\nIn Postman: environments and variables, collections organised by resource, pre-request scripts for auth, tests with `pm.expect`, and Newman for CI.",
+   "explanation": "OWASP API Security Top 10: BOLA (#1), broken authentication, excessive data exposure, lack of rate limiting. Testers can find many of these with exploratory API testing.\n\nContract awareness: compare the responses with the OpenAPI spec, and flag undocumented fields or behaviour.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Running UAT with business users",
+   "section": "manual",
+   "topic_tags": [
+    "Running UAT with business users"
+   ],
+   "question": "You're asked to organise UAT for a new HR payroll system with 40 business users across 4 departments, in 2 weeks. How do you plan and run it?",
+   "interview_answer": "1. Define the UAT scope and acceptance criteria with the business owners: the key business scenarios (monthly payroll run, new joiner, exit settlement, tax declarations, payslips), and the sign-off criteria.\n2. Prepare: a UAT environment with realistic, masked data (employees across grades and states, with variations in PF, professional tax and TDS); UAT scenarios written in business language (not detailed test steps); user accounts with the proper roles; training sessions and a quick guide.\n3. Schedule: department-wise slots, daily stand-ups, a support channel (a Teams or Slack war room) with QA and developers on call.\n4. Feedback handling: a simple form or Jira service desk for issues, which QA triages into defect, change request or training issue; daily triage with the PO.\n5. Track and report: a dashboard of scenarios executed or passed per department, open defects by severity, and the blockers.\n6. Exit: a sign-off meeting with the evidence. Known issues are documented with workarounds and fix dates.",
+   "explanation": "Common pitfalls: business users lack time (secure their managers' commitment upfront); unrealistic data (payroll needs real-like edge cases such as mid-month joiners, arrears, LOP days); treating UAT as system testing (defects should mostly be found earlier).\n\nParallel run: for payroll, run the old and new systems for one cycle and compare the outputs. That's the ultimate validation.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Positive bias and test case design",
+   "section": "manual",
+   "topic_tags": [
+    "Positive bias and test case design"
+   ],
+   "question": "A tester's test cases for \"upload profile photo\" are: upload a JPG, upload a PNG, upload a 1 MB file. All pass. What's the problem, and which tests are missing?",
+   "interview_answer": "The problem is confirmation bias: all the tests confirm the happy path. Missing:\n- Invalid types (PDF renamed to .jpg, GIF, SVG with embedded script, HEIC from iPhones, WebP).\n- Size boundaries (exactly the limit, limit + 1 byte, 0-byte file, a 50 MB file).\n- Dimensions (tiny 1×1, huge 10000×10000, a decompression bomb).\n- Corrupted images, EXIF orientation (rotated phone photos), filenames with Unicode, spaces and very long names.\n- Concurrent uploads, network drop mid-upload, cancel, replacing an existing photo, deleting it.\n- Security (path traversal in the filename, malware scanning, stored XSS via SVG or metadata), permissions (another user's photo URL).\n- Display across devices, cropping, cache invalidation after an update.\n- Accessibility (alt text, keyboard upload).",
+   "explanation": "Heuristics that counter positive bias: \"what could go wrong?\", CRUD, boundary analysis, the data type attack list, interrupt testing, and security misuse cases.\n\nFile upload is a common security hole. Mention content-type sniffing vs extension checks, and server-side re-encoding of images.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

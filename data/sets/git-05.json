@@ -1,0 +1,125 @@
+{
+ "set_id": "git-05",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 5,
+ "title": "Git - Day 5: Advanced workflows",
+ "label": "Git · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Case-only file renames",
+  "Keeping a long-running test framework branch in sync",
+  "git stash",
+  "git worktree and parallel work"
+ ],
+ "pdf": "pdf/sets/git-05.pdf",
+ "data": "data/sets/git-05.json",
+ "questions": [
+  {
+   "key": "git-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "git stash",
+   "section": "git",
+   "topic_tags": [
+    "git stash"
+   ],
+   "question": "What does `git stash` do? Describe a situation where an automation engineer would use it, and its pitfalls.",
+   "interview_answer": "`git stash` saves your uncommitted changes (tracked files; with `-u` also untracked ones) onto a stack and reverts the working tree to HEAD, so you can switch context. `git stash pop` reapplies and removes the latest entry; `git stash apply` keeps it in the stack; `git stash list` and `git stash show -p stash@{1}` inspect it.\n\nExample: you're midway through refactoring the page objects when a critical flaky test needs an urgent fix on main. Stash, switch, fix, then come back and pop.\n\nPitfalls: stashes are easy to forget (they pile up); a pop can conflict; untracked files aren't stashed without `-u`; stash entries aren't pushed to the remote (they're local only). Often a WIP commit on a branch is safer.",
+   "explanation": "`git stash push -m \"refactor login page\" path/to/file` stashes specific paths with a message.\n\nAlternative for context switches: `git worktree add ../hotfix main` checks out another branch in a separate folder simultaneously, with no stashing needed.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "git worktree and parallel work",
+   "section": "git",
+   "topic_tags": [
+    "git worktree and parallel work"
+   ],
+   "question": "What's `git worktree`, and how can it help an automation lead who reviews PRs and runs different suite versions in parallel?",
+   "interview_answer": "`git worktree add <path> <branch>` creates an additional working directory linked to the same repository, with a different branch checked out. You can have main, a feature branch and a release branch open at the same time in different folders, sharing one .git object store (no re-clone, less disk).\n\nUses: run the release branch's regression locally while continuing feature work; check out a colleague's PR branch to run and debug their tests without disturbing your work; compare behaviours across versions side by side.\n\nCommands: `git worktree list`, `git worktree remove <path>`. A branch can only be checked out in one worktree at a time.",
+   "explanation": "IDEs handle worktrees as separate projects. Build outputs are per folder, so they don't clash.\n\nCompared to multiple clones: they share objects and configuration, and are faster to create.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Keeping a long-running test framework branch in sync",
+   "section": "git",
+   "topic_tags": [
+    "Keeping a long-running test framework branch in sync"
+   ],
+   "question": "You're leading a 6-week framework upgrade (Selenium 3 to 4, JUnit 4 to 5) on a branch, while 10 engineers keep adding tests on main. How do you manage the Git side to avoid a nightmare merge?",
+   "interview_answer": "1. Avoid a long-lived big-bang branch where possible: use the strangler approach. Introduce the new framework alongside the old in main (new modules or packages, both runners enabled), and migrate tests incrementally in small PRs. Feature toggles or Maven profiles select the engine.\n2. If a branch is unavoidable: merge (or rebase) main into it daily, resolving the conflicts while they're small; automate the mechanical refactors (OpenRewrite recipes for the JUnit 4 to 5 and Selenium API changes) so they can be re-run on the new tests coming from main; announce a freeze for core files.\n3. Final cutover: a short freeze window (half a day), merge, run the full suite, and fix forward with the team on call.\n4. Communication: a migration guide so engineers write new tests in a compatible style during the transition.",
+   "explanation": "OpenRewrite has recipes for JUnit 4 to 5 and TestNG-to-JUnit migrations, and Selenium 4 updates, which drastically reduces the manual effort and merge risk.\n\nLesson: integration debt grows non-linearly with branch age. Integrate continuously.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Case-only file renames",
+   "section": "git",
+   "topic_tags": [
+    "Case-only file renames"
+   ],
+   "question": "A Windows or macOS user renames `LoginPage.java` to `Loginpage.java`. CI on Linux fails with \"class LoginPage is public, should be declared in a file named LoginPage.java\" or a duplicate class. What happened?",
+   "interview_answer": "macOS (by default) and Windows have case-insensitive file systems. A case-only rename might not be detected by Git (`core.ignorecase=true`), so the repository may still contain `LoginPage.java`, or both files end up in the index. On Linux (case-sensitive), CI sees the mismatch, or two separate files.\n\nFix: rename through Git explicitly: `git mv LoginPage.java Loginpage.java` (on case-insensitive systems sometimes in two steps: `git mv LoginPage.java tmp.java && git mv tmp.java Loginpage.java`), and make sure the class name matches the file name. Check with `git ls-files | grep -i loginpage`.",
+   "explanation": "Also watch for imports referencing different cases, and resource files (`users.JSON` vs `users.json`) that work locally but fail in Linux containers.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

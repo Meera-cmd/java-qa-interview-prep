@@ -1,0 +1,125 @@
+{
+ "set_id": "docker-02",
+ "kind": "topic",
+ "topic": "docker",
+ "topic_name": "Docker & Kubernetes",
+ "day": 2,
+ "title": "Docker & Kubernetes - Day 2: Selenium Grid and Testcontainers",
+ "label": "Docker & Kubernetes · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Container exits immediately",
+  "Running Selenium in Docker",
+  "Scaling Selenium Grid on Kubernetes",
+  "Testcontainers for integration and UI tests"
+ ],
+ "pdf": "pdf/sets/docker-02.pdf",
+ "data": "data/sets/docker-02.json",
+ "questions": [
+  {
+   "key": "docker-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Running Selenium in Docker",
+   "section": "docker",
+   "topic_tags": [
+    "Running Selenium in Docker"
+   ],
+   "question": "How do you run Selenium browsers in Docker for test automation? Mention the official images and the important settings.",
+   "interview_answer": "Official images from SeleniumHQ (docker-selenium):\n- `selenium/standalone-chrome` (or -firefox, -edge): a single container with the browser plus the Selenium server. Simple, for local or small CI runs.\n- Grid images: `selenium/hub` plus `selenium/node-chrome`, `selenium/node-firefox` and so on, or the distributed components (router, distributor, session map, event bus).\n- `selenium/video` to record sessions; dynamic grid (`node-docker`) spinning up a browser container per session.\n\nSettings:\n- `--shm-size=2g` (Chrome crashes with the default 64 MB /dev/shm).\n- `SE_NODE_MAX_SESSIONS` and `SE_NODE_OVERRIDE_MAX_SESSIONS` for concurrency per node.\n- `SE_NODE_SESSION_TIMEOUT`.\n- VNC or noVNC ports (7900) for watching sessions live while debugging.\n- Pinned image versions matching your Selenium client version.\n\nTests connect with `new RemoteWebDriver(new URL(\"http://localhost:4444\"), new ChromeOptions())`.",
+   "explanation": "Version alignment: keep the Selenium client (Java bindings) and the Grid on the same major version. Grid 4 uses W3C WebDriver only.\n\nHeadless vs headed in containers: browsers run headed inside a virtual display (Xvfb) in these images, which is closer to real behaviour, and you can watch through noVNC.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Testcontainers for integration and UI tests",
+   "section": "docker",
+   "topic_tags": [
+    "Testcontainers for integration and UI tests"
+   ],
+   "question": "What's Testcontainers, and how does it improve automation tests? Give examples for Java test suites.",
+   "interview_answer": "Testcontainers is a library (Java and other languages) that starts throwaway Docker containers from test code, with a lifecycle tied to the tests: databases (PostgreSQLContainer), Kafka, LocalStack (AWS), WireMock, browsers (BrowserWebDriverContainer), even Docker Compose stacks.\n\nBenefits: real dependencies instead of mocks (higher fidelity); isolation (fresh containers per test class or suite, no shared environment collisions); reproducible everywhere (the same on a laptop and in CI, only Docker is needed); dynamic ports avoid conflicts.\n\nExamples: an API test suite starts Postgres plus the service image, then runs RestAssured against `getMappedPort(8080)`; a UI test uses `BrowserWebDriverContainer` with `withRecordingMode(RECORD_FAILING, dir)` to record videos of failing tests; a contract test uses Pact with a provider in a container.",
+   "explanation": "Ryuk (the resource reaper) cleans up the containers if the JVM dies.\n\nReuse mode (`.withReuse(true)` plus a testcontainers.properties flag) keeps the containers alive between local runs for speed (not for CI).\n\nStartup time: share containers across test classes with static singletons (the singleton container pattern) to avoid restarting Postgres for every class.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Scaling Selenium Grid on Kubernetes",
+   "section": "docker",
+   "topic_tags": [
+    "Scaling Selenium Grid on Kubernetes"
+   ],
+   "question": "Your team needs to run 300 parallel browser sessions during the nightly regression and almost none during the day. Design the Selenium Grid infrastructure on Kubernetes.",
+   "interview_answer": "1. Deploy Selenium Grid 4 with the official Helm chart (docker-selenium's `selenium-grid` chart): the hub (or the distributed components) plus node deployments per browser.\n2. Autoscaling with KEDA: the Selenium Grid scaler watches the Grid's session queue (GraphQL) and scales the node pods (or creates Kubernetes Jobs per session) from 0 to N based on demand, so it scales to zero during the day.\n3. Cluster capacity: the cluster autoscaler adds worker nodes (on cloud, spot or preemptible instances for cost) when pods are pending, and removes them afterwards.\n4. Node sizing: requests and limits per browser pod (for example 1 CPU and 2 GB for Chrome), `/dev/shm` through an emptyDir with medium Memory, 1 session per pod for isolation.\n5. Observability: Grid metrics, queue time, session failures, pod restarts in Grafana; videos stored to object storage for failed sessions.\n6. Test side: timeouts for session creation, retries only for session creation failures (infrastructure), and parallelism configured to match the capacity.",
+   "explanation": "Job-based scaling (one session per Kubernetes Job, the pod terminates after the session) gives clean browsers and avoids state leaks; deployment-based scaling has faster reuse.\n\nCost: the nightly peak on spot instances can cut costs by 60–80%. Handle spot interruptions with retries at the session-creation level.\n\nAlternatives: managed cloud grids, if maintaining infrastructure isn't core to the team.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "docker-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Container exits immediately",
+   "section": "docker",
+   "topic_tags": [
+    "Container exits immediately"
+   ],
+   "question": "You run `docker run qa-tests:1.0` and it exits immediately with code 0 and no output, although the Dockerfile has `CMD mvn test`. Or a Selenium node container restarts repeatedly. What do you check?",
+   "interview_answer": "For the immediate exit:\n1. The `ENTRYPOINT` vs `CMD` interplay: if the image has an ENTRYPOINT (from the base image or yours) that ignores the CMD, or a shell-form ENTRYPOINT, the CMD doesn't run as expected. Inspect with `docker inspect --format '{{.Config.Entrypoint}} {{.Config.Cmd}}' image`.\n2. The command arguments override: `docker run image something` replaces the CMD.\n3. The process runs in the background or daemonises and the main process ends, and the container stops when PID 1 exits.\n4. Look at `docker logs <container>` and run interactively: `docker run -it --entrypoint sh image`.\n\nFor the node restarting: check `docker logs` and `docker inspect` (the OOMKilled flag, exit code 137 means it was killed, often out of memory), the shm size, the event bus connectivity to the hub (the SE_EVENT_BUS_HOST settings), and the image version mismatch between the hub and nodes.",
+   "explanation": "The exit code reveals a lot: 137 = SIGKILL (OOM or forced stop), 143 = SIGTERM, 1 = an application error, 126/127 = the command can't execute or wasn't found.\n\nPID 1 signal handling: shell-form commands may not forward SIGTERM to Java, so graceful shutdown fails. Use exec-form, or `exec` in scripts, or `--init`.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

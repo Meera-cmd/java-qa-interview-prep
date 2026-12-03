@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-06",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 6,
+ "title": "Automation Frameworks & Design Patterns - Day 6: Components, DI, multi-platform and retries",
+ "label": "Automation Frameworks & Design Patterns · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Component objects",
+  "Dependency injection in frameworks",
+  "One framework for web",
+  "Retry analyzers"
+ ],
+ "pdf": "pdf/sets/frameworks-06.pdf",
+ "data": "data/sets/frameworks-06.json",
+ "questions": [
+  {
+   "key": "frameworks-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Component objects",
+   "section": "frameworks",
+   "topic_tags": [
+    "Component objects"
+   ],
+   "question": "What are component objects, and why do they matter for modern single-page applications?",
+   "interview_answer": "A component object models a reusable UI widget (header, date picker, data grid, modal, search box) as its own class, scoped to a root element: for example `new DataGrid(driver, By.id(\"orders\"))`. Pages then compose components instead of duplicating their locators and logic.\n\nIn SPAs built with React, Angular or Vue, the same components appear on many routes, and \"pages\" are fuzzy. Modelling components keeps the code DRY and mirrors how the front-end team builds the UI. When the grid component changes, one class changes.\n\nComponents find elements relative to their root (`root.findElement(...)`), which naturally avoids collisions when two grids are on one page.",
+   "explanation": "Implementation:\n- A `BaseComponent` holds the root locator, or a root-element supplier for re-locating (avoids staleness).\n- Its methods are scoped searches.\n- Nested components (a grid row as a component, a row's action menu as a component) give expressive chains: `ordersGrid.rowWhere(\"Order ID\", \"A-17\").actions().cancel()`.\n\nMapping to front-end design systems: if the company has a component library (Material, an in-house design system), build a matching automation component library once and share it across teams.\n\nTestability with developers: agree on `data-testid` conventions per component (`data-testid=\"grid-row\"`), and expose component state via ARIA attributes (`aria-expanded`, `aria-selected`).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Dependency injection in frameworks",
+   "section": "frameworks",
+   "topic_tags": [
+    "Dependency injection in frameworks"
+   ],
+   "question": "What problems does dependency injection solve in a test framework? Compare PicoContainer (Cucumber), Guice and Spring for this purpose.",
+   "interview_answer": "DI provides each class with its collaborators (driver, config, API clients, test context) instead of the class creating or globally fetching them. That removes static globals, makes lifecycles explicit (per scenario, per thread, singleton), simplifies sharing state between Cucumber step-definition classes, and allows swapping implementations, such as a mock client or a decorated driver.\n\n- PicoContainer: the default for Cucumber-JVM. Constructor injection, zero config, a new instance per scenario. It's ideal for sharing a `ScenarioContext` across step classes.\n- Guice: lightweight, with explicit modules and scopes (custom `@ScenarioScoped`) and `@Inject`. Good for larger frameworks wanting control without Spring's weight.\n- Spring (`cucumber-spring`, or Spring Boot test): a full context, config properties, profiles and an easy fit if developers already use Spring and you test Spring apps. It's heavier, with slower startup.",
+   "explanation": "In Cucumber, step classes are instantiated by the DI container per scenario, and any class in a step constructor is injected. A shared `World`/`TestContext` object carries state (current user, created order id) between steps in different classes, with no statics.\n\nScopes matter: the driver per scenario or per thread; config as a singleton; API clients as a singleton if they're thread-safe.\n\nPitfalls: over-injecting (constructors with 12 parameters signal a class doing too much), and accidentally sharing singletons that hold per-test state across parallel scenarios.\n\nInterview tip: be ready to explain how your step definitions share data. \"Through a PicoContainer-injected TestContext, not static fields\" is the expected answer.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "One framework for web, mobile and API",
+   "section": "frameworks",
+   "topic_tags": [
+    "One framework for web"
+   ],
+   "question": "The company now ships native Android and iOS apps alongside the web app, and the flows are largely the same: login, search, cart, checkout. Leadership wants one automation framework covering web, mobile (Appium) and API. How do you design it to maximise reuse without making it unmaintainable?",
+   "interview_answer": "I'd share everything below the UI and abstract the UI by capability:\n- Shared layers: config, reporting, test data builders, API clients (used for setup and verification on every platform), and the business flows and assertions.\n- Platform layer: an interface per screen or capability, for example `LoginScreen { HomeScreen loginAs(User u); }`, with `WebLoginPage`, `AndroidLoginScreen` and `IosLoginScreen` implementations. Appium's `@AndroidFindBy`/`@iOSXCUITFindBy` or locator maps per platform. A factory picks the implementation based on the `platform` config.\n- Tests are written once against the interfaces: `app.login().loginAs(user).search(\"shoes\")`, and run per platform in the CI matrix.\n- Platform-specific behaviour (gestures, permissions, deep links, native pickers) stays in the platform implementations. Divergent flows get their own tests rather than if/else in shared ones.",
+   "explanation": "Appium 2 notes: driver plugins (`uiautomator2`, `xcuitest`), W3C capabilities with the `appium:` prefix, `AppiumBy.accessibilityId`. Accessibility ids are the cross-platform locator of choice; agree on them with the mobile developers.\n\nExecution: real devices or emulators on device clouds (BrowserStack, Sauce) or in-house farms, run in parallel by device.\n\nPitfalls:\n- Forcing a 100% shared UI layer when the apps differ. Shared interfaces should reflect real commonality.\n- Slow mobile tests. Keep the mobile UI suite focused and put more checks at the API level.\n- Flaky device state. Reset the app and data per test (`appium:noReset=false`, or clear the app data via the API).\n\nMeasure reuse honestly. Typically 60–70% of the code (data, API, flows) is shared, and screens are platform-specific.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Retry analyzers: helpful or harmful?",
+   "section": "frameworks",
+   "topic_tags": [
+    "Retry analyzers"
+   ],
+   "question": "A teammate adds a TestNG `IRetryAnalyzer` that retries every failed test 3 times. The pass rate jumps from 91% to 99%. Why might this be dangerous, and how would you use retries responsibly?",
+   "interview_answer": "Blanket retries hide signal:\n- Real intermittent product bugs (race conditions, timeouts under load) get masked, because a test that fails 1 time in 3 is telling you something.\n- Run time inflates.\n- The flakiness never gets fixed, because it's invisible.\n- Order-dependent failures can pass on retry and ship.\nA 99% pass rate built on retries is a vanity metric.\n\nResponsible use:\n1. Retry only for whitelisted infrastructure exceptions (Grid session creation failure, `UnreachableBrowserException`, connection reset to a third-party sandbox), not assertion failures.\n2. Retry at most once.\n3. Report retries prominently: mark the test flaky in Allure, track the counts per test, and auto-create quarantine tickets.\n4. Pair it with a flakiness budget and root-cause fixing.",
+   "explanation": "TestNG mechanics: `IRetryAnalyzer.retry(ITestResult)` returns true to rerun. Attach it with `@Test(retryAnalyzer = ...)` or globally via an `IAnnotationTransformer`. Retried attempts appear as skipped. Make sure reports and CI interpret that correctly.\n\nAlternatives and complements:\n- Maven Surefire's `rerunFailingTestsCount` (the same caveats apply).\n- Separate rerun jobs for failed tests, with clear labelling.\n- Flaky-test detection tools that analyse history (Allure \"flaky\" marks, BuildPulse, Develocity).\n\nThe culture point a lead should make: a red build should mean something. Retries are a tactical bandage for the infrastructure, never a strategy for test quality.",
+   "solution_code": "// Display-only sketch: retry only infrastructure failures, once\npublic class InfraRetry implements IRetryAnalyzer {\n    private static final Set<Class<? extends Throwable>> RETRYABLE =\n        Set.of(SessionNotCreatedException.class, UnreachableBrowserException.class, java.net.ConnectException.class);\n    private int attempts = 0;\n    @Override public boolean retry(ITestResult r) {\n        Throwable t = r.getThrowable();\n        boolean infra = t != null && RETRYABLE.stream().anyMatch(c -> c.isInstance(t) || c.isInstance(t.getCause()));\n        if (infra && attempts++ < 1) {\n            r.setAttribute(\"retried\", true);   // surfaced in reports as flaky/infra\n            return true;\n        }\n        return false;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

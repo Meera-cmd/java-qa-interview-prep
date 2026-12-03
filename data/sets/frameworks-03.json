@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-03",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 3,
+ "title": "Automation Frameworks & Design Patterns - Day 3: Framework types, Facade, Screenplay and DRY vs DAMP",
+ "label": "Automation Frameworks & Design Patterns · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 4,
+  "scenario": 0,
+  "locator": 0
+ },
+ "topics": [
+  "DRY vs DAMP in tests",
+  "Data-driven",
+  "Facade pattern for business flows",
+  "Screenplay pattern vs Page Objects"
+ ],
+ "pdf": "pdf/sets/frameworks-03.pdf",
+ "data": "data/sets/frameworks-03.json",
+ "questions": [
+  {
+   "key": "frameworks-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Data-driven, keyword-driven, hybrid and BDD frameworks",
+   "section": "frameworks",
+   "topic_tags": [
+    "Data-driven"
+   ],
+   "question": "Explain data-driven, keyword-driven, hybrid and BDD frameworks. Which have you built, and when is each appropriate?",
+   "interview_answer": "- Data-driven: the same test logic runs with many data sets from external sources (CSV, JSON, Excel, DB, TestNG `@DataProvider`). It's ideal for validation rules or calculations across many inputs.\n- Keyword-driven: tests are written as tables of keywords (`openBrowser`, `enterText`, `click`) interpreted by the framework, so non-programmers can compose tests. It's flexible but tends to become an inner platform that's hard to debug and refactor.\n- Hybrid: combines a code-based POM framework with data-driven and some keyword features. Most real enterprise frameworks are hybrids.\n- BDD: scenarios in Gherkin (Given/When/Then) bound to step definitions, aimed at shared understanding with business people.\n\nI've built a hybrid Selenium/RestAssured framework with TestNG data providers, plus a Cucumber layer for the acceptance scenarios that the product owners review.",
+   "explanation": "Choosing:\n- Data-driven when the input space is large and the logic is constant. Keep the data close to the tests (JSON in resources), and avoid giant shared Excel files that nobody can review in a PR.\n- Keyword-driven when a tool mandates it (Robot Framework, UFT, Tosca) or when manual testers must author tests without code. Accept the maintenance trade-offs.\n- BDD when collaboration is real: three amigos sessions and executable specifications. Without business engagement, Gherkin is just verbose code.\n\nModern take: well-named methods in a code-based framework are often more readable than keyword tables, and AI-assisted authoring is making codeless versus code-based less of a dividing line.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Facade pattern for business flows",
+   "section": "frameworks",
+   "topic_tags": [
+    "Facade pattern for business flows"
+   ],
+   "question": "How would you use the Facade pattern in an e-commerce automation framework? Give an example and explain its trade-offs.",
+   "interview_answer": "A Facade offers a simple, high-level interface over a complex subsystem. In e-commerce, a `CheckoutFacade` with `placeOrder(user, cart, payment)` hides the sequence across several pages and APIs: create the cart via the API, open the cart page, apply a coupon, enter the address, pay, then return the order id.\n\nTests that aren't about checkout itself, such as an order-history test or a returns test, call one method to get an order into the right state. The checkout tests themselves still use the detailed page objects, because they verify the steps.\n\nThe trade-off: a facade can hide too much and become a dumping ground. I keep facades thin, compose them from page objects and API clients, and name them after business capabilities.",
+   "explanation": "Facade vs Page Object: page objects model UI structure, while facades (sometimes called \"flows\", \"steps\" or \"workflows\") model business processes spanning many pages and services.\n\nMixing layers is powerful: a facade can create preconditions via the API, which is fast, and only use the UI for the part under test. That's a major speed and stability win, often called \"API for setup, UI for verification\".\n\nDesign guidelines: facades shouldn't assert (they return state for the tests to assert), should be idempotent where possible, and should log high-level steps for the report (\"Placed order #123 via API\").\n\nIn Screenplay terms, facades resemble Tasks, and in Cucumber terms they're what step definitions should call. Steps stay one-liners.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "theory",
+   "topic": "Screenplay pattern vs Page Objects",
+   "section": "frameworks",
+   "topic_tags": [
+    "Screenplay pattern vs Page Objects"
+   ],
+   "question": "What is the Screenplay pattern, and when would you choose it over the Page Object Model for a large suite?",
+   "interview_answer": "Screenplay models tests around actors, who have abilities (BrowseTheWeb, CallAnApi) and perform tasks (business-level goals like `PlaceOrder.with(cart)`). Tasks are composed of interactions (Click, Enter), and actors ask questions (`TheOrderStatus.of(id)`) to verify state. It's SOLID taken to the extreme: many small, single-purpose, composable classes, instead of page classes that keep growing.\n\nI'd choose it for very large suites with many user roles and cross-channel flows (UI, API, email), where page objects have become bloated, and where readable, reusable business tasks matter. Serenity BDD supports it well.\n\nFor small and medium suites, or teams new to automation, POM with component objects is simpler and gives most of the benefits. Screenplay has a steeper learning curve and more classes.",
+   "explanation": "Core concepts:\n- Actor (`Actor.named(\"Asha\")`) with abilities.\n- Task: what the actor wants to achieve, composed of interactions or other tasks.\n- Interaction: low-level actions.\n- Question: reads state for assertions (`actor.should(seeThat(...))`).\n- Targets: locators, kept separate from pages.\n\nBenefits: multi-actor scenarios (a buyer and a seller in one test), natural reuse across UI and API (the same task backed by different abilities), very readable reports, and less duplication than \"god pages\".\n\nCosts: more abstraction, harder onboarding, and dependence on a library (Serenity Screenplay) or significant custom plumbing.\n\nInterview tip: show you understand that both patterns aim at separating intent from implementation, and that the choice depends on suite size, team skills and reporting needs, not on fashion.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "DRY vs DAMP in tests",
+   "section": "frameworks",
+   "topic_tags": [
+    "DRY vs DAMP in tests"
+   ],
+   "question": "\"Tests should be DRY.\" Why do many experienced engineers say tests should be DAMP instead? Where do you draw the line?",
+   "interview_answer": "DAMP means \"Descriptive And Meaningful Phrases\". In test code, readability beats deduplication: each test should tell its own story at a glance, including its key data and expectations, even if that repeats some setup between tests. Over-DRY tests hide the important values in shared helpers or base classes, so a failing test can't be understood without reading five files, and a change to a shared helper silently changes many tests' meaning.\n\nMy line: be DRY for the mechanics (locators, waits, API clients, builders, assertion helpers) and DAMP for the intent (the specific input, action and expected outcome visible in the test). For example, `aUser().withAge(17).build()` in the test, rather than a magic `USER_7` defined elsewhere.",
+   "explanation": "Guidelines:\n- Arrange-Act-Assert visibly in each test.\n- Avoid conditionals and loops inside tests (they hide branches).\n- Parameterise only when the cases truly share structure.\n- Name tests after behaviour (`shouldRejectRegistrationWhenUserIsUnder18`).\n- Keep assertions specific and in the test.\n\nHelper extraction rule of thumb: extract when it removes noise without hiding the essential, test-relevant details. Builders with defaults are the best of both worlds.\n\nShared mutable fixtures are DRY's dark side: they couple tests and cause order dependence. Prefer fresh fixtures per test.\n\nReference: Google's \"Software Engineering at Google\", testing chapter (DAMP, not DRY), and Gerard Meszaros' \"xUnit Test Patterns\".",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

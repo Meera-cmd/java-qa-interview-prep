@@ -5,3 +5,5 @@ answers*.md
 .env*
 supabase/.temp/
 node_modules/
+__pycache__/
+*.pyc

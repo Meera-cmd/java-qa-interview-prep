@@ -1,0 +1,156 @@
+{
+ "set_id": "selenium-03",
+ "kind": "topic",
+ "topic": "selenium",
+ "topic_name": "Selenium with Java",
+ "day": 3,
+ "title": "Selenium with Java - Day 3: Waits, dropdowns and sorting",
+ "label": "Selenium with Java · Day 3",
+ "minutes": 15,
+ "question_count": 5,
+ "tiers": {
+  "easy": 1,
+  "moderate": 2,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 1
+ },
+ "topics": [
+  "Custom dropdown option by normalized text",
+  "Pure-Java core",
+  "Upload and download on headless Grid",
+  "Wait types",
+  "XPath //div[1] vs"
+ ],
+ "pdf": "pdf/sets/selenium-03.pdf",
+ "data": "data/sets/selenium-03.json",
+ "questions": [
+  {
+   "key": "selenium-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Wait types",
+   "section": "selenium",
+   "topic_tags": [
+    "Wait types"
+   ],
+   "question": "Compare `Thread.sleep`, implicit wait, `WebDriverWait` and `FluentWait`. Which do you use, and when?",
+   "interview_answer": "- `Thread.sleep` is a fixed pause: always slow, and still flaky if the app is slower than the pause. I never use it in tests, except for a deliberate fixed delay like a rate limit, and then I comment why.\n- The implicit wait is a global driver setting that applies to every element lookup. It's simple but can't wait for conditions like visible or clickable, and it slows down absence checks.\n- `WebDriverWait` is an explicit wait for a specific condition via `ExpectedConditions` (visibility, clickability, text, URL, frame), and it returns as soon as the condition is true.\n- `FluentWait` is the configurable base of `WebDriverWait`, with a custom polling interval, ignored exceptions and a message.\n\nMy standard is implicit wait 0, plus explicit waits wrapped in framework helpers.",
+   "explanation": "Common conditions: `visibilityOfElementLocated`, `elementToBeClickable`, `presenceOfElementLocated` (in the DOM, maybe hidden), `invisibilityOf`, `textToBePresentInElementLocated`, `urlContains`, `attributeToBe`, `numberOfElementsToBeMoreThan`, `frameToBeAvailableAndSwitchToIt` and `alertIsPresent`.\n\nCustom conditions are just lambdas: `wait.until(d -> d.findElement(cart).getText().equals(\"3\"))`.\n\nWaiting on app state beats waiting on the UI: for SPAs, wait for network-idle markers that the app exposes (`window.appReady`), or for a spinner to disappear. Waits for JavaScript readiness (`document.readyState`) only cover the initial load.\n\nTimeout budget: a short default (around 10 s), longer named waits for known slow operations like report generation, and log how long each wait actually took. That data finds performance regressions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "locator",
+   "topic": "Custom dropdown option by normalized text",
+   "section": "selenium",
+   "topic_tags": [
+    "Custom dropdown option by normalized text"
+   ],
+   "question": "This custom (non-`<select>`) dropdown renders its options as list items with inconsistent whitespace and a hidden template item. Write a locator for the **visible** option \"Bengaluru (BLR)\" inside the city dropdown only.",
+   "interview_answer": "`//div[@id='city-dd']//li[@role='option' and not(contains(@class,'template')) and normalize-space()='Bengaluru (BLR)']`\n\n- `normalize-space()` trims and collapses the internal whitespace (the newlines and the triple space), so it matches the messy item.\n- `not(contains(@class,'template'))` excludes the hidden template copy.\n- Scoping under `#city-dd` excludes the country dropdown's identical text.\n\nIn code I'd open the toggle, wait for the listbox to be visible, then click the option by text via a reusable `selectCustomOption(dropdown, text)` helper. `text()='Bengaluru (BLR)'` would fail because of the whitespace.",
+   "explanation": "`text()` vs `.` vs `normalize-space()`:\n- `text()='x'` compares a single text node exactly, whitespace included.\n- `.='x'` compares the element's full string value (all descendant text).\n- `normalize-space()` (or `normalize-space(.)`) trims and collapses whitespace in the string value. It's the safest for UI text.\n\nHidden duplicates are common in component libraries: templates, virtualised lists and off-screen clones. Your locator must exclude them, or you click the invisible one and get `ElementNotInteractableException`.\n\nThe `contains(@class,'template')` caveat: it would also match `templates-x`. For an exact class-token match, use `contains(concat(' ', normalize-space(@class), ' '), ' template ')`, or the CSS `.template`.\n\nCustom dropdowns can't use Selenium's `Select` class, which only works with `<select>`. Use click, wait, click, or type and press Enter for autocomplete inputs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "html": "<div class=\"dropdown\" id=\"city-dd\" aria-expanded=\"true\">\n  <button class=\"dd-toggle\">Select city</button>\n  <ul class=\"dd-menu\" role=\"listbox\">\n    <li role=\"option\" class=\"dd-item template\" style=\"display:none\">  Bengaluru (BLR) </li>\n    <li role=\"option\" class=\"dd-item\">Mumbai (BOM)</li>\n    <li role=\"option\" class=\"dd-item\">\n        Bengaluru   (BLR)\n    </li>\n    <li role=\"option\" class=\"dd-item\">Chennai (MAA)</li>\n  </ul>\n</div>\n<div class=\"dropdown\" id=\"country-dd\">\n  <ul class=\"dd-menu\" role=\"listbox\"><li role=\"option\" class=\"dd-item\">Bengaluru (BLR)</li></ul>\n</div>\n",
+   "target": "#city-dd li.dd-item:not(.template):nth-of-type(3)",
+   "model_locators": [
+    "//div[@id='city-dd']//li[@role='option' and not(contains(@class,'template')) and normalize-space()='Bengaluru (BLR)']"
+   ],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-03:3",
+   "id": 3,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: verify a price column is sorted",
+   "section": "selenium",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "After choosing \"Price: Low to High\", the test reads the price texts from the product cards. Implement `PriceSortChecker.isSortedAscending(List<String> priceTexts)`:\n- the texts look like `\"₹1,299.00\"`, `\"₹ 999\"`, `\"Rs. 2,450.50\"` or `\"₹1,299.00 ₹1,599.00\"` (sale price first, then the struck-through MRP; only the first amount counts);\n- parse each amount precisely (use `BigDecimal`);\n- equal adjacent prices are fine;\n- an empty or single-item list is sorted;\n- an unparseable entry throws `IllegalArgumentException` naming the entry.\n\nAlso write `firstOutOfOrder(List<String>)`, which returns the index of the first element that's smaller than its predecessor, or -1.",
+   "interview_answer": "I extract the first amount with a regex such as `(\\d[\\d,]*(?:\\.\\d+)?)`, remove the commas, and build a `BigDecimal`. I never use double, so `1299.00` vs `1299` compares correctly with `compareTo`.\n\nThen I do a single pass comparing each price with the previous one. `firstOutOfOrder` returns the first index i where `price[i].compareTo(price[i-1]) < 0`, and `isSortedAscending` is `firstOutOfOrder(...) == -1`.\n\nThat's O(n). It's better than sorting a copy and comparing, which is O(n log n), and it reports exactly where the order broke, which makes a far better failure message.",
+   "explanation": "Why not `Collections.sort` and `equals`? It works but costs O(n log n), can't tell you where the failure is, and equal prices with different formatting (\"₹999\" vs \"₹ 999.00\") may compare unequal as strings.\n\nParsing pitfalls in e-commerce UIs:\n- Currency symbols and spaces.\n- Thousands separators, including the Indian lakh grouping (1,00,000), which works fine once commas are stripped.\n- Sale plus MRP in the same element.\n- Localised decimal commas (1.299,00 in the EU), which need a `NumberFormat` for the locale.\n\nSelenium side: `findElements(By.cssSelector(\".product-card .price\")).stream().map(WebElement::getText).toList()`. Wait for the re-sort to finish first, for example the staleness of the first card or the URL containing `sort=price_asc`. Also check pagination: sorting must hold across pages, or be explicitly per page.",
+   "solution_code": "import java.math.BigDecimal;\nimport java.util.List;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class PriceSortChecker {\n    private static final Pattern AMOUNT = Pattern.compile(\"(\\\\d[\\\\d,]*(?:\\\\.\\\\d+)?)\");  // first number in the text\n\n    static BigDecimal parse(String text) {\n        Matcher m = AMOUNT.matcher(text == null ? \"\" : text);\n        if (!m.find()) throw new IllegalArgumentException(\"Unparseable price: '\" + text + \"'\");\n        return new BigDecimal(m.group(1).replace(\",\", \"\"));          // exact decimal, no double rounding\n    }\n\n    /** Index of the first price smaller than its predecessor, or -1 when ascending. */\n    public static int firstOutOfOrder(List<String> priceTexts) {\n        BigDecimal prev = null;\n        for (int i = 0; i < priceTexts.size(); i++) {\n            BigDecimal cur = parse(priceTexts.get(i));\n            if (prev != null && cur.compareTo(prev) < 0) return i;   // compareTo ignores scale (999 == 999.00)\n            prev = cur;\n        }\n        return -1;\n    }\n\n    public static boolean isSortedAscending(List<String> priceTexts) {\n        return firstOutOfOrder(priceTexts) == -1;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(n) time, O(1) extra space.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class PriceSortCheckerHarness {\n    static int fails = 0;\n    static void eq(String name, Object exp, Object got) {\n        if (!Objects.equals(exp, got)) { fails++; System.out.println(\"FAIL  \" + name + \" expected \" + exp + \" got \" + got); }\n        else System.out.println(\"ok    \" + name + \" -> \" + got);\n    }\n    public static void main(String[] args) {\n        eq(\"sorted with mixed formats\", true, PriceSortChecker.isSortedAscending(List.of(\"₹ 999\", \"₹999.00\", \"₹1,299.00 ₹1,599.00\", \"Rs. 2,450.50\", \"₹1,00,000\")));\n        eq(\"out of order\", false, PriceSortChecker.isSortedAscending(List.of(\"₹499\", \"₹1,299.00\", \"₹899\")));\n        eq(\"first out-of-order index\", 2, PriceSortChecker.firstOutOfOrder(List.of(\"₹499\", \"₹1,299.00\", \"₹899\")));\n        eq(\"sale price (first amount) is used\", -1, PriceSortChecker.firstOutOfOrder(List.of(\"₹500 ₹2,000\", \"₹600 ₹700\")));\n        eq(\"empty list\", true, PriceSortChecker.isSortedAscending(List.of()));\n        eq(\"single\", true, PriceSortChecker.isSortedAscending(List.of(\"₹10\")));\n        try { PriceSortChecker.isSortedAscending(List.of(\"₹10\", \"Out of stock\")); eq(\"unparseable throws\", \"exception\", \"none\"); }\n        catch (IllegalArgumentException e) { eq(\"unparseable throws with entry\", true, e.getMessage().contains(\"Out of stock\")); }\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "PriceSortCheckerHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.math.BigDecimal;\nimport java.util.List;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class PriceSortChecker {\n    private static final Pattern AMOUNT = Pattern.compile(\"(\\\\d[\\\\d,]*(?:\\\\.\\\\d+)?)\");  \n\n    static BigDecimal parse(String text) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static int firstOutOfOrder(List<String> priceTexts) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n\n    public static boolean isSortedAscending(List<String> priceTexts) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-03:4",
+   "id": 4,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Upload and download on headless Grid",
+   "section": "selenium",
+   "topic_tags": [
+    "Upload and download on headless Grid"
+   ],
+   "question": "File upload and download tests pass locally but fail on the headless Chrome nodes of your Selenium Grid running in Docker. Upload fails with \"File not found\" and download assertions find no file. How do you fix both?",
+   "interview_answer": "Upload: `sendKeys(path)` on an `<input type=file>` uploads a file from the machine where the browser runs. On a remote Grid node, my local path doesn't exist. The fix is `((RemoteWebDriver) driver).setFileDetector(new LocalFileDetector())`, which makes Selenium zip and transfer the local file to the node. I also never click the OS dialog, since sendKeys on the input is the only reliable way. For hidden inputs, I make them visible with JS, or use the app's drag-and-drop API.\n\nDownload: the file lands on the node's filesystem, not the test machine. Options:\n1. Grid 4 managed downloads: set `se:downloadsEnabled` and fetch files with `HasDownloads.getDownloadableFiles()` and `downloadFile(...)`.\n2. Mount a shared volume and set Chrome's `download.default_directory` and the related prefs.\n3. Best for most cases: don't download through the browser at all. Grab the link's href, download it with an HTTP client carrying the session cookies, and validate the content (size, checksum, parsed CSV or PDF text).",
+   "explanation": "Chrome download prefs: `prefs.put(\"download.default_directory\", dir); prefs.put(\"download.prompt_for_download\", false); options.setExperimentalOption(\"prefs\", prefs)`. Headless Chrome historically blocked downloads; the new headless mode (`--headless=new`) behaves like headed Chrome.\n\nWait for completion: poll the folder until the file exists, has a non-zero size, and no `.crdownload` or `.part` file remains. See the download-waiter coding question.\n\nValidation beats existence: assert the file name pattern, the size and the content. Use Apache PDFBox for PDFs and a CSV parser for exports, and check the row count matches the UI's count.\n\nContainers: watch permissions on the mounted volume (UID mismatches) and the default `/dev/shm` size for Chrome (`--shm-size=2g`, or `--disable-dev-shm-usage`).",
+   "solution_code": "// Display-only sketch (needs a RemoteWebDriver on Selenium Grid 4)\nChromeOptions options = new ChromeOptions();\noptions.setCapability(\"se:downloadsEnabled\", true);                         // Grid 4 managed downloads\nRemoteWebDriver driver = new RemoteWebDriver(new URL(gridUrl), options);\ndriver.setFileDetector(new LocalFileDetector());                             // upload local files to node\ndriver.findElement(By.cssSelector(\"input[type=file]\")).sendKeys(Path.of(\"testdata/invoice.pdf\").toAbsolutePath().toString());\n\ndriver.findElement(By.id(\"export-csv\")).click();\nnew FluentWait<>(driver).withTimeout(Duration.ofSeconds(20))\n    .until(d -> ((HasDownloads) d).getDownloadableFiles().stream().anyMatch(f -> f.endsWith(\".csv\")));\n((HasDownloads) driver).downloadFile(\"orders.csv\", Path.of(\"target/downloads\"));\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "selenium-03:5",
+   "id": 5,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "XPath //div[1] vs (//div)[1]",
+   "section": "selenium",
+   "topic_tags": [
+    "XPath //div[1] vs"
+   ],
+   "question": "Given nested markup with several `div`s, what's the difference between `//div[1]`, `(//div)[1]` and `//div[last()]`? Why does `//div[1]` sometimes return several elements?",
+   "interview_answer": "`//div[1]` means \"every `div` that is the first `div` child of its parent\". The `[1]` predicate applies per step, to each parent's children, so the expression can match several elements, one per parent that has div children.\n\n`(//div)[1]` first collects all `div`s in document order and then takes the first one overall: exactly one element.\n\n`//div[last()]` likewise returns the last `div` child of each parent, while `(//div)[last()]` is the very last div in the document.\n\nSo for \"the Nth match overall\" you need the parentheses. In practice I avoid positional locators altogether and anchor on attributes or text instead.",
+   "explanation": "XPath predicates bind to the step they follow. `//` is shorthand for `/descendant-or-self::node()/`, so `//div[1]` is `/descendant-or-self::node()/child::div[1]`, and the position is relative to the child axis of each context node.\n\nRelated gotchas:\n- `//table//tr[2]` gives the second row of every table and section (each `thead`/`tbody`).\n- `position()` vs `[n]`: `[n]` is shorthand for `[position()=n]`.\n- Inside a predicate, `.//` is relative and `//` is absolute: `//tr[.//button]` filters rows with buttons, but `//tr[//button]` is true for every row if any button exists on the page.\n\nCSS equivalents: `div:first-child` and `div:first-of-type` are also per parent. CSS has no \"first match in the document\" selector, so use `findElements(...).get(0)` instead.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

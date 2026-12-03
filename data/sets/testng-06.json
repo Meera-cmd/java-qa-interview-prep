@@ -1,0 +1,125 @@
+{
+ "set_id": "testng-06",
+ "kind": "topic",
+ "topic": "testng",
+ "topic_name": "TestNG",
+ "day": 6,
+ "title": "TestNG - Day 6: Maven, CI integration and JUnit 5",
+ "label": "TestNG · Day 6",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Running TestNG through Maven Surefire",
+  "Splitting a 4-hour suite across CI agents",
+  "TestNG vs JUnit 5 for automation",
+  "testFailureIgnore and a green pipeline"
+ ],
+ "pdf": "pdf/sets/testng-06.pdf",
+ "data": "data/sets/testng-06.json",
+ "questions": [
+  {
+   "key": "testng-06:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Running TestNG through Maven Surefire",
+   "section": "testng",
+   "topic_tags": [
+    "Running TestNG through Maven Surefire"
+   ],
+   "question": "How do you run TestNG suites through Maven, pass parameters, and make sure the CI build fails on test failures? Mention the relevant Surefire configuration.",
+   "interview_answer": "Add the TestNG dependency, and configure `maven-surefire-plugin` with `<suiteXmlFiles><suiteXmlFile>${suite}</suiteXmlFile></suiteXmlFiles>` so the suite is selectable through `-Dsuite=smoke.xml`. Pass parameters as system properties: `mvn test -Dbrowser=chrome -Denv=qa`, read in the framework config, with `systemPropertyVariables` in the POM for the defaults.\n\nSurefire fails the build when tests fail, unless `testFailureIgnore=true` is set. Sometimes you set it so that reports are still published, but then a later step must fail the build based on the results (for example Jenkins marks the build UNSTABLE via the JUnit plugin). Surefire writes JUnit-style XML to target/surefire-reports, which CI parses for trends.",
+   "explanation": "Useful Surefire settings: `rerunFailingTestsCount` (use carefully), `forkCount`/`reuseForks` for JVM-level parallelism, `argLine` for JVM options (for example a JaCoCo agent or a heap size), `properties` to pass TestNG `dataproviderthreadcount` and listener configuration.\n\nFailsafe vs Surefire: Failsafe (integration-test phase) lets `post-integration-test` teardown run, such as stopping Docker containers, before `verify` fails the build. It's the right choice for environment-dependent suites.\n\nExit codes matter: a pipeline that's always green regardless of test outcomes is a classic audit finding.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-06:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "TestNG vs JUnit 5 for automation",
+   "section": "testng",
+   "topic_tags": [
+    "TestNG vs JUnit 5 for automation"
+   ],
+   "question": "A new team asks whether to use TestNG or JUnit 5 for their Selenium and API framework. Compare the two honestly and give a recommendation.",
+   "interview_answer": "TestNG strengths: built-in suite XML, groups, dependencies, parallel modes, DataProvider and Factory, and a rich listener model. Very common in Selenium ecosystems and tutorials.\n\nJUnit 5 strengths: a modern extension model (`@ExtendWith`, ParameterResolver for injecting the driver), tags as the equivalent of groups, powerful `@ParameterizedTest` sources (`@CsvSource`, `@MethodSource`), `@Nested` tests, dynamic tests, configurable parallel execution (junit-platform.properties). Also the default for Spring and most developer teams, and it integrates naturally with the JUnit Platform (Cucumber, ArchUnit).\n\nMy recommendation: if developers and QA share the codebase, or it's a Spring shop, JUnit 5, for a single toolchain and easier developer contribution. For an existing large TestNG suite or a team with deep TestNG expertise, staying with TestNG is fine. Both handle parallel Selenium well, so framework design matters far more than the runner.",
+   "explanation": "Mapping between them:\n- groups ↔ `@Tag`\n- DataProvider ↔ `@MethodSource`\n- `@BeforeMethod` ↔ `@BeforeEach`\n- listeners ↔ extensions (`TestWatcher`, `AfterTestExecutionCallback`)\n- suite XML ↔ `@Suite` (junit-platform-suite) or Maven/Gradle filters\n\nMigration: run both engines on the JUnit Platform temporarily (the testng-engine exists), and migrate incrementally.\n\nLead framing: decide on criteria (team skills, integration, reporting, parallel needs), not on habit.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-06:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Splitting a 4-hour suite across CI agents",
+   "section": "testng",
+   "topic_tags": [
+    "Splitting a 4-hour suite across CI agents"
+   ],
+   "question": "Your TestNG regression takes 4 hours on one Jenkins agent with 8 threads. The release process needs results in under 45 minutes. Walk through your plan.",
+   "interview_answer": "1. Measure first: per-test durations from the Surefire XML, the slowest classes, setup overhead, waits (Thread.sleep audit) and grid queue times.\n2. Quick wins: replace sleeps with explicit waits, set up data via the API instead of the UI, reuse login sessions through cookies or storage injection, cut duplicate coverage, and move checks to the API level.\n3. Shard horizontally: split the tests into N shards balanced by historical duration (not by count), with each Jenkins parallel stage running `-Dsuite=shard-k` or a test list generated by a script, on its own agent, against a scalable grid (Selenium Grid on Kubernetes, or a cloud service).\n4. Tier the suite: a critical-path subset of about 15 minutes gates the deploy, and the long tail runs asynchronously or nightly.\n5. Merge the results: archive the allure-results from all shards and generate one report.\n6. Track the duration trend and set a budget so it doesn't creep back.",
+   "explanation": "Duration-balanced sharding: a greedy bin-packing algorithm (sort by duration descending, assign each test to the least-loaded shard) gets within a few percent of optimal.\n\nInfrastructure: grid capacity must scale with the shards × threads; otherwise sharding just moves the queue.\n\nTypical outcome: 4h, then about 2h20 from the quick wins, then about 35 minutes with 4 shards × 8 threads. Quote real numbers if you've done it.\n\nNote the risks: shared test data across shards (use unique data per test), and environment capacity, since the QA environment must handle the increased concurrent load.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-06:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "testFailureIgnore and a green pipeline",
+   "section": "testng",
+   "topic_tags": [
+    "testFailureIgnore and a green pipeline"
+   ],
+   "question": "A Jenkins pipeline runs `mvn test -Dmaven.test.failure.ignore=true` and publishes JUnit results. The stage shows green, while the console shows 12 failed tests. Who's right, and what should the configuration be?",
+   "interview_answer": "Both are \"right\" in their own way: Maven exited 0 because failures were ignored, so the shell step passed. Whether Jenkins flags it depends on the `junit` step. By default, the JUnit plugin marks the build UNSTABLE (yellow) when there are test failures. If the stage still shows green, the results probably weren't published (wrong path), or the build was later forced to SUCCESS, or `skipMarkingBuildUnstable` is set.\n\nProper setup: ignore failures in Maven only so that reports always publish, then `junit 'target/surefire-reports/*.xml'` (which marks UNSTABLE), and fail deployment gates on UNSTABLE for critical suites. Alternatively, let Maven fail, and publish the reports in a `post { always { ... } }` block.",
+   "explanation": "Jenkins statuses: SUCCESS (green), UNSTABLE (yellow, test failures), FAILURE (red, build or script errors). Promotion or deploy stages should check `currentBuild.currentResult`.\n\nThe `post { always { junit ...; allure ... } }` pattern guarantees publishing even when the test stage fails. That's the cleanest approach, and it doesn't need failure-ignore at all.\n\nLead takeaway: audit pipelines for \"always green\" anti-patterns. Trust in CI depends on red meaning red.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

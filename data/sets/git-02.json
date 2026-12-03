@@ -1,0 +1,125 @@
+{
+ "set_id": "git-02",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 2,
+ "title": "Git - Day 2: Conflicts and collaboration",
+ "label": "Git · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Accidentally committed a secret",
+  "Pull request best practices for automation code",
+  "Resolving merge conflicts",
+  "git revert vs git reset on shared branches"
+ ],
+ "pdf": "pdf/sets/git-02.pdf",
+ "data": "data/sets/git-02.json",
+ "questions": [
+  {
+   "key": "git-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Resolving merge conflicts",
+   "section": "git",
+   "topic_tags": [
+    "Resolving merge conflicts"
+   ],
+   "question": "Walk through resolving a merge conflict in a page object file. What do the conflict markers mean, and how do you avoid frequent conflicts in shared test code?",
+   "interview_answer": "When Git can't auto-merge overlapping changes, it marks the file:\n```\n<<<<<<< HEAD\nprivate final By loginBtn = By.id(\"login\");\n=======\nprivate final By loginBtn = By.cssSelector(\"[data-testid='login-submit']\");\n>>>>>>> feature/testids\n```\nThe part above `=======` is yours (the current branch); below it is the incoming change. Resolve it by editing to the correct final content (understanding both intents, perhaps talking to the other author), remove the markers, run the tests, then `git add` the file and continue (`git commit` for a merge, `git rebase --continue` for a rebase). `git merge --abort` backs out.\n\nTo avoid conflicts: small, frequent PRs; pull or rebase often; avoid giant shared files (a 2,000-line utils class, one central locators file); consistent formatting (an auto-formatter, so whitespace churn doesn't conflict); clear ownership of modules.",
+   "explanation": "Tools: IDE merge tools (IntelliJ's three-way merge), `git mergetool`, and `git checkout --ours/--theirs file` to take one side wholesale.\n\n`git rerere` (\"reuse recorded resolution\") remembers how you resolved a conflict, and reapplies it in repeated rebases.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Pull request best practices for automation code",
+   "section": "git",
+   "topic_tags": [
+    "Pull request best practices for automation code"
+   ],
+   "question": "What makes a good pull request for automation code? What do you put in the PR template?",
+   "interview_answer": "Good PRs:\n- Small and focused (one feature or fix; ideally under 400 changed lines).\n- A clear title and description (what and why, linked Jira ticket).\n- Tests run locally and in CI (with evidence: report link or screenshots).\n- No unrelated refactors mixed in.\n- Self-reviewed before requesting review.\n- Commits with meaningful messages.\n\nThe PR template:\n- A summary and the linked ticket.\n- The type of change (new tests, fix flaky test, framework change).\n- How it was tested (local, parallel, browsers).\n- A checklist: no Thread.sleep, explicit waits, test data independent, tags added, no secrets, docs updated, ran N times for stability.\n- Screenshots or report links.\n- Reviewer notes on the risky areas.",
+   "explanation": "CODEOWNERS automatically requests reviews from framework owners when core files change.\n\nBranch protection: required reviews, required status checks (the CI test job), no direct pushes to main, linear history if desired.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Accidentally committed a secret",
+   "section": "git",
+   "topic_tags": [
+    "Accidentally committed a secret"
+   ],
+   "question": "A team member pushed a commit containing the staging database password and a cloud grid API key to the shared repo, and it was merged to main yesterday. What do you do?",
+   "interview_answer": "1. Treat it as compromised immediately: rotate or revoke the credentials first (change the DB password, regenerate the API key). Removing them from Git doesn't undo the exposure, since clones, forks, CI logs and caches may have copies.\n2. Check for misuse: the access logs for the DB and the grid account since the push.\n3. Remove it from the code: replace it with a secret reference (CI credentials, vault, environment variables), commit the fix.\n4. Purge the history if required by policy (strongly advised for public repos): `git filter-repo --replace-text` (or BFG Repo-Cleaner), force-push the rewritten history with coordination (everyone re-clones), and ask the hosting provider to clear cached views. For GitHub, contact support for cached PR refs.\n5. Prevent recurrence: pre-commit hooks (Gitleaks or detect-secrets), server-side push protection (GitHub secret scanning push protection), CI secret scanning, and education.\n6. Document the incident (blameless).",
+   "explanation": "Order matters: rotation first. History rewriting is secondary, and disruptive.\n\n`git filter-branch` is deprecated in favour of `git filter-repo`, which is faster and safer.\n\nNote for this project: only the public Supabase URL and the publishable key are in the repo (they're designed to be public, protected by RLS); the service-role key and the Gemini key stay server-side as secrets.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "git revert vs git reset on shared branches",
+   "section": "git",
+   "topic_tags": [
+    "git revert vs git reset on shared branches"
+   ],
+   "question": "A bad commit that broke 200 tests was merged to main an hour ago, and others have pulled since. Should you use `git reset --hard HEAD~1` and force-push, or `git revert`? Why?",
+   "interview_answer": "Use `git revert <sha>`: it creates a new commit that undoes the changes, preserving history. Everyone can pull it normally, and it's auditable.\n\n`git reset --hard` plus a force-push rewrites the shared history. Others who pulled the bad commit now have diverged histories, their next push could reintroduce it, it confuses CI, and protected branches typically forbid it anyway.\n\nReverting a merge commit needs `-m 1` (which parent is the mainline). Note: re-merging the same branch later won't bring back the reverted changes unless you revert the revert, which is a classic surprise.",
+   "explanation": "Reset is fine for local, unpushed commits.\n\nCommunication: announce the revert in the team channel with the reason and a link to the CI failures.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

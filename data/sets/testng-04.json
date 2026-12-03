@@ -1,0 +1,127 @@
+{
+ "set_id": "testng-04",
+ "kind": "topic",
+ "topic": "testng",
+ "topic_name": "TestNG",
+ "day": 4,
+ "title": "TestNG - Day 4: Listeners, reporting and flakiness data",
+ "label": "TestNG · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Exceptions thrown inside listeners",
+  "Failure evidence that actually helps triage",
+  "ITestListener vs ISuiteListener vs IReporter",
+  "Pure-Java core"
+ ],
+ "pdf": "pdf/sets/testng-04.pdf",
+ "data": "data/sets/testng-04.json",
+ "questions": [
+  {
+   "key": "testng-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "ITestListener vs ISuiteListener vs IReporter",
+   "section": "testng",
+   "topic_tags": [
+    "ITestListener vs ISuiteListener vs IReporter"
+   ],
+   "question": "Name the main TestNG listener interfaces and give a practical use for each in a Selenium framework. How do you register listeners?",
+   "interview_answer": "- `ITestListener` (onTestStart, onTestSuccess, onTestFailure, onTestSkipped): take a screenshot and capture page source and browser logs on failure; attach them to the Allure or Extent report; log the start and end with the test name.\n- `ISuiteListener` (onStart/onFinish of the suite): initialise and flush the report, run environment health checks, publish summary metrics.\n- `IInvokedMethodListener`: hooks around every invoked method, configuration methods included. Useful for timing, or for detecting configuration failures.\n- `IReporter`: builds custom reports after the run, such as a Slack/Teams summary or JSON for dashboards.\n- `IRetryAnalyzer` and `IAnnotationTransformer`: retry policies and runtime changes to annotations.\n\nRegister them with `@Listeners({...})` on a class, `<listeners>` in testng.xml, or the ServiceLoader file `META-INF/services/org.testng.ITestNGListener` so they apply globally without annotations.",
+   "explanation": "Screenshot-on-failure detail: in `onTestFailure`, get the driver from the ThreadLocal `DriverManager`, not from the test instance. Wrap the capture in try/catch, because a dead browser shouldn't throw from a listener and mask the real failure.\n\nListeners run on the test's thread for test events, so ThreadLocal access works there.\n\nAvoid heavy work in listeners (uploading 50 MB videos synchronously). Do it asynchronously, or after the suite.\n\nPrefer ServiceLoader registration for framework-wide listeners, so test authors can't forget them.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "Pure-Java core: flaky test detector from run history",
+   "section": "testng",
+   "topic_tags": [
+    "Pure-Java core"
+   ],
+   "question": "Your framework stores results per test per build (`testName,buildNo,status` with status PASS/FAIL/SKIP). Write `FlakyDetector.flaky(List<String> rows, int window)` that looks at each test's last `window` builds (by build number, ignoring SKIP) and returns the tests whose results flip between PASS and FAIL at least twice in that window. Sort by flip count descending, then by name. These results feed a quarantine report.",
+   "interview_answer": "Group the rows by test into a TreeMap of buildNo to status, skipping SKIP rows. For each test, take the last `window` entries in build order and count the adjacent status changes. Tests with at least 2 flips are flaky: a single flip is just a break or a fix, while flip-flopping signals nondeterminism. Then sort by flips descending, then by name. Malformed lines are ignored.",
+   "explanation": "Why \"flips\" rather than the failure rate: a test that has failed for 10 builds straight is broken (a real bug or a stale test), not flaky. One that alternates is nondeterministic. Distinguishing the two routes them to the right owner.\n\nProduction versions add a minimum number of runs, weighting of recent builds, and the same commit failing then passing on rerun (the strongest flakiness signal: no code changed but the outcome changed).\n\nTestNG integration: write rows from an `ITestListener` or `IReporter` to a DB or CSV, run the detector nightly, and tag offenders into a `quarantine` group via an `IAnnotationTransformer` reading the list.\n\nComplexity: O(n log n) for the grouping and sorting.",
+   "solution_code": "import java.util.*;\n\npublic class FlakyDetector {\n    public static List<String> flaky(List<String> rows, int window) {\n        // test -> (buildNo -> PASS/FAIL), TreeMap keeps builds in order\n        Map<String, TreeMap<Integer, String>> byTest = new HashMap<>();\n        for (String row : rows) {\n            String[] p = row.split(\",\");\n            if (p.length != 3) continue;                       // ignore malformed lines\n            String test = p[0].trim(), status = p[2].trim();\n            if (!status.equals(\"PASS\") && !status.equals(\"FAIL\")) continue; // SKIP carries no signal\n            int build;\n            try { build = Integer.parseInt(p[1].trim()); } catch (NumberFormatException e) { continue; }\n            byTest.computeIfAbsent(test, k -> new TreeMap<>()).put(build, status);\n        }\n        Map<String, Integer> flips = new HashMap<>();\n        for (Map.Entry<String, TreeMap<Integer, String>> e : byTest.entrySet()) {\n            List<String> statuses = new ArrayList<>(e.getValue().values());\n            List<String> recent = statuses.subList(Math.max(0, statuses.size() - window), statuses.size());\n            int count = 0;\n            for (int i = 1; i < recent.size(); i++) {\n                if (!recent.get(i).equals(recent.get(i - 1))) count++;  // PASS<->FAIL transition\n            }\n            if (count >= 2) flips.put(e.getKey(), count);\n        }\n        List<String> result = new ArrayList<>(flips.keySet());\n        result.sort(Comparator.comparing((String t) -> -flips.get(t)).thenComparing(t -> t));\n        return result;\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": "O(n log n) time, O(n) space.",
+   "sources": [],
+   "test_harness": "import java.util.*;\n\npublic class FlakyHarness {\n    static int fails = 0;\n    static void check(String name, boolean cond) { if (!cond) { fails++; System.out.println(\"FAIL  \" + name); } else System.out.println(\"ok    \" + name); }\n    public static void main(String[] args) {\n        List<String> rows = List.of(\n            \"login,1,PASS\", \"login,2,FAIL\", \"login,3,PASS\", \"login,4,FAIL\", \"login,5,PASS\",\n            \"search,1,PASS\", \"search,2,PASS\", \"search,3,FAIL\", \"search,4,FAIL\", \"search,5,FAIL\",\n            \"cart,1,FAIL\", \"cart,2,PASS\", \"cart,3,SKIP\", \"cart,4,FAIL\", \"cart,5,PASS\",\n            \"pay,3,PASS\", \"pay,1,FAIL\", \"pay,2,PASS\", \"pay,4,FAIL\",\n            \"garbage line\", \"x,notanumber,PASS\");\n        List<String> r = FlakyDetector.flaky(rows, 5);\n        System.out.println(\"window 5 -> \" + r);\n        check(\"login has 4 flips and comes first\", !r.isEmpty() && r.get(0).equals(\"login\"));\n        check(\"cart (SKIP ignored, 3 flips) and pay (3 flips, unordered input) tie, sorted by name\", r.equals(List.of(\"login\", \"cart\", \"pay\")));\n        check(\"consistently broken test is not flaky\", !r.contains(\"search\"));\n        List<String> r2 = FlakyDetector.flaky(rows, 2);\n        check(\"window 2 cannot reach 2 flips\", r2.isEmpty());\n        List<String> r3 = FlakyDetector.flaky(rows, 3);\n        System.out.println(\"window 3 -> \" + r3);\n        check(\"window 3 keeps only the last 3 builds (pay drops to 1 flip)\", r3.equals(List.of(\"cart\", \"login\")));\n        System.out.println(fails == 0 ? \"ALL TESTS PASSED\" : fails + \" TEST(S) FAILED\");\n    }\n}\n",
+   "main_classes": [
+    "FlakyHarness"
+   ],
+   "starter_code": "// Starter skeleton - implement the TODOs, keep the class name and signatures.\n// Click 'Run tests' to compile and run against the hidden harness.\nimport java.util.*;\n\npublic class FlakyDetector {\n    public static List<String> flaky(List<String> rows, int window) {\n        // TODO: your implementation\n        throw new UnsupportedOperationException(\"TODO\");\n    }\n}\n",
+   "runnable": true,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Failure evidence that actually helps triage",
+   "section": "testng",
+   "topic_tags": [
+    "Failure evidence that actually helps triage"
+   ],
+   "question": "Developers complain that automation failure reports are useless: \"Element not found, screenshot attached\". As the lead, what evidence should a failing UI test produce, and how do you implement it in a TestNG framework without slowing every test?",
+   "interview_answer": "Make failures self-explaining:\n1. A screenshot plus the DOM snapshot (page source) at the failure point.\n2. Browser console logs and network failures (BiDi or CDP: failed XHRs, 4xx/5xx responses with URLs).\n3. The step log: business-level steps (Allure `@Step`) showing what the test was doing.\n4. The test data used (user id, order id) and the environment and build version.\n5. A video for UI runs (from the grid, kept only on failure).\n6. The backend correlation id or trace id from the response headers, linking to logs in Kibana or Datadog.\n\nImplementation: capture everything in `ITestListener.onTestFailure`; keep console and network logs streaming into a per-thread buffer that's discarded on pass; attach to Allure; record videos always but upload only for failures. Then auto-classify failure types (assertion vs timeout vs infrastructure) in the report.",
+   "explanation": "Cost control: screenshots and logs only on failure; buffer the logs in memory; upload videos asynchronously; use retention policies.\n\nClassification: map exception types and messages to categories (`TimeoutException` on a spinner means a performance or environment problem; `SessionNotCreatedException` means infrastructure; `AssertionError` means a potential product bug). Allure categories (categories.json) support regex rules.\n\nThe outcome to quote: a lower mean time to triage (for example from 45 to 10 minutes per failure), and developers looking at reports themselves.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Exceptions thrown inside listeners",
+   "section": "testng",
+   "topic_tags": [
+    "Exceptions thrown inside listeners"
+   ],
+   "question": "Your `onTestFailure` listener calls `driver.getScreenshotAs()`, but the browser has already crashed. What happens to the test result and to the remaining tests, and how should listeners be written?",
+   "interview_answer": "An exception thrown from a listener method is generally caught and logged by TestNG. Depending on the version and the listener type, it may be swallowed and printed, it may mark things oddly, or (in `IInvokedMethodListener` before-invocation hooks) it can affect the test outcome. Worst cases: the original failure's details get masked by the listener's stack trace, or subsequent listeners in the chain don't run, so the report misses the attachments.\n\nThe rule: listeners must be defensive. Wrap each capture step separately in try/catch, log a warning (\"screenshot unavailable: session not found\"), never rethrow, and keep capturing the other evidence (logs, test data). Also check the driver's liveness before using it.",
+   "explanation": "Defensive pattern:\n```\ntry { attach(screenshot()); } catch (Exception e) { log.warn(\"Screenshot failed: {}\", e.toString()); }\ntry { attach(pageSource()); } catch (Exception e) { ... }\n```\nEach step is isolated, so one failure doesn't block the others.\n\nAlso avoid listener side effects that depend on order: TestNG doesn't guarantee the order of multiple listeners. If the order matters, use one composite listener.\n\nRemember that config failures raise `onConfigurationFailure` (in `IConfigurationListener`), not `onTestFailure`. A screenshot listener that only implements `ITestListener` misses setup failures.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

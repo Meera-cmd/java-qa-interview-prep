@@ -1,0 +1,125 @@
+{
+ "set_id": "git-01",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 1,
+ "title": "Git - Day 1: Core concepts",
+ "label": "Git · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Branching strategy for test code alongside product code",
+  "Detached HEAD",
+  "Merge vs rebase",
+  "Working tree"
+ ],
+ "pdf": "pdf/sets/git-01.pdf",
+ "data": "data/sets/git-01.json",
+ "questions": [
+  {
+   "key": "git-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Working tree, index and commits",
+   "section": "git",
+   "topic_tags": [
+    "Working tree"
+   ],
+   "question": "Explain Git's working tree, staging area (index) and repository. What do `git add`, `git commit`, `git restore` and `git reset` move between them?",
+   "interview_answer": "- The working tree is the files on disk you edit.\n- The index (staging area) is the snapshot proposed for the next commit.\n- The repository (.git) holds the commits (snapshots), with branches as pointers to commits.\n\nCommands:\n- `git add file` copies the change from the working tree to the index.\n- `git commit` creates a commit from the index and moves the branch pointer.\n- `git restore file` discards working tree changes, restoring from the index. `git restore --staged file` unstages, copying from HEAD to the index and leaving the working tree.\n- `git reset` moves the branch pointer: `--soft` keeps the index and working tree; `--mixed` (default) resets the index; `--hard` resets the index and working tree (it destroys uncommitted changes).",
+   "explanation": "`git status` shows the differences between all three. `git diff` compares the working tree to the index; `git diff --staged` compares the index to HEAD.\n\nOlder equivalents: `git checkout -- file` (restore) and `git reset HEAD file` (unstage). Git 2.23+ introduced `switch` and `restore` to split checkout's responsibilities.\n\nPartial staging: `git add -p` stages hunks selectively, which is useful for clean, focused commits of test code.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Merge vs rebase",
+   "section": "git",
+   "topic_tags": [
+    "Merge vs rebase"
+   ],
+   "question": "Compare `git merge` and `git rebase` for integrating a feature branch with main. What's the golden rule of rebasing?",
+   "interview_answer": "- Merge creates a merge commit joining both histories. It's non-destructive, preserves the exact history and context, but creates a non-linear history with many merge commits (\"merge bubbles\").\n- Rebase replays the feature commits on top of the latest main, rewriting them as new commits (new SHAs). The result is a linear, clean history that's easy to read and bisect, but it rewrites history.\n\nGolden rule: don't rebase commits that others have already based work on (shared or public branches like main or a shared feature branch). Rewriting them forces others into painful reconciliation. Rebasing your own local or feature branch before opening or updating a PR is fine. Force-push it with `--force-with-lease`.",
+   "explanation": "Squash merge (on GitHub or GitLab) combines all the PR commits into one on main. A clean main, but the individual commit detail is lost.\n\nTeam policy matters: pick one (for example rebase plus a fast-forward or squash merge) and document it.\n\n`git pull --rebase` (or `pull.rebase=true`) avoids needless merge commits when syncing local work.\n\n`--force-with-lease` refuses to overwrite remote commits you haven't seen, so it's safer than `--force`.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Branching strategy for test code alongside product code",
+   "section": "git",
+   "topic_tags": [
+    "Branching strategy for test code alongside product code"
+   ],
+   "question": "Your automation tests live in the same repo as the product code (a monorepo), with releases every two weeks and hotfixes in between. Which branching strategy do you recommend for the product and test code, and how do the tests stay in sync with each release?",
+   "interview_answer": "I'd recommend trunk-based development with short-lived feature branches (or GitHub Flow), plus release branches only if needed:\n- Feature branches live for days, not weeks. The PR contains both the product change and its tests (unit, API, UI updates), reviewed together and merged to main when green. Tests and code evolve atomically.\n- Releases: tag main (`v2.14.0`), or cut `release/2.14` for stabilisation if needed. Hotfixes go to main first, then are cherry-picked to the release branch, with tests included.\n- Feature flags decouple deployment from release, so incomplete features merge safely (tests cover both flag states).\n- The test suite version always matches the code version (same commit), and the CI runs the tests from the same SHA that's deployed.\n\nAvoid long-lived develop branches and separate test repos lagging behind the product (GitFlow tends to cause merge pain with frequent releases).",
+   "explanation": "If the tests are in a separate repo: version them alongside the product (tags matching releases), or make the tests backward-compatible and select by feature flags. More coordination overhead, so co-location is generally better for UI and API tests owned by the teams.\n\nDORA research associates trunk-based development with higher delivery performance.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Detached HEAD",
+   "section": "git",
+   "topic_tags": [
+    "Detached HEAD"
+   ],
+   "question": "After `git checkout a1b2c3d` you get a \"detached HEAD\" warning. What does that mean? You commit some test fixes and then switch to main. What happens to your commits, and how do you recover them?",
+   "interview_answer": "Detached HEAD means HEAD points directly to a commit rather than to a branch name. New commits are created, but no branch pointer moves with them.\n\nWhen you switch to main, those commits become unreferenced (\"dangling\"). They still exist, but no branch points to them, and garbage collection eventually removes them (by default after the reflog expiry: 90 days for reachable entries, 30 days for unreachable).\n\nRecovery: find the commit SHA in `git reflog` (it records where HEAD has been), then `git branch rescue-fixes <sha>` (or `git switch -c rescue-fixes <sha>`). Better: create a branch before committing in detached HEAD (`git switch -c fix-branch`).",
+   "explanation": "Detached HEAD happens with: checking out a tag or SHA, during a rebase, during a bisect, and in CI checkouts (Jenkins and GitHub Actions often check out a specific SHA). That's why CI scripts sometimes can't determine \"the current branch\". Use the environment variables instead (`GIT_BRANCH`, `GITHUB_REF_NAME`).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

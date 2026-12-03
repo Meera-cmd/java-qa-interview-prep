@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-07",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 7,
+ "title": "Automation Frameworks & Design Patterns - Day 7: SOLID, Template Method, ROI and loadable pages",
+ "label": "Automation Frameworks & Design Patterns · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Proving automation ROI and framework health",
+  "SOLID in automation frameworks",
+  "Template Method pattern",
+  "Waiting in page-object constructors"
+ ],
+ "pdf": "pdf/sets/frameworks-07.pdf",
+ "data": "data/sets/frameworks-07.json",
+ "questions": [
+  {
+   "key": "frameworks-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "SOLID in automation frameworks",
+   "section": "frameworks",
+   "topic_tags": [
+    "SOLID in automation frameworks"
+   ],
+   "question": "Explain the SOLID principles with one automation-framework example each.",
+   "interview_answer": "- S, Single Responsibility: `DriverFactory` creates drivers, `DriverManager` scopes them per thread, and `ScreenshotService` captures evidence. One reason to change each.\n- O, Open/Closed: add a new browser or cloud vendor by adding a creator class registered in the factory map, without editing existing code.\n- L, Liskov Substitution: any `LoginScreen` implementation (web, Android, iOS) can be used wherever the interface is expected, without the test noticing. An implementation that throws `UnsupportedOperationException` for core methods violates this.\n- I, Interface Segregation: small interfaces (`Clickable`, `Searchable`, `TableReader`) rather than one giant `PageActions` interface that every page must implement.\n- D, Dependency Inversion: tests depend on abstractions (`WebDriver`, `OrderApi`), injected via constructors, not on `new ChromeDriver()` or static globals.",
+   "explanation": "Why interviewers ask: SOLID knowledge distinguishes a framework designer from a script writer. Tie each principle to the maintenance pain it prevents:\n- SRP prevents god classes.\n- OCP prevents risky edits to core code.\n- LSP prevents surprises across platforms.\n- ISP prevents bloated base types.\n- DIP prevents untestable, globally coupled code.\n\nBalance: don't over-abstract a 50-test suite. Apply the principles where change actually happens: browsers, environments, platforms, data sources.\n\nRelated principles: KISS, YAGNI, composition over inheritance, and the Law of Demeter (avoid `page.getHeader().getMenu().getItems().get(2).click()` in tests).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Template Method pattern",
+   "section": "frameworks",
+   "topic_tags": [
+    "Template Method pattern"
+   ],
+   "question": "Describe the Template Method pattern and show where it fits in a test framework, for example for a family of \"export report\" tests.",
+   "interview_answer": "Template Method defines the skeleton of an algorithm in a base class's final method, and lets subclasses override specific steps.\n\nFor export tests, an abstract `ExportTest` has a final `verifyExport()` that does: `navigate()`, `applyFilters()`, `triggerExport()`, then waits for the download, then `parse(file)`, then `assertMatchesUi(parsed)`. CSV, Excel and PDF subclasses override only `parse()` (and maybe `triggerExport()`). The workflow is consistent, and each format implements what differs.\n\nTestNG and JUnit lifecycles are themselves template methods: the runner calls your `@Before`/`@Test`/`@After` hooks in a fixed order.\n\nThe caution: it's inheritance-based, so it can drift toward rigid hierarchies. I use it only for stable, genuinely shared workflows; otherwise I prefer composition, injecting a `Parser` strategy.",
+   "explanation": "Template Method vs Strategy: Template Method varies steps through subclassing, at compile time. Strategy varies a whole algorithm through composition, at runtime. Here, `ExportVerifier(parser)` using a `CsvParser` or `PdfParser` strategy is the composition alternative, and is often more flexible.\n\nHooks: optional steps with default no-op implementations (`beforeExport()`), which subclasses can override.\n\nMake the template method `final` so subclasses can't break the sequence.\n\nInterview example: the Selenium `LoadableComponent.get()` is a template method calling `isLoaded()`, then `load()`, then `isLoaded()` again. It's a nice concrete reference.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Proving automation ROI and framework health",
+   "section": "frameworks",
+   "topic_tags": [
+    "Proving automation ROI and framework health"
+   ],
+   "question": "Your VP asks: \"We've spent two years and three engineers on automation. Is it worth it?\" How do you measure and present the value and health of the automation framework?",
+   "interview_answer": "I'd present outcome metrics, not just test counts:\n1. Speed: regression cycle time before and after (for example 5 days manual to 3 hours automated), release frequency enabled, and PR feedback time.\n2. Quality: escaped defects trend, defects caught by automation per release (tagged in Jira as found-by-automation), and severity of what was caught.\n3. Cost: manual hours saved per release × the number of releases, minus maintenance hours, giving net hours or money. Also the coverage of critical business flows (not raw test count).\n4. Health: pass rate excluding product defects, flakiness rate, mean time to fix broken tests, suite duration trend, and the quarantine size.\n\nI'd show the trends on a dashboard (Grafana or Allure history plus Jira), be candid about the weak spots, and propose the next investments with expected ROI, such as moving 300 UI tests to the API level to cut 40 minutes.",
+   "explanation": "Simple ROI model: savings per run = (manual execution time − automated execution and analysis time) × the tester hourly cost. Annual savings = savings per run × runs per year. Net = savings − (build cost + maintenance cost). Automation usually breaks even after N regression cycles. Show N.\n\nLeading vs lagging indicators: flakiness and suite duration are leading (they predict trust and speed); escaped defects are lagging.\n\nAvoid vanity metrics: \"3,000 automated tests\" means nothing if 400 are flaky and they cover low-risk screens. Map the tests to risk and to business flows (a traceability matrix).\n\nStorytelling: one or two concrete incidents (\"the automated payment regression caught a GST rounding bug before the Diwali sale\") resonate more than charts alone.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Waiting in page-object constructors",
+   "section": "frameworks",
+   "topic_tags": [
+    "Waiting in page-object constructors"
+   ],
+   "question": "Some frameworks put `wait.until(visibilityOfElementLocated(header))` inside every page-object constructor. Others say constructors must do no work. What are the trade-offs, and what does Selenium's `LoadableComponent` offer?",
+   "interview_answer": "Waiting in the constructor gives a fail-fast guarantee: if `new CheckoutPage(driver)` returns, you're really on checkout, so a navigation error surfaces right away with a clear message.\n\nThe downsides: constructors that do I/O are surprising. You can't create a page object to check whether you're on a page, or for a page that loads slowly by design. Every instantiation pays the wait. And exceptions during construction give confusing stack traces.\n\n`LoadableComponent<T>` makes this explicit: implement `load()` (how to get there) and `isLoaded()` (throws an `Error` if not loaded), and call `page.get()`, which checks, loads if needed and re-checks. `SlowLoadableComponent` adds a timeout. Navigation is then explicit and intention-revealing.\n\nMy preference: keep constructors light (store the driver, init the locators), and make navigation methods return pages after calling `waitUntilLoaded()`. Tests that care can call `isAt()` explicitly.",
+   "explanation": "Why \"constructors should do no real work\": they're harder to test and to compose, and they cause side effects at instantiation. That's general OO advice (Miško Hevery's testability guide).\n\nThe page-transition pattern: `public CheckoutPage proceedToCheckout() { click(CHECKOUT); return new CheckoutPage(driver).waitUntilLoaded(); }`. The guarantee lives in the transition that causes the navigation.\n\n`isLoaded` criteria: a URL fragment, a unique heading or test id, and no spinner visible. Avoid checking the title alone, because SPAs often don't update it.\n\nInterview tip: mention `LoadableComponent` by name. Few candidates know it, and it signals a deep understanding of Selenium's support library.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

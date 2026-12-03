@@ -1,0 +1,125 @@
+{
+ "set_id": "lead-04",
+ "kind": "topic",
+ "topic": "lead",
+ "topic_name": "Lead-level Scenarios",
+ "day": 4,
+ "title": "Lead-level Scenarios - Day 4: Technical leadership",
+ "label": "Lead-level Scenarios · Day 4",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Code review standards for test code",
+  "Designing a test platform for 10 teams",
+  "Selenium vs Playwright decision",
+  "Technical debt in the test suite"
+ ],
+ "pdf": "pdf/sets/lead-04.pdf",
+ "data": "data/sets/lead-04.json",
+ "questions": [
+  {
+   "key": "lead-04:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Code review standards for test code",
+   "section": "lead",
+   "topic_tags": [
+    "Code review standards for test code"
+   ],
+   "question": "What do you look for when reviewing automation code PRs? List your checklist.",
+   "interview_answer": "- Correctness: does the test verify the right behaviour, with meaningful assertions? Can it fail (no false positives)?\n- Independence: own data setup, no order dependence, cleanup.\n- Synchronisation: explicit waits, no Thread.sleep, no implicit and explicit wait mixing.\n- Design: page objects or tasks used correctly (no WebDriver calls in tests), no duplication, the right layer (could it be an API test instead?).\n- Readability: clear names, small methods, a business-language test name.\n- Data and secrets: no hard-coded credentials, environment-agnostic configuration.\n- Reliability: run locally several times, in parallel, and in CI.\n- Reporting: steps logged, useful failure messages.\n- Tags: groups or tags applied (smoke or regression).",
+   "explanation": "Automate what you can: static analysis (Sonar, Checkstyle, PMD rules banning Thread.sleep in tests), formatters, a PR template with the checklist.\n\nReviews as mentoring: explain the why, link the guidelines, and praise good patterns.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-04:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Selenium vs Playwright decision",
+   "section": "lead",
+   "topic_tags": [
+    "Selenium vs Playwright decision"
+   ],
+   "question": "A team asks to switch the web automation from Selenium (Java) to Playwright. You're the lead. How do you evaluate and decide?",
+   "interview_answer": "1. Clarify the problem: flakiness? Speed? Missing features (network interception, multi-tab, tracing)? Many Selenium pain points come from framework design, not the tool.\n2. Criteria: language fit (Playwright supports Java, but its ecosystem and community are strongest in TypeScript); browser coverage (Selenium covers real Chrome, Firefox, Safari and Edge, plus grids and cloud vendors; Playwright uses patched browser builds plus Chrome/Edge channels, and WebKit is not real Safari); auto-waiting and tracing in Playwright; skills; existing investment (migration cost); CI and grid infrastructure; reporting integrations.\n3. Proof of concept: automate the same 10–15 representative, historically flaky flows in both, and compare stability, speed, maintainability and developer experience.\n4. Decide with data. Options: keep Selenium and fix the framework; adopt Playwright for new projects only; or migrate incrementally by module, avoiding a big-bang rewrite.",
+   "explanation": "Selenium 4 has closed some gaps: relative locators, the BiDi protocol (network and console events), Selenium Manager for drivers, and CDP access in Chromium.\n\nPlaywright strengths: auto-waiting actionability checks, browser contexts (fast isolation), trace viewer, codegen, network routing, built-in parallelism (in the TS test runner).\n\nInterview point: tool choice is a business decision (cost, risk, skills), and should be backed by a PoC.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-04:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Designing a test platform for 10 teams",
+   "section": "lead",
+   "topic_tags": [
+    "Designing a test platform for 10 teams"
+   ],
+   "question": "Ten product teams each built their own automation framework in different styles. Maintenance is duplicated and the reporting inconsistent. You're asked to unify them. What's your plan?",
+   "interview_answer": "1. Discovery: an inventory of the frameworks, their strengths and the common needs. Engage the team representatives as a working group (a guild).\n2. Define a shared core library, versioned and published to an internal Maven repository: driver management (local, grid or cloud), configuration, API client base, reporting (Allure), test data utilities, logging and evidence capture, and common listeners. Teams keep domain-specific page objects and tests in their own repos.\n3. Standards: a reference project template (archetype), coding guidelines, and CI pipeline templates (Jenkins shared library or GitHub reusable workflows).\n4. Migration: pilot with 2 willing teams, iterate, then roll out with migration guides and office hours. Don't force a big-bang rewrite: adapters let the existing tests use the new core.\n5. Governance: semantic versioning, changelogs, a contribution model (inner source: PRs from the teams, maintainers from the platform team), deprecation policy.\n6. A unified reporting dashboard across teams.",
+   "explanation": "The inner-source model keeps the library alive and owned by its users, not a bottleneck.\n\nSuccess metrics: adoption percentage, time to set up a new project (days to hours), reduced duplicate code, consistent reporting.\n\nRisk: over-centralisation slowing the teams. Keep the core small and stable, with extension points.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-04:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Technical debt in the test suite",
+   "section": "lead",
+   "topic_tags": [
+    "Technical debt in the test suite"
+   ],
+   "question": "Product managers won't allocate time for refactoring the test framework (\"tests don't ship features\"). The debt is causing 20% of the automation effort to go to maintenance. How do you get it prioritised?",
+   "interview_answer": "Translate the debt into business terms:\n1. Quantify: maintenance hours per sprint (20% of 5 SDETs = 1 FTE), flaky failures delaying releases (hours of triage), slow suite duration delaying feedback, defects escaped because tests were disabled.\n2. Propose a targeted plan with ROI: \"Two sprints of refactoring the wait strategy and data setup reduces maintenance from 20% to 8% and the suite time by 40%, paying back within 3 months.\"\n3. Incremental approach: the boy-scout rule (improve as you touch), and 10–15% capacity reserved per sprint for engineering health, agreed with the engineering manager as a standing policy.\n4. Track and show the results after each step, to build trust for further investment.",
+   "explanation": "Make the debt visible: label tech-debt tickets, use a debt register with impact estimates, and use dashboards.\n\nAlly with the engineering leadership: platform health is an engineering responsibility, and most organisations accept a capacity allocation for it (for example a 70/20/10 split between features, debt and innovation).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

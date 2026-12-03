@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-05",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 5,
+ "title": "Jira & Test Management - Day 5: Defect analytics",
+ "label": "Jira & Test Management · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "\"Closed\" bugs reappearing",
+  "Defect ageing and SLA tracking",
+  "Production defect trend analysis for a quarterly review",
+  "Root cause categories for defects"
+ ],
+ "pdf": "pdf/sets/jira-05.pdf",
+ "data": "data/sets/jira-05.json",
+ "questions": [
+  {
+   "key": "jira-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Root cause categories for defects",
+   "section": "jira",
+   "topic_tags": [
+    "Root cause categories for defects"
+   ],
+   "question": "Why should you capture root-cause categories for defects in Jira, and which categories do you use?",
+   "interview_answer": "Why: to understand where defects originate and to drive prevention, not just fixing. They enable root-cause analysis trends and targeted process improvements.\n\nCategories (a custom field, required when resolving bugs):\n- Requirements (missing, ambiguous, changed).\n- Design.\n- Coding logic.\n- Integration or API contract.\n- Configuration or environment.\n- Data (migration, test data).\n- Third-party.\n- UI/UX.\n- Performance.\n- Security.\n- Regression from another change.\n- Test environment only (not a product bug).\n\nPlus \"phase found\" (unit, QA, staging, UAT, production) and \"phase introduced\", to calculate the containment effectiveness per phase.",
+   "explanation": "Analysis example: if 35% of escaped defects are \"Requirements\", invest in three amigos and example mapping. If \"Configuration\" dominates, invest in config validation and environment parity.\n\nOrthogonal Defect Classification (ODC, from IBM) is a formal scheme. Mention it for depth, but keep the categories simple in practice.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Defect ageing and SLA tracking",
+   "section": "jira",
+   "topic_tags": [
+    "Defect ageing and SLA tracking"
+   ],
+   "question": "How do you track defect ageing and fix SLAs in Jira, and what do you do with the information?",
+   "interview_answer": "1. Define the SLAs by severity or priority: for example Blocker fixed within 1 day, Critical within 3 days, Major within the sprint, Minor in the backlog with periodic review.\n2. Track them with Jira Service Management SLAs (if bugs flow through JSM), or with apps (SLA timers), or with JQL: `issuetype = Bug AND priority = Highest AND statusCategory != Done AND created <= -1d` for the breaches; dashboard gadgets (Average Age Chart, Resolution Time); automation rules alerting on breaches.\n3. Use the information: review the breaches in triage; discuss systemic causes in retros (capacity, unclear ownership, environment delays); report the trends to management; adjust the SLAs or staffing.",
+   "explanation": "Measure the time per status (Time in Status apps, or the control chart) to identify where bugs wait: waiting for triage, waiting for a developer, waiting for deployment to QA, waiting for retest. Each wait has a different fix.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Production defect trend analysis for a quarterly review",
+   "section": "jira",
+   "topic_tags": [
+    "Production defect trend analysis for a quarterly review"
+   ],
+   "question": "Prepare a quarterly quality review from Jira data for leadership. What analyses do you include, and what story do you tell?",
+   "interview_answer": "Analyses:\n1. Escaped defects per release, normalised (per 100 stories or per deploy), with the trend over 4–6 quarters.\n2. A severity breakdown, and the critical incidents with their customer impact.\n3. Root-cause distribution of the escaped defects, and the change vs last quarter.\n4. Hot-spot modules or components (Pareto chart).\n5. The detection phase distribution (found in QA vs staging vs production): is containment improving?\n6. Fix turnaround times against the SLAs.\n7. Test automation health (coverage of the critical flows, pass rate, flakiness) correlated with the escapes.\n8. The actions from last quarter and their impact.\n\nThe story: where quality improved and why (for example contract testing cut integration escapes by 40%), where the risk remains (the payments module accounts for 30% of the escapes), and the proposed investments for next quarter with the expected outcomes.",
+   "explanation": "Visualise simply: 5–7 charts, each with a one-line takeaway headline (\"Integration escapes down 40% after Pact rollout\").\n\nTools: Jira plus eazyBI, Power BI, or an export to Python or Sheets for the analysis.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "\"Closed\" bugs reappearing",
+   "section": "jira",
+   "topic_tags": [
+    "\"Closed\" bugs reappearing"
+   ],
+   "question": "Many bugs marked Closed in Jira reappear in production a few releases later. What could be happening, and how do you address it with Jira and process?",
+   "interview_answer": "Possible causes:\n1. Fixes were closed without verification on the right build (QA verified on a developer's environment, or the fix was never merged to the release branch).\n2. No regression test was added, so later changes reintroduce the bug.\n3. The fix was cherry-picked to one branch but not the others.\n4. Workarounds were closed as fixes.\n5. Duplicates were closed without fixing the underlying cause.\n\nAddress:\n- Require the \"Fixed in build/version\" field and verification evidence before closing.\n- Link a regression test (an Xray Test or automation reference) as a requirement for closing Critical and Major bugs.\n- Integrate Jira with Git, so you can see that the fix commit is in the release (the Development panel).\n- Reopen the old issue or link the new one (\"is caused by\" or \"relates to\"), to track the regression frequency.\n- Report the regression rate as a metric.",
+   "explanation": "A \"regression\" label or root-cause category on new bugs, linked to the original, enables trend measurement (\"12% of production bugs are regressions of previously fixed issues\").",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

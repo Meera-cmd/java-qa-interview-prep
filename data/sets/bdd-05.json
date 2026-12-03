@@ -1,0 +1,125 @@
+{
+ "set_id": "bdd-05",
+ "kind": "topic",
+ "topic": "bdd",
+ "topic_name": "BDD & Cucumber",
+ "day": 5,
+ "title": "BDD & Cucumber - Day 5: Domain modelling and Screenplay",
+ "label": "BDD & Cucumber · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "\"Pending\" and undefined steps in CI",
+  "Cucumber in a microservices organisation",
+  "Feature file organisation",
+  "The Screenplay pattern"
+ ],
+ "pdf": "pdf/sets/bdd-05.pdf",
+ "data": "data/sets/bdd-05.json",
+ "questions": [
+  {
+   "key": "bdd-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Feature file organisation",
+   "section": "bdd",
+   "topic_tags": [
+    "Feature file organisation"
+   ],
+   "question": "How do you organise feature files, step definitions and support code in a large Cucumber project?",
+   "interview_answer": "- Features are organised by business capability, not by sprint or by page: `features/payments/refunds.feature`, `features/accounts/registration.feature`.\n- Step definitions are grouped by domain concept (`PaymentSteps`, `AccountSteps`), not one class per feature file, so steps are reused across features.\n- Support layers: domain actions or tasks, then page objects or API clients, then the driver and config.\n- A hooks class, a parameter-type registry, data builders, and a typed scenario context.\n- Runners per suite (or one runner plus tag filters), with configuration in junit-platform.properties.",
+   "explanation": "Naming: feature file names describe capabilities; scenario titles describe the specific behaviour (\"Refund is rejected after 30 days\").\n\nAvoid one step file per feature: it encourages near-duplicate steps per feature author.\n\nIn mono-repos, keep the BDD tests near the service they verify (per service), with shared step libraries packaged as a module when they're needed across services.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "The Screenplay pattern",
+   "section": "bdd",
+   "topic_tags": [
+    "The Screenplay pattern"
+   ],
+   "question": "Explain the Screenplay pattern (Actors, Abilities, Tasks, Interactions, Questions) and how it improves on page objects in BDD frameworks.",
+   "interview_answer": "Screenplay models tests around users and their goals:\n- An Actor (Meera) has Abilities (BrowseTheWeb, CallAnApi), performs Tasks (business-level: `PlaceOrder.of(product)`) composed of Interactions (low-level: `Click.on(BUY_BUTTON)`, `Enter.theValue(...)`), and asks Questions (`TheCartTotal.value()`) to make assertions.\n\nImprovements over page objects:\n1. Better adherence to the Single Responsibility Principle, since small task classes replace giant page classes.\n2. Composition and reuse of tasks across UI and API (the same Task, different Ability).\n3. Steps read like the Gherkin.\n4. Multi-actor scenarios (a buyer and a seller) are natural.\n\nSerenity BDD provides a mature implementation in Java.\n\nTrade-off: more classes and a learning curve. For small suites, page objects plus domain helpers are enough.",
+   "explanation": "Example:\n```\nactor.attemptsTo(Login.as(meera), AddToCart.item(\"Wireless Mouse\"));\nactor.should(seeThat(TheCart.itemCount(), equalTo(1)));\n```\nMapping to Gherkin: Given/When become `attemptsTo(Task)`, and Then becomes `should(seeThat(Question))`.\n\nWhen interviewers ask \"page objects vs Screenplay\", the balanced answer: Screenplay is a natural evolution for large, multi-team, multi-layer frameworks; page objects remain fine for a focused UI suite.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Cucumber in a microservices organisation",
+   "section": "bdd",
+   "topic_tags": [
+    "Cucumber in a microservices organisation"
+   ],
+   "question": "Your company has 30 microservices, each owned by a team. There's a central \"QA automation\" Cucumber repository testing everything end to end through the UI, and it's always broken. How would you restructure BDD and testing across the organisation?",
+   "interview_answer": "1. Shift ownership to the service teams: each service repo contains its own acceptance tests (Cucumber or plain JUnit) at the service API level, run in its PR pipeline against the service with its dependencies stubbed (WireMock or Testcontainers).\n2. Contract testing (Pact) between consumers and providers, replacing many brittle end-to-end tests that existed only to check the integration.\n3. Keep a thin end-to-end layer: around 20–40 critical cross-service journeys in the central repo, run after deploying to a shared environment, owned jointly with a clear rotation.\n4. Shared step libraries and conventions, packaged as an internal library (for authentication, data builders, reporting), so the teams don't reinvent them.\n5. A central QA chapter coaches and defines standards and dashboards, rather than owning all the tests.",
+   "explanation": "Why the central repo fails: no team owns the failures, changes land in the services without updating the tests, environments are unstable, and the feedback is far from the change.\n\nMetrics to show the transformation: PR feedback time, end-to-end suite size and stability, escaped integration defects, and the Pact verification coverage.\n\nLead skill shown: organisational design and influence, not just tooling.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "bdd-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "\"Pending\" and undefined steps in CI",
+   "section": "bdd",
+   "topic_tags": [
+    "\"Pending\" and undefined steps in CI"
+   ],
+   "question": "A pipeline is green, but some scenarios have undefined steps or throw `PendingException`. How does Cucumber treat these by default, and how should CI handle them?",
+   "interview_answer": "Undefined steps are reported as UNDEFINED, with snippets, and pending steps (throwing `io.cucumber.java.PendingException`) as PENDING. Neither is a failure in non-strict mode. Since Cucumber 7, strict mode is the default and can't be turned off, so undefined and pending steps fail the run. Older versions (cucumber-jvm 4–5, with `strict = false`) could pass with them, giving a green build that tests nothing new.\n\nFor CI: ensure strict behaviour (upgrade, or set `strict = true` on old versions). Keep work in progress out of the main run with a `@wip` tag excluded by the filter, rather than relying on pending steps. Use `--dry-run` in a pre-check stage to catch undefined steps fast.",
+   "explanation": "`dry-run` checks that every step has a matching definition without executing anything. It runs in seconds, which makes it ideal as a PR gate for feature-file changes.\n\nReporting: show undefined, pending and skipped scenarios as separate counts. \"Skipped\" usually follows an earlier failing step in the same scenario.\n\nInterview angle: shows awareness of version differences, and of how frameworks can mislead via green builds.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "git-03",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 3,
+ "title": "Git - Day 3: History tools",
+ "label": "Git · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Cherry-pick for hotfixes",
+  "Finding the commit that broke the tests with git bisect",
+  "Interactive rebase for clean commits",
+  "Why is my file still tracked after adding it to .gitignore?"
+ ],
+ "pdf": "pdf/sets/git-03.pdf",
+ "data": "data/sets/git-03.json",
+ "questions": [
+  {
+   "key": "git-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Interactive rebase for clean commits",
+   "section": "git",
+   "topic_tags": [
+    "Interactive rebase for clean commits"
+   ],
+   "question": "How do you use interactive rebase to clean up your commits before opening a PR? Describe the common actions.",
+   "interview_answer": "`git rebase -i HEAD~5` (or `git rebase -i origin/main`) opens a list of commits with actions:\n- `pick`: keep it as is.\n- `reword`: change the message.\n- `edit`: stop to amend the content.\n- `squash`: combine with the previous commit, merging the messages.\n- `fixup`: combine and discard this message.\n- `drop`: remove the commit.\n- Reorder by moving lines.\n\nTypical use: squash the \"fix typo\" and \"wip\" commits into meaningful ones (\"Add checkout page object\", \"Add coupon tests\"), then force-push your feature branch with `--force-with-lease`.\n\nShortcut: `git commit --fixup <sha>` during the work, then `git rebase -i --autosquash` places the fixups automatically.",
+   "explanation": "Only rewrite commits that aren't shared (your own feature branch).\n\nIf something goes wrong: `git rebase --abort` during the rebase, or use `git reflog` to reset to the pre-rebase state afterwards (`git reset --hard HEAD@{n}`).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Cherry-pick for hotfixes",
+   "section": "git",
+   "topic_tags": [
+    "Cherry-pick for hotfixes"
+   ],
+   "question": "A fix for a flaky checkout test was merged to main. The release branch `release/3.2` needs it too. How do you bring it over, and what are the pitfalls of cherry-picking?",
+   "interview_answer": "`git switch release/3.2`, then `git cherry-pick <sha>` (use `-x` to append \"cherry picked from commit ...\" for traceability), resolve any conflicts, run the tests, and push (usually through a PR to the release branch).\n\nPitfalls:\n1. Duplicate commits with different SHAs on the two branches can cause confusing merges later (usually Git handles identical changes, but not always).\n2. Missing dependencies: the fix may rely on earlier commits not present on the release branch, so it compiles on main and fails there.\n3. Forgetting to cherry-pick to all the maintained branches.\n4. Merge commits need `-m 1`.\n\nPreferred flow: fix on main first, then cherry-pick to the release branches (the \"upstream first\" policy), so the fix is never lost in the next release.",
+   "explanation": "For many commits: `git cherry-pick A..B` (a range, excluding A), or `A^..B` including A.\n\nAutomation: bots (backport actions on GitHub) create backport PRs from labels.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Finding the commit that broke the tests with git bisect",
+   "section": "git",
+   "topic_tags": [
+    "Finding the commit that broke the tests with git bisect"
+   ],
+   "question": "The nightly suite was green on Monday and is red on Thursday, with 140 commits in between. A specific API test fails consistently. How do you find the culprit commit efficiently?",
+   "interview_answer": "Use `git bisect`, a binary search through the history:\n1. `git bisect start`, `git bisect bad HEAD`, `git bisect good <monday-sha>`.\n2. Git checks out the midpoint; build and run the failing test, then mark it `git bisect good` or `git bisect bad`. 140 commits take about 8 steps (log2 140).\n3. Automate it: `git bisect run ./ci/run_one_test.sh` (exit 0 = good, 1–127 except 125 = bad, 125 = skip for unbuildable commits). Git finds the first bad commit by itself.\n4. `git bisect reset` when done.\nThen look at the commit diff, inform the author, and revert or fix it. If the test or framework changed in the range too, run a fixed version of the test (keep the script outside the repo, or use a pinned test version).",
+   "explanation": "Make the bisect script deterministic: build, start the dependencies if needed, run just the one test (`mvn -Dtest=OrderApiTest#refund test`), and return its exit code.\n\nFlaky tests break bisect (false goods or bads). Run the test several times per step in the script.\n\n`git log --oneline good..bad -- path/to/module` can narrow the suspects before bisecting.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Why is my file still tracked after adding it to .gitignore?",
+   "section": "git",
+   "topic_tags": [
+    "Why is my file still tracked after adding it to .gitignore?"
+   ],
+   "question": "You added `target/` and `allure-results/` to .gitignore, but `git status` still shows changes in `allure-results/`. Why, and how do you fix it?",
+   "interview_answer": ".gitignore only applies to untracked files. If the files were committed before the ignore rule was added, Git keeps tracking them.\n\nFix: remove them from the index while keeping them on disk: `git rm -r --cached allure-results target`, then commit. From then on, the ignore rules apply. Also check for negation rules (`!pattern`) or a misplaced .gitignore (patterns are relative to the .gitignore's location), and test with `git check-ignore -v path`.",
+   "explanation": "Global ignores (`core.excludesFile`) handle IDE and OS junk (.idea, .DS_Store) per developer. The repo's .gitignore handles project build outputs.\n\nFor test repos: ignore the reports, screenshots, videos, downloaded drivers, local config with secrets (`config.local.properties`), and logs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

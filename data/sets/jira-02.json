@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-02",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 2,
+ "title": "Jira & Test Management - Day 2: Test management in Jira",
+ "label": "Jira & Test Management · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Importing automation results into Xray",
+  "Story points for testing tasks",
+  "Test case repository is a mess",
+  "Xray vs Zephyr concepts"
+ ],
+ "pdf": "pdf/sets/jira-02.pdf",
+ "data": "data/sets/jira-02.json",
+ "questions": [
+  {
+   "key": "jira-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Xray vs Zephyr concepts",
+   "section": "jira",
+   "topic_tags": [
+    "Xray vs Zephyr concepts"
+   ],
+   "question": "Explain the main concepts of test management in Jira with Xray (or Zephyr Scale). How do tests, plans and executions relate to stories and bugs?",
+   "interview_answer": "In Xray (issue-based):\n- Test: a test case (manual steps, Cucumber/Gherkin, or generic for automated tests).\n- Precondition: a reusable setup.\n- Test Set: a grouping.\n- Test Plan: the scope for a release or sprint, with progress tracking.\n- Test Execution: a run of tests in an environment or build, holding the results per test (Test Runs).\n- Tests are linked to requirements (stories) via \"tests\" links, which gives requirement coverage.\n- Defects are linked to the failed test runs and steps.\n\nZephyr Scale (Squad has a different model) uses Test Cases, Test Cycles (executions), and Test Plans, stored in the app rather than as separate Jira issues.\n\nThe traceability chain: Story, then Test, then Execution or Run, then Defect. That's how you answer \"is this story verified for release 4.2?\".",
+   "explanation": "Choice factors: Xray uses Jira issues (JQL-searchable, Jira permissions, but adds many issues); Zephyr Scale keeps the test assets separate with versioning, folders and parameters.\n\nBoth support importing automation results (JUnit, TestNG, Cucumber JSON, Robot) through REST APIs or CI plugins.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Importing automation results into Xray",
+   "section": "jira",
+   "topic_tags": [
+    "Importing automation results into Xray"
+   ],
+   "question": "How do you integrate your TestNG or Cucumber automation results into Xray so that each CI run creates a Test Execution linked to the release and environment?",
+   "interview_answer": "1. Map the automated tests to Xray Test issues: for TestNG/JUnit, the Xray TestNG extension or annotations (`@XrayTest(key = \"SHOP-123\")`), or auto-provisioning by test name. For Cucumber, the scenarios are tagged with Test keys (`@SHOP-123`), or the feature files are imported, so the Tests are generated.\n2. After the test run in CI, upload the results file through Xray's REST API: `POST /api/v2/import/execution/testng` (Cloud) with the results XML, plus query parameters or a multipart JSON for `projectKey`, `testPlanKey`, `fixVersion`, `testEnvironments` (e.g. `staging;chrome`), and the revision (commit SHA).\n3. Xray creates a Test Execution with Test Runs, updates the Test Plan progress and the requirement coverage.\n4. The Jenkins Xray plugin or a curl step in the pipeline does the upload, with the API credentials from Jenkins credentials.",
+   "explanation": "Authentication: Xray Cloud uses client id and secret, exchanged for a token (`/api/v2/authenticate`); Server/DC uses Jira credentials or a personal access token.\n\nEnvironments: Test Environments in Xray allow per-browser or per-environment status in the coverage views (\"passes on Chrome, fails on Firefox\").\n\nTip: include the CI build URL in the Test Execution description for traceability.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Test case repository is a mess",
+   "section": "jira",
+   "topic_tags": [
+    "Test case repository is a mess"
+   ],
+   "question": "Your Jira or Xray repository has 9,000 test cases: duplicates, outdated steps, no structure, and nobody knows which ones are automated. What's your clean-up and governance plan?",
+   "interview_answer": "1. Analyse: export them (Xray's export or the API) to a spreadsheet or script. Identify duplicates (by title similarity), never-executed tests (no runs in 12 months), tests linked to obsolete features, missing components or labels, and the automated vs manual status (a custom field or test type).\n2. Define the target structure: folders by feature area (the Xray test repository or Zephyr folders), required fields (component, priority, automation status, type), naming conventions, and links to requirements.\n3. Clean up in waves by feature area, with the feature owners: archive (don't delete immediately) the obsolete and never-run tests, merge duplicates, update the outdated steps, mark the automated ones and link them to the automation (test keys in the code).\n4. Identify the regression set: tag the curated regression and smoke test sets (Test Sets).\n5. Governance: review new test cases in story refinement or Definition of Done; quarterly reviews; dashboards for the test asset health (cases without runs, without requirements).",
+   "explanation": "Automation status field values: Manual, Automated, To be automated, Not automatable. It enables a clear view of the automation backlog by priority.\n\nDon't aim for perfection on 9,000 cases. Focus on the ones that matter (high-risk areas and the regression set) and archive the rest.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Story points for testing tasks",
+   "section": "jira",
+   "topic_tags": [
+    "Story points for testing tasks"
+   ],
+   "question": "Should testing effort be estimated separately (QA story points or separate testing stories), or included in the development story's points? Why?",
+   "interview_answer": "In Scrum, the recommended approach is to include the testing effort in the story's estimate. The story is \"done\" only when it's tested, so the whole team estimates the total effort (development plus testing plus automation). It encourages a whole-team quality mindset and avoids \"development done, testing in the next sprint\" mini-waterfalls.\n\nSeparate testing stories or QA points cause: stories half-done across sprints, hidden testing debt, and an \"us vs them\" dynamic. However, cross-cutting QA work that isn't part of a single story (regression runs, framework improvements, performance test setup) can legitimately be separate tasks or stories, ideally with capacity allocated.",
+   "explanation": "Sub-tasks for testing activities (write tests, automate, exploratory session) within the story make the QA work visible without separate points.\n\nVelocity reflects the team's throughput of done stories, testing included. That makes testing bottlenecks visible as velocity issues, which is a good thing.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

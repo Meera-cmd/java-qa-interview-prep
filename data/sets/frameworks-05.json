@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-05",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 5,
+ "title": "Automation Frameworks & Design Patterns - Day 5: Reporting, Observer, test data and assertions",
+ "label": "Automation Frameworks & Design Patterns · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Assertions inside page objects",
+  "Observer pattern",
+  "Reporting integration",
+  "Test data management strategy"
+ ],
+ "pdf": "pdf/sets/frameworks-05.pdf",
+ "data": "data/sets/frameworks-05.json",
+ "questions": [
+  {
+   "key": "frameworks-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Reporting integration",
+   "section": "frameworks",
+   "topic_tags": [
+    "Reporting integration"
+   ],
+   "question": "How do you integrate reporting (Allure or Extent) into a Selenium/TestNG framework so every failure has enough evidence to triage without rerunning?",
+   "interview_answer": "I plug reporting in through listeners, not test code. A TestNG `ITestListener` (or the Allure TestNG adapter) hooks `onTestFailure` to attach a screenshot, the page source, browser console logs, the API request and response logs (RestAssured filters such as `AllureRestAssured`), the environment details and the test data used.\n\nAllure's `@Step` annotations on page and flow methods turn the report into a readable step tree, with `@Epic`, `@Feature`, `@Story` and links to Jira issues for traceability. Reports are published in Jenkins (the Allure plugin, with history and trends) and summarised in Slack with a link.\n\nThe goal is that a failure can be triaged from the report alone: what was done, what was expected, what was seen.",
+   "explanation": "Allure specifics:\n- `allure-results` is generated per run and `allure generate` builds the HTML report.\n- Keep the `history` folder between runs for trend charts and flaky detection.\n- Categories (`categories.json`) classify failures, for example product defects vs test defects vs broken infrastructure, by message regex.\n\nExtentReports needs a thread-safe `ExtentTest` per test (ThreadLocal) in parallel runs, and a `flush()` at the end.\n\nGood evidence hygiene: mask secrets in logged requests, limit page-source attachments to failures, and name attachments clearly.\n\nLead angle: the report is a communication tool for developers and managers. Consistent naming, links to commits and tickets, and trends matter as much as raw pass/fail.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Observer pattern: listeners and hooks",
+   "section": "frameworks",
+   "topic_tags": [
+    "Observer pattern"
+   ],
+   "question": "Where does the Observer pattern appear in test frameworks? Give examples from TestNG, Cucumber and Selenium, and one custom use.",
+   "interview_answer": "Observer means subjects publish events and registered observers react, without the subject knowing who's listening.\n- TestNG: `ITestListener`, `ISuiteListener`, `IInvokedMethodListener` and `IRetryAnalyzer` hooks, registered via `@Listeners`, `testng.xml` or ServiceLoader.\n- Cucumber: `ConcurrentEventListener` plugins, receiving `TestCaseStarted`, `TestStepFinished` and similar events, used by reporting plugins.\n- Selenium: `WebDriverListener` with the `EventFiringDecorator`.\n\nA custom example: an event bus in the framework where an `OrderCreated` event from an API helper notifies a cleanup registry, which deletes the order after the test. A Slack notifier observes suite completion.\n\nThe benefit is that cross-cutting behaviour is added without modifying tests: loose coupling.",
+   "explanation": "Design notes:\n- Keep observers fast and side-effect-safe, because a slow listener slows every test, and an exception in a listener can break the run. Catch and log inside listeners.\n- In parallel runs listeners are called from multiple threads, so use thread-safe state (ConcurrentHashMap, ThreadLocal).\n- Listener ordering isn't guaranteed across frameworks. Don't depend on it.\n\nRegistering globally: `META-INF/services/org.testng.ITestNGListener` auto-registers listeners for every suite, which is useful in a shared framework library.\n\nA cleanup registry pattern: each creation registers a cleanup lambda in a per-test stack, and an `@AfterMethod` listener pops and executes them in reverse order (LIFO), mirroring try-with-resources semantics.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Test data management strategy",
+   "section": "frameworks",
+   "topic_tags": [
+    "Test data management strategy"
+   ],
+   "question": "Tests fail randomly because they share pre-created users and orders in a shared QA environment, and other teams also modify that data. Design a test-data strategy for 3,000 UI and API tests that run in parallel.",
+   "interview_answer": "Principle: each test owns its data, creates it, and cleans it up.\n1. Creation: via APIs, or direct DB inserts for heavy fixtures, through builders with unique identifiers (run id + UUID). Never through UI clicks in setup.\n2. Isolation: dedicated tenants, accounts or namespaces per test run where the product supports it, and tagging all generated data with the run id.\n3. Reference data (countries, products, tax rules) is immutable and seeded by versioned scripts as part of the environment provisioning.\n4. Cleanup: a per-test cleanup registry, plus a nightly sweeper job that deletes anything tagged as test data and older than 24 h, for crashed runs.\n5. Sensitive data: synthetic data with Faker, never production PII. Masked production subsets only when legally approved.\n6. Third parties (payments, SMS, email): sandboxes or service virtualisation (WireMock), so tests are deterministic.",
+   "explanation": "Patterns:\n- Test Data Builders and Object Mothers for creation.\n- Data pools for scarce resources (licensed accounts, real phone numbers), with checkout and return semantics and locking.\n- Snapshot/restore of databases in containers (Testcontainers, DB snapshots) for integration suites, where you control the environment.\n\nData dependencies: avoid tests that rely on data created by other tests (order coupling). If a flow is long, use API \"fast-forward\" methods to reach the state you need.\n\nObservability: log the created entity ids in the report so failures can be investigated in the backend.\n\nGovernance: document who owns the shared environments, which data is reserved, and the cleanup SLA. Coordinate with the other teams. Shared environments are a socio-technical problem as much as a technical one.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Assertions inside page objects",
+   "section": "frameworks",
+   "topic_tags": [
+    "Assertions inside page objects"
+   ],
+   "question": "Should page objects contain assertions? Your senior developer says \"never\", and a colleague says \"always verify the page loaded\". Who's right?",
+   "interview_answer": "Both have a point. The widely accepted rule (Martin Fowler's PageObject article, the Selenium docs) is that page objects should not contain the test's assertions. Verification belongs in the test, so the page stays reusable across tests with different expectations, including negative ones. A page method that asserts \"order placed successfully\" can't be reused by a test that expects a payment failure.\n\nThe exception is self-checks of the page's own identity or state: an `isLoaded()` method, or a check in the constructor that you're on the right page (URL, title, a key element visible), raising a clear exception. That's a fail-fast guard, not a business assertion.\n\nSo: pages expose state (`getErrorText()`, `getCartCount()`), and tests assert on it.",
+   "explanation": "Benefits of keeping assertions out:\n- Reusable pages for positive and negative paths.\n- One place to read what a test verifies.\n- Clearer failure messages from the test's assertion library (AssertJ), with context.\n\nSelf-check implementations:\n- Selenium's `LoadableComponent<T>` with `load()` and `isLoaded()` throws an `Error` if the page isn't loaded.\n- A constructor wait: `wait.until(urlContains(\"/checkout\"))`.\n- A `waitUntilLoaded()` method called by the navigation methods.\n\nA middle ground some teams use: fluent \"assertion objects\" (`assertThat(cartPage).hasItemCount(3)`) using custom AssertJ assertions. The verification logic is reusable, yet still invoked explicitly from the test.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

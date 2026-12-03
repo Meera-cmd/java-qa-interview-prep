@@ -1,0 +1,125 @@
+{
+ "set_id": "ai-07",
+ "kind": "topic",
+ "topic": "ai",
+ "topic_name": "AI in Automation Testing",
+ "day": 7,
+ "title": "AI in Automation Testing - Day 7: The future of the QA role",
+ "label": "AI in Automation Testing · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "AI pair-testing workflow",
+  "AI-driven evaluation of interview answers",
+  "Model upgrade broke the tests",
+  "Skills a lead automation tester needs in the AI era"
+ ],
+ "pdf": "pdf/sets/ai-07.pdf",
+ "data": "data/sets/ai-07.json",
+ "questions": [
+  {
+   "key": "ai-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Skills a lead automation tester needs in the AI era",
+   "section": "ai",
+   "topic_tags": [
+    "Skills a lead automation tester needs in the AI era"
+   ],
+   "question": "Which skills should a Lead Automation Tester build in 2026 to stay relevant?",
+   "interview_answer": "- Strong engineering fundamentals: Java and/or TypeScript, design patterns, APIs, CI/CD, containers. AI amplifies engineers who understand the code.\n- AI literacy: prompting and context engineering, LLM limitations, evaluating AI output, using AI coding assistants and agents productively.\n- Testing AI systems: evaluation datasets, LLM-as-judge, RAG metrics, red teaming, safety and bias testing.\n- Observability and production quality: monitoring, SLOs, feature flags, chaos engineering.\n- Data skills: SQL, Python for analysis, metrics and dashboards.\n- Leadership: strategy, influence, coaching, communicating risk.\n- Domain expertise: deep understanding of the business (fintech, e-commerce, health).",
+   "explanation": "A portfolio matters: GitHub projects (like this interview prep app with AI evaluation), blog posts, talks.\n\nCertifications to mention: ISTQB CT-AI (Certified Tester AI Testing), and ISTQB CT-GenAI (Testing with Generative AI, launched 2025).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "AI pair-testing workflow",
+   "section": "ai",
+   "topic_tags": [
+    "AI pair-testing workflow"
+   ],
+   "question": "Describe a realistic day-to-day workflow where you, as a lead, use AI as a \"pair tester\" without compromising quality.",
+   "interview_answer": "1. Story analysis: paste the (non-confidential) acceptance criteria into the approved assistant and ask for ambiguities, risks and test ideas by technique. I curate the list in refinement.\n2. Automation: in the IDE, with the framework rules loaded as context, generate a page object or API client skeleton from the DOM or OpenAPI spec; generate the test methods from the curated scenarios; I review, run, refine the assertions, and make sure each test fails when the feature is broken.\n3. Debugging: share the failure logs (redacted) and ask for hypotheses; verify them myself.\n4. Exploratory testing: ask for charters and heuristic prompts for a feature; during sessions, ask it to generate tricky inputs.\n5. Reporting: draft release notes or quality summaries from the data, edited by me.\nThroughout: no secrets or personal data, everything verified, and the team's guidelines followed.",
+   "explanation": "\"Make it fail\" check: temporarily break the condition (change the expected value, or mock the API to return an error) to confirm the test catches it. It prevents meaningless generated assertions.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "AI-driven evaluation of interview answers (this app)",
+   "section": "ai",
+   "topic_tags": [
+    "AI-driven evaluation of interview answers"
+   ],
+   "question": "Explain how you would design an \"Evaluate with AI\" feature for an interview-practice app: a candidate answers questions, and Gemini scores them. Cover the architecture, prompt, security, cost and testing.",
+   "interview_answer": "- Architecture: the static front end calls a serverless function (Supabase Edge Function) with the user's JWT. The function verifies the JWT, loads the attempt and answers under the user's identity, plus the model answers from the question bank, builds the prompt, calls Gemini with a JSON response schema, stores the evaluation (service role, owned by the user, RLS-protected), and returns it.\n- Prompt: role (senior interviewer for a 7–10 year lead automation profile), rubric (correctness, depth, practical experience, communication), per-question reference answers, a required JSON schema (score 0–10, what was good, what was missing, ideal additions; overall rating out of 5, selection probability, topics to improve), low temperature.\n- Security: the API key only lives in the function secrets; RLS isolates the users' data; input size limits; prompt-injection resistance (candidate answers treated as data; schema-enforced output).\n- Cost: a per-user daily cap (count the rows in the last 24 h), a fast model with fallback, truncating very long answers.\n- Testing: unit-test the prompt builder and the parsing; dry-run mode; mock Gemini responses for deterministic tests; a calibration set of answers with human scores; the \"not configured\" path (503) when the key is missing; authorisation tests (user A can't evaluate user B's attempt).",
+   "explanation": "This is exactly how this app's evaluate-interview and generate-interview functions work. You can describe it confidently in interviews as a portfolio project: a static GitHub Pages front end, Supabase Auth and Postgres with RLS, Edge Functions, Gemini structured output, per-user caps.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "ai-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Model upgrade broke the tests",
+   "section": "ai",
+   "topic_tags": [
+    "Model upgrade broke the tests"
+   ],
+   "question": "Your AI feature's tests passed for months. The provider updated the model behind the alias you use, and now 15% of the evaluation cases fail, though users haven't complained. What do you do?",
+   "interview_answer": "1. Don't just loosen the thresholds. Investigate: compare the old and new outputs for the failing cases. Are they genuinely worse (factual errors, format breaks), or different but acceptable (wording changes that strict checks penalise)?\n2. Short term: pin the previous model version if available, to restore stability while assessing.\n3. Fix the tests where they're brittle (exact phrasing checks, so move to semantic or property checks). Fix the prompts where the quality dropped (stronger instructions, examples, schema enforcement).\n4. Re-baseline with human review of a sample, and document the decision.\n5. Process: pin model versions in production; treat model upgrades like dependency upgrades (evaluated in CI before the switch); monitor the provider deprecation schedules.",
+   "explanation": "Users not complaining isn't proof of quality: degradations can be subtle (slightly wrong facts). Check the production sampling and feedback metrics too.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

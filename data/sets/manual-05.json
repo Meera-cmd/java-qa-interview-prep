@@ -1,0 +1,125 @@
+{
+ "set_id": "manual-05",
+ "kind": "topic",
+ "topic": "manual",
+ "topic_name": "Manual Testing",
+ "day": 5,
+ "title": "Manual Testing - Day 5: Specialised testing",
+ "label": "Manual Testing · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Accessibility testing",
+  "Non-functional testing types",
+  "Testing a data migration",
+  "Verification vs validation"
+ ],
+ "pdf": "pdf/sets/manual-05.pdf",
+ "data": "data/sets/manual-05.json",
+ "questions": [
+  {
+   "key": "manual-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Non-functional testing types",
+   "section": "manual",
+   "topic_tags": [
+    "Non-functional testing types"
+   ],
+   "question": "List the key non-functional testing types relevant to a web application, with one example check for each.",
+   "interview_answer": "- Performance: the response time of search under expected load (p95 < 2 s with 500 concurrent users). Load, stress, spike and soak variants.\n- Security: OWASP Top 10 checks (injection, broken access control: can user A view user B's invoice by changing the id?).\n- Usability: task completion for first-time users, clear error messages.\n- Accessibility: WCAG 2.2 AA (keyboard navigation, screen reader labels, contrast).\n- Compatibility: browsers, devices, OS versions, screen sizes.\n- Reliability and recovery: behaviour on a service restart or network loss.\n- Localisation and internationalisation: Indian number formats (1,00,000), Hindi text and RTL support if needed, timezones.\n- Scalability, maintainability, and compliance (data privacy: DPDP Act, GDPR).",
+   "explanation": "Tools: JMeter, Gatling, k6 (performance); OWASP ZAP, Burp (security); axe-core and Lighthouse (accessibility); BrowserStack or Sauce Labs (compatibility).\n\nLead angle: non-functional requirements are often unstated. Ask for measurable targets early (\"fast\" is not testable; \"p95 < 2 s at 500 users\" is).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Accessibility testing",
+   "section": "manual",
+   "topic_tags": [
+    "Accessibility testing"
+   ],
+   "question": "How would you introduce accessibility testing for a web product that has never done it?",
+   "interview_answer": "1. Set the target: WCAG 2.2 level AA (often legally required: the RPwD Act in India, ADA/Section 508 in the US, EN 301 549 in the EU).\n2. Automated scans: axe-core integrated into the Selenium tests (axe-selenium-java) or Lighthouse CI on the key pages. These catch about 30–40% of the issues (missing alt text, contrast, labels, ARIA misuse).\n3. Manual checks: keyboard-only navigation (tab order, visible focus, no traps), screen readers (NVDA, VoiceOver, TalkBack), zoom to 200%, captions, form error announcements.\n4. Shift left: an accessibility checklist in the definition of done, design reviews (colour contrast in Figma), component-library fixes (fixing a button component fixes hundreds of pages).\n5. Track the findings by severity, and fix the blockers first. Train the team.",
+   "explanation": "Common defects: icon-only buttons with no accessible name, custom dropdowns without keyboard support, modals not trapping focus, low-contrast placeholder text, missing form labels, auto-playing media.\n\nAutomation snippet: `Results r = new AxeBuilder().analyze(driver); assertTrue(r.getViolations().isEmpty(), ...)`. Usually gate on the critical violations only at first.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Testing a data migration",
+   "section": "manual",
+   "topic_tags": [
+    "Testing a data migration"
+   ],
+   "question": "The company is migrating 2 million customer records and 10 years of orders from a legacy system to a new platform. How do you test the migration?",
+   "interview_answer": "1. Understand the mapping: field-level source-to-target rules, transformations (date formats, status code mappings, address splitting), and data cleansing rules.\n2. Pre-migration: profile the source data (nulls, duplicates, invalid formats, special characters, legacy encodings) to anticipate failures.\n3. Reconciliation:\n   - Counts per entity and per status.\n   - Financial totals (sum of order amounts and balances per customer).\n   - Checksums or hashes on the key fields.\n   - Automated field-level comparison on samples, and on 100% for critical fields (SQL or Python scripts comparing the source and target extracts).\n4. Business validation: end-to-end flows on the migrated data (a customer logs in, sees order history, returns a migrated order, generates an invoice).\n5. Edge cases: very old records, deleted or merged customers, special characters (names with apostrophes and Unicode), maximum lengths, orphan records.\n6. Non-functional: the migration run time fits the cutover window; rollback tested; incremental or delta migration for changes during cutover.\n7. Mock runs (dress rehearsals) on production-like copies, with the defects fixed before the real cutover, and a sign-off with the business.",
+   "explanation": "Data privacy: use masked production copies in the test environments. Access controls and audit trails.\n\nAutomation: reconciliation scripts are reusable across mock runs. Track the results run over run (errors going down).\n\nLead deliverables: a migration test strategy, the reconciliation report template, go/no-go criteria (for example zero critical mismatches, at most 0.01% non-critical mismatches with an explanation).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Verification vs validation",
+   "section": "manual",
+   "topic_tags": [
+    "Verification vs validation"
+   ],
+   "question": "What's the difference between verification and validation? Give a real example where a product passed verification but failed validation.",
+   "interview_answer": "- Verification: \"Are we building the product right?\" Does it conform to the specification? Reviews, inspections, and tests against the requirements.\n- Validation: \"Are we building the right product?\" Does it meet the user's actual needs in real use? UAT, beta testing, usability studies, production feedback.\n\nExample: a spec said \"export transactions as CSV\". The feature produced a valid CSV exactly per the spec (verification passed), but accountants opened it in Excel, where the long account numbers became scientific notation and leading zeros vanished, and the dates were in US format. Unusable for them (validation failed). A UAT session with real users or real data would have caught it.",
+   "explanation": "Static testing (reviews, walkthroughs, inspections) is verification without executing code, and is cheap to do early.\n\nLead takeaway: involve real users or their proxies (support teams, product) and realistic data early. Validation risk is why we do demos, beta programmes and canary releases.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "manual-01",
+ "kind": "topic",
+ "topic": "manual",
+ "topic_name": "Manual Testing",
+ "day": 1,
+ "title": "Manual Testing - Day 1: Test design techniques",
+ "label": "Manual Testing · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Decision tables and state transitions",
+  "Equivalence partitioning and boundary values",
+  "Testing vs checking",
+  "Testing with no requirements and a deadline"
+ ],
+ "pdf": "pdf/sets/manual-01.pdf",
+ "data": "data/sets/manual-01.json",
+ "questions": [
+  {
+   "key": "manual-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Equivalence partitioning and boundary values",
+   "section": "manual",
+   "topic_tags": [
+    "Equivalence partitioning and boundary values"
+   ],
+   "question": "A field accepts an age between 18 and 60 inclusive. Using equivalence partitioning and boundary value analysis, which test values do you choose and why?",
+   "interview_answer": "Partitions: invalid below (<18), valid (18–60), invalid above (>60), plus invalid types (blank, non-numeric, decimals, negatives) if the field allows typing.\n\nBoundary values (the two-value approach): 17, 18, 60 and 61. The three-value approach adds 19 and 59.\n\nPlus one representative from the middle of the valid partition (say 35), and the type checks: empty, \"abc\", \"18.5\", \"-1\", leading zeros \"018\", spaces, a very large number. That gives about 10 focused tests instead of hundreds, targeting where defects cluster (off-by-one comparisons like `>` vs `>=`).",
+   "explanation": "Why boundaries: developers commonly mistype comparison operators. BVA directly targets that defect class.\n\nThink about where else the rule is enforced: the UI may allow 61 while the API rejects it (or vice versa). Test each layer, because client-side validation can be bypassed.\n\nLead-level addition: derived boundaries such as age computed from a date of birth. Today exactly 18 years ago, one day short, and leap-day birthdays (29 Feb) on non-leap years. Plus the timezone of \"today\".",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Decision tables and state transitions",
+   "section": "manual",
+   "topic_tags": [
+    "Decision tables and state transitions"
+   ],
+   "question": "Explain decision table testing and state transition testing, with an example where each is the right technique.",
+   "interview_answer": "Decision tables suit business rules that combine conditions. For example, loan approval: credit score ≥ 750 (Y/N), income ≥ ₹50k (Y/N), existing default (Y/N), mapped to approve, manual review or reject. List the combinations (2³ = 8 rules), collapse those that don't matter, and test each remaining rule. It guarantees combination coverage and exposes missing rules (\"what if score ≥ 750 but there's a default?\").\n\nState transition testing suits systems whose behaviour depends on history. For example, order states: Created, then Paid, then Shipped, then Delivered, with Cancelled possible from Created or Paid, and Returned from Delivered. Draw the diagram, test every valid transition (0-switch coverage), sequences of transitions (1-switch), and the invalid transitions (cancelling after shipping should be rejected).",
+   "explanation": "Both are black-box, specification-based techniques (ISTQB Foundation).\n\nSpotting gaps is the hidden value: decision tables reveal unspecified combinations, and state diagrams reveal undefined events in certain states. Raise them as questions early.\n\nAutomation link: decision tables map nicely to DataProvider or Scenario Outline rows; state models can drive model-based testing (GraphWalker).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Testing with no requirements and a deadline",
+   "section": "manual",
+   "topic_tags": [
+    "Testing with no requirements and a deadline"
+   ],
+   "question": "You join a project two weeks before release. There's no documentation, the developers are busy, and the product is a B2B invoicing web app. How do you plan and execute testing?",
+   "interview_answer": "1. Build an understanding fast: a 30-minute walkthrough with the product owner or a developer; read the Jira epics, the API docs (Swagger), production analytics and support tickets for the most-used flows; explore the app myself.\n2. Build a risk map: the critical flows (create invoice, tax calculation, PDF/e-invoice generation, payments, user roles) rated by impact × likelihood. Money and compliance (GST rules) rank highest.\n3. Chartered exploratory sessions, time-boxed (60–90 minutes), on the high-risk areas, with notes, bugs and questions logged.\n4. A lightweight test checklist or mind map instead of detailed test cases, reviewed with the PO for sign-off on the scope.\n5. Regression of the critical paths each build, plus quick automated smoke tests if feasible (API checks for the tax calculations).\n6. Daily status: tested, issues, risks, the untested areas made explicit.\n7. A release recommendation based on the residual risk, not test counts.",
+   "explanation": "Oracles without requirements: comparable products, previous versions, legal rules (GST rates, invoice numbering rules), user expectations, internal consistency (totals match line items), and HICCUPPS heuristics (History, Image, Comparable products, Claims, Users' expectations, Product, Purpose, Statutes).\n\nCommunicate the coverage honestly: \"Not tested: multi-currency, bulk import.\" Leads are judged on transparency of risk.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "manual-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Testing vs checking, and 100% coverage",
+   "section": "manual",
+   "topic_tags": [
+    "Testing vs checking"
+   ],
+   "question": "A manager says: \"We have 100% test case pass rate and 100% requirement coverage, so the release is bug-free.\" How do you respond?",
+   "interview_answer": "Respectfully, that's not a safe conclusion:\n1. Testing shows the presence of defects, not their absence (an ISTQB principle).\n2. Requirement coverage measures what we planned to check against the documented requirements. Unstated requirements (performance, security, usability, compatibility, error handling) and ambiguous ones are often uncovered.\n3. A 100% pass rate can mean the tests are too shallow, outdated or confirmatory (the pesticide paradox: repeated tests stop finding new bugs).\n4. Pass rates say nothing about the risk distribution.\n\nI'd present what we tested, how deeply, what's untested, the known open issues with their impact, and the residual risk, so the release decision is informed.",
+   "explanation": "Testing vs checking (Bach and Bolton): checking is confirming known expectations (algorithmic, automatable); testing is evaluating the product through exploration, questioning and learning. Both are needed.\n\nBetter quality signals: escaped defect trends, exploratory session findings, production monitoring after release (error rates), and risk-based coverage.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

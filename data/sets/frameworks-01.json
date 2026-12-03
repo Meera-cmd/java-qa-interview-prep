@@ -1,0 +1,125 @@
+{
+ "set_id": "frameworks-01",
+ "kind": "topic",
+ "topic": "frameworks",
+ "topic_name": "Automation Frameworks & Design Patterns",
+ "day": 1,
+ "title": "Automation Frameworks & Design Patterns - Day 1: Page objects, factories and framework layers",
+ "label": "Automation Frameworks & Design Patterns · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Designing a framework from scratch",
+  "Factory pattern for drivers",
+  "Page Object Model",
+  "Should page methods return void or page objects?"
+ ],
+ "pdf": "pdf/sets/frameworks-01.pdf",
+ "data": "data/sets/frameworks-01.json",
+ "questions": [
+  {
+   "key": "frameworks-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Page Object Model",
+   "section": "frameworks",
+   "topic_tags": [
+    "Page Object Model"
+   ],
+   "question": "What is the Page Object Model? List its benefits, and two common ways teams misuse it.",
+   "interview_answer": "POM models each page or significant component as a class that encapsulates its locators and exposes user-level actions, such as `login(user)` or `searchFor(term)`, instead of exposing raw WebElements. Tests read like business steps, and when the UI changes, I fix the locator in one place.\n\nThe benefits are reuse, readability, lower maintenance and a clean separation of test intent from UI mechanics.\n\nCommon misuse:\n1. \"God pages\" with hundreds of methods and locators. These should be split into component objects (header, filters, grid).\n2. Leaking WebDriver details: returning WebElements, or tests calling `driver.findElement` directly, which defeats the abstraction. Another smell is putting assertions and test logic inside page methods.",
+   "explanation": "Good page objects:\n- `By` locators kept private.\n- Public methods named after user intent.\n- Methods return the next page object when navigation happens (`LoginPage.loginAs(...)` returns `DashboardPage`), which makes flows discoverable.\n- Waits handled inside the methods.\n- No test data hard-coded.\n\nComponent objects: reusable widgets (date picker, table, modal) as their own classes, composed into pages. This scales much better for SPAs where the same component appears on many pages.\n\nWhere assertions go: keep verification in tests, or in dedicated assertion helpers. Page methods can expose state (`getErrorMessage()`, `isLoaded()`) for the tests to assert on. Many teams allow an `isLoaded`-style self-check inside the page.\n\nAlternatives at scale: the Screenplay pattern (actors, tasks, questions) is better for very large suites with many roles.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Factory pattern for drivers",
+   "section": "frameworks",
+   "topic_tags": [
+    "Factory pattern for drivers"
+   ],
+   "question": "How would you apply the Factory pattern to WebDriver creation so the same tests run on local Chrome and Firefox, Selenium Grid and a cloud vendor? What goes in the factory, and what doesn't?",
+   "interview_answer": "A `DriverFactory` with a single method, something like `WebDriver create(RunConfig cfg)`, decides from config (browser, run mode `local`/`grid`/`cloud`, headless, version) which concrete driver to build: `new ChromeDriver(options)`, a `RemoteWebDriver` against the Grid URL, or a RemoteWebDriver with vendor capabilities. Tests and page objects only ever see the `WebDriver` interface.\n\nThe factory contains the options building, timeouts, the window size and the event listeners (decorators). It does not contain test logic, and it doesn't hold on to the driver. Lifecycle and thread-scoping (ThreadLocal or a DI scope) belong to a separate driver manager, which keeps each class focused on one responsibility.",
+   "explanation": "Variants:\n- Simple factory: a `switch (browser)` returning drivers. It's fine for most teams.\n- Factory method / abstract factory: one creator class per platform (`ChromeDriverCreator`, `CloudDriverCreator`) registered in a map. Adding a platform means adding a class (the open/closed principle), and it's easy to unit-test each creator.\n\nConfig-driven: `-Dbrowser=firefox -Drun=grid`, falling back to the config file. Fail fast on unknown values, with a clear message listing the valid options.\n\nSelenium Manager (4.6+) removes the driver-binary setup from the factory for local runs.\n\nTesting the factory: unit-test that the right capabilities are built for each config, without launching browsers, by building `Capabilities` objects and asserting on them. That's a nice point to mention, because frameworks deserve tests too.",
+   "solution_code": "// Display-only sketch\npublic final class DriverFactory {\n    public static WebDriver create(RunConfig c) {\n        MutableCapabilities opts = switch (c.browser()) {\n            case CHROME -> new ChromeOptions().addArguments(c.headless() ? \"--headless=new\" : \"--start-maximized\");\n            case FIREFOX -> new FirefoxOptions();\n            case EDGE -> new EdgeOptions();\n        };\n        WebDriver d = switch (c.mode()) {\n            case LOCAL -> RemoteWebDriver.builder().oneOf(opts).build();        // Selenium Manager resolves drivers\n            case GRID, CLOUD -> new RemoteWebDriver(c.remoteUrl(), opts);\n        };\n        d.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(60));\n        return new EventFiringDecorator<>(new LoggingListener()).decorate(d); // cross-cutting logging\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Designing a framework from scratch",
+   "section": "frameworks",
+   "topic_tags": [
+    "Designing a framework from scratch"
+   ],
+   "question": "You join a company as automation lead. There's no framework, the product has a web UI, REST APIs and a PostgreSQL database, and you have 2 automation engineers and 10 manual testers. Describe the framework architecture you'd build and the order you'd deliver it in.",
+   "interview_answer": "Architecture in layers:\n1. Core: config (env precedence), logging, reporting (Allure), a driver factory and manager, and an HTTP client (RestAssured spec builders).\n2. Domain/services: API clients per service, DB helpers (JDBC/jOOQ, read-mostly), test-data builders and factories.\n3. UI: page and component objects with waits.\n4. Tests: TestNG or JUnit 5 (or Cucumber if the business wants Gherkin), with tags for smoke and regression.\n5. CI: Jenkins pipeline, Docker or Grid, a parallel run, and reports published to Slack.\n\nDelivery order, by value:\n- Weeks 1–3: API smoke tests (fast, stable, high ROI) plus the CI pipeline.\n- Then about 10 critical UI journeys.\n- Then data management and parallelism.\n- Then broader coverage, driven by a risk-based backlog.\nI'd also set coding standards and PR reviews, and write a \"how to add a test\" guide so the manual testers can contribute.",
+   "explanation": "Key decisions to justify:\n- Language: Java, aligned with the developers so you can pair and reuse their DTOs.\n- Runner: TestNG (flexible suites, parallelism, groups) vs JUnit 5 (a modern extension model). Pick one.\n- BDD only if business people will actually read or write the scenarios. Otherwise it's overhead.\n- Test pyramid: most checks at the unit and API level, fewer at UI. Say so explicitly to set expectations.\n\nNon-functional requirements of the framework: tests are independent (each creates its own data), parallel-safe, environment-agnostic, readable, and give fast feedback (PR smoke under 10 minutes). Flaky tests are quarantined with a tracking ticket.\n\nUpskilling: pair the manual testers on writing tests from templates, run code reviews, and offer a weekly clinic. Measure the adoption.\n\nSuccess metrics to report: automated coverage of critical flows, run time, flakiness rate, escaped defects, and time saved per release.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "frameworks-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Should page methods return void or page objects?",
+   "section": "frameworks",
+   "topic_tags": [
+    "Should page methods return void or page objects?"
+   ],
+   "question": "Your team argues about whether `LoginPage.login(user, pass)` should return `void`, `DashboardPage`, or `this`. What's your answer, and how do you handle a login that may succeed or fail?",
+   "interview_answer": "A page method should return the page object of where the user lands. A successful `loginAs(user)` returns `DashboardPage`, and an action that stays on the same page returns `this`, for fluent chaining. That makes navigation explicit, discoverable through IDE autocomplete, and type-checked.\n\nFor branching outcomes, I use separate intention-revealing methods: `loginAs(validUser)` returns `DashboardPage`, and `loginExpectingError(badUser)` returns `LoginPage`, so the test can assert `getError()`. A single method returning a generic `Object`, or guessing the outcome, makes tests ambiguous.\n\n`void` is acceptable for simple actions, but chaining and navigation clarity are lost.",
+   "explanation": "Why not one method with a boolean? `login(user, pass, expectSuccess)` mixes two behaviours and needs runtime checks. Separate methods document the expected behaviour in the test.\n\nReturning new page objects lets the constructor (or an `isLoaded()` check) verify that you really landed where expected, which catches unexpected navigation early, close to the cause.\n\nCaveats:\n- Don't return a page object for every click if it doesn't navigate. Return `this`.\n- In SPAs, \"pages\" are often route states. Component objects plus explicit waits for the route matter more than strict page classes.\n- Generic return types (`<T extends BasePage> T clickNext(Class<T> next)`) work for wizard-like flows where the destination varies by data.\n\nInterview tip: show a short fluent test, `new LoginPage(driver).loginAs(admin).openOrders().filterBy(\"SHIPPED\").firstOrderId()`, and explain that it reads like a user story.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

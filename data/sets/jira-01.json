@@ -1,0 +1,125 @@
+{
+ "set_id": "jira-01",
+ "kind": "topic",
+ "topic": "jira",
+ "topic_name": "Jira & Test Management",
+ "day": 1,
+ "title": "Jira & Test Management - Day 1: Jira fundamentals for QA",
+ "label": "Jira & Test Management · Day 1",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Designing a QA dashboard in Jira",
+  "Essential JQL for QA leads",
+  "Issue types and the defect workflow",
+  "Priority vs severity fields in Jira"
+ ],
+ "pdf": "pdf/sets/jira-01.pdf",
+ "data": "data/sets/jira-01.json",
+ "questions": [
+  {
+   "key": "jira-01:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Issue types and the defect workflow",
+   "section": "jira",
+   "topic_tags": [
+    "Issue types and the defect workflow"
+   ],
+   "question": "Which Jira issue types do QA teams typically use, and what does a good defect workflow look like?",
+   "interview_answer": "Issue types: Epic, Story, Task, Sub-task, Bug. With test management apps you also get Test, Test Set, Test Plan, Test Execution and Precondition (Xray), or Test Case and Test Cycle (Zephyr).\n\nDefect workflow: Open/New, then Triaged (severity and priority set, assigned), then In Progress, then Fixed / Ready for QA (with the fix version and build), then In QA (retest), then Closed/Done. Side transitions: Reopened (fix failed), Rejected / Not a bug / Duplicate / Cannot reproduce (with a mandatory reason), and Deferred (won't fix in this release).\n\nGood workflows have required fields at the transitions (the root-cause category and fix version when moving to Fixed; the resolution when closing), clear ownership per status, and not too many statuses.",
+   "explanation": "Resolution vs status: the status is where it is in the workflow; the resolution (Fixed, Won't Fix, Duplicate, Cannot Reproduce) explains why it's done. Many reports rely on the resolution field being set correctly.\n\nBug vs sub-task bug: bugs found while testing a story in the same sprint are sometimes logged as sub-tasks to keep the story incomplete until fixed, while escaped or production bugs are standalone. Agree a convention.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-01:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Essential JQL for QA leads",
+   "section": "jira",
+   "topic_tags": [
+    "Essential JQL for QA leads"
+   ],
+   "question": "Write JQL queries for: (1) open critical bugs in the current sprint for project SHOP; (2) bugs reopened more than once in the last 30 days; (3) bugs created in production last month, grouped by component; (4) stories in the current release without linked tests.",
+   "interview_answer": "1. `project = SHOP AND issuetype = Bug AND priority in (Highest, High) AND statusCategory != Done AND sprint in openSprints()`\n2. `project = SHOP AND issuetype = Bug AND status changed to Reopened AFTER -30d` (the count of reopen transitions needs a custom field or an app like ScriptRunner: `issueFunction in hasTransition...` style functions; without apps, track it with a \"Reopen count\" field incremented through automation)\n3. `project = SHOP AND issuetype = Bug AND \"Found in\" = Production AND created >= startOfMonth(-1) AND created < startOfMonth() ORDER BY component`, then use a dashboard Pie Chart or Two-Dimensional Filter Statistics gadget by component.\n4. With Xray: `project = SHOP AND issuetype = Story AND fixVersion = \"4.2\" AND issue not in requirementsWithStatusByTestPlan(...)`. More simply with link checks: `issue not in linkedIssues(...)` needs ScriptRunner; Xray offers requirement coverage status fields, such as `\"Requirement Status\" = \"NOTCOVERED\"` (or the coverage JQL functions).",
+   "explanation": "Useful JQL functions: `openSprints()`, `startOfWeek()`, `endOfMonth()`, `currentUser()`, `membersOf(\"qa-team\")`, `updatedBy()`, `issueHistory()`, `WAS`, `CHANGED ... FROM ... TO ... DURING (...)`.\n\nstatusCategory (To Do, In Progress, Done) is robust across different workflows with different status names.\n\nLead tip: save the filters and share them with the team. Dashboards are built on saved filters.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-01:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Designing a QA dashboard in Jira",
+   "section": "jira",
+   "topic_tags": [
+    "Designing a QA dashboard in Jira"
+   ],
+   "question": "Your director wants a Jira dashboard showing release quality at a glance. What gadgets and filters do you set up?",
+   "interview_answer": "Filters (saved, shared):\n- Open bugs for the release by severity.\n- Bugs created vs resolved.\n- Escaped production bugs.\n- Stories in the release with test status (Xray).\n- Blocked tests.\n- Bug ageing (open more than 7 days).\n\nGadgets:\n- Two-Dimensional Filter Statistics: severity × status, for the release.\n- Created vs Resolved chart (30 days): is the bug count converging?\n- Pie chart: open bugs by component (the hot spots).\n- Average age chart or Resolution Time: bug fix turnaround.\n- Filter results: the top 10 blocker or critical bugs with assignee and status.\n- Xray Test Plan board or Test Coverage gadget: requirement coverage (OK, NOK, NOT RUN, UNCOVERED).\n- Sprint burndown or a release burnup (Jira Software) for context.\n\nKeep it to one screen; colour and order by importance; review it in stand-ups and release meetings.",
+   "explanation": "For trends over many releases, export to BI tools (Power BI, Tableau, Looker, eazyBI app) since Jira's native gadgets are limited for historical analysis.\n\nHygiene determines dashboard accuracy: consistent use of severity, components, fix versions and the \"found in environment\" field. Enforce it through required fields and automation rules.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "jira-01:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Priority vs severity fields in Jira",
+   "section": "jira",
+   "topic_tags": [
+    "Priority vs severity fields in Jira"
+   ],
+   "question": "Jira has a built-in Priority field but no Severity field. Your team uses Priority for both. What problems does that cause, and what do you recommend?",
+   "interview_answer": "Problems: you conflate impact with urgency. A crash in a rarely used admin report (high severity, low urgency) and a typo on the launch banner (low severity, high urgency) can't both be represented. Triage discussions become arguments about one number. Metrics like \"critical defects escaped\" become meaningless, because priority is renegotiated by the business. Testers inflate the priority to get attention.\n\nRecommendation: add a custom Severity field (Blocker, Critical, Major, Minor, Trivial) set by QA from defined criteria, and keep Priority (P1–P4) for the product owner or triage to set. Document both with examples, and use both in the dashboards (severity for the quality metrics, priority for the work order).",
+   "explanation": "Jira Cloud allows adding custom select fields per project or issue type. Make Severity required on Bug creation.\n\nAutomation: rules to flag mismatches (Blocker severity with Low priority) for triage review.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

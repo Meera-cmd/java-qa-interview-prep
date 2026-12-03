@@ -1,0 +1,125 @@
+{
+ "set_id": "testng-03",
+ "kind": "topic",
+ "topic": "testng",
+ "topic_name": "TestNG",
+ "day": 3,
+ "title": "TestNG - Day 3: testng.xml, groups and suites",
+ "label": "TestNG · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Cross-browser matrix without XML explosion",
+  "Groups and include/exclude",
+  "Parallel modes in testng.xml",
+  "Same method in included and excluded groups"
+ ],
+ "pdf": "pdf/sets/testng-03.pdf",
+ "data": "data/sets/testng-03.json",
+ "questions": [
+  {
+   "key": "testng-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Groups and include/exclude",
+   "section": "testng",
+   "topic_tags": [
+    "Groups and include/exclude"
+   ],
+   "question": "How do TestNG groups work? Show how you'd run smoke tests on every commit and the full regression nightly from the same codebase.",
+   "interview_answer": "Tag the tests: `@Test(groups = {\"smoke\", \"checkout\"})`. In testng.xml (or through Maven), include or exclude groups:\n```\n<groups><run><include name=\"smoke\"/><exclude name=\"wip\"/></run></groups>\n```\nCI then runs `mvn test -Dgroups=smoke` per commit, and nightly runs the `regression` group, or everything except `quarantine`.\n\nGroup tags I use: test level (smoke, regression), feature area (checkout, search), and special handling (quarantine, destructive, slow). Groups support regexes (`checkout.*`) and meta-groups that group other groups.",
+   "explanation": "Gotchas:\n- Configuration methods (`@BeforeMethod`) only run for included groups if they belong to those groups or have `alwaysRun = true`. Otherwise you get NullPointerExceptions because the setup didn't run. That's the most common groups bug.\n- An exclude wins over an include for a method in both groups.\n- Surefire's `-Dgroups`/`-DexcludedGroups` map onto TestNG groups when you use the TestNG provider.\n\nAlternative: separate suite XMLs per pipeline stage (smoke.xml, regression.xml) selected by a Maven profile, which is clearer for people new to the project.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Parallel modes in testng.xml",
+   "section": "testng",
+   "topic_tags": [
+    "Parallel modes in testng.xml"
+   ],
+   "question": "Explain TestNG's `parallel` options (methods, classes, tests, instances) and `thread-count`. Which do you choose for a Selenium suite, and why?",
+   "interview_answer": "- `parallel=\"methods\"`: any test methods may run concurrently, even within one class. Maximum parallelism; requires fully thread-safe classes.\n- `parallel=\"classes\"`: each class runs on one thread, but different classes run concurrently. Methods within a class are sequential, so class-level fields are safe-ish.\n- `parallel=\"tests\"`: each `<test>` block gets a thread. Useful for cross-browser runs, with one `<test>` per browser.\n- `parallel=\"instances\"`: instances created by `@Factory` run in parallel, with methods of one instance on the same thread.\n`thread-count` is the pool size.\n\nFor Selenium, I'd prefer `methods` with a ThreadLocal driver, created per method, for the best throughput. If the codebase has class-level state that's hard to fix, `classes` is a safer intermediate step. Cross-browser is `tests`, with a browser parameter per test block.",
+   "explanation": "Sizing: `thread-count` should match the grid or cloud concurrency limit. More threads than browser slots just queue up and time out.\n\nOther knobs:\n- `@Test(singleThreaded = true)` at class level forces that class onto one thread.\n- `@Test(threadPoolSize = 5, invocationCount = 50)` gives quick concurrency or load-ish runs of one method.\n- `time-out` on the suite or test kills hung tests.\n\nVerify parallel behaviour by logging thread ids, and by checking that total duration drops roughly in proportion to the thread count.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Cross-browser matrix without XML explosion",
+   "section": "testng",
+   "topic_tags": [
+    "Cross-browser matrix without XML explosion"
+   ],
+   "question": "You need to run the regression on Chrome, Firefox and Edge, across QA and staging, with some tests excluded per browser (Safari-only features, known Firefox issues). The current solution is six copied testng.xml files that keep drifting. How do you redesign it?",
+   "interview_answer": "One suite definition plus external parameters:\n1. A single testng.xml (or none, letting Surefire pick tests by groups) with the browser and environment supplied via system properties: `-Dbrowser=firefox -Denv=staging`.\n2. The CI matrix (Jenkins `matrix` axes or a GitHub Actions matrix) fans out the 3×2 combinations in parallel, each publishing its own report.\n3. Browser-specific exclusions via groups (`@Test(groups = \"not-firefox\")`) translated by an `IMethodInterceptor` or `IAnnotationTransformer` that drops or disables tests based on the active browser. Or skip with a reason, using `throw new SkipException(\"Known FF issue JIRA-123\")` so it's visible.\n4. Generate testng.xml programmatically if needed (the `XmlSuite` API) instead of hand-copying.",
+   "explanation": "Why this works: one source of truth; the matrix lives in CI where it's visible; exclusions are explicit and linked to tickets.\n\nTestNG extension points:\n- `IMethodInterceptor`: reorder or filter the methods before the run.\n- `IAnnotationTransformer`: modify `@Test` attributes at runtime (enabled, retryAnalyzer, invocationCount).\n- `IAlterSuiteListener`: modify the XmlSuite before it runs, for example to inject parameters or set thread-count from the environment.\n\nReporting: tag each result with the browser and environment (Allure parameters, environment.properties) so a merged report remains readable.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Same method in included and excluded groups",
+   "section": "testng",
+   "topic_tags": [
+    "Same method in included and excluded groups"
+   ],
+   "question": "A test method is annotated `@Test(groups = {\"smoke\", \"slow\"})`. testng.xml includes `smoke` and excludes `slow`. Does it run? And what happens to a `@BeforeMethod` with no groups when you run only `smoke`?",
+   "interview_answer": "It doesn't run: in TestNG, exclusion wins when a method belongs to both an included and an excluded group.\n\nAnd the `@BeforeMethod` with no groups won't run when you filter by group, unless it has `alwaysRun = true` or belongs to the `smoke` group. So the tests run without their setup, and you typically see a NullPointerException on the driver or a page object. The standard fix is `@BeforeMethod(alwaysRun = true)` and `@AfterMethod(alwaysRun = true)` in the base test class.",
+   "explanation": "Why exclusion wins: it's the safer default, because excluded groups usually mark \"don't run\" categories like broken, quarantined, destructive or slow.\n\nThe `alwaysRun` semantics differ by annotation:\n- On configuration methods, it means \"run regardless of the group filter\" (and, for `@After*`, regardless of failures).\n- On `@Test` with `dependsOnMethods`, it means \"run even if the dependency failed\".\n\nPractical tip: put `alwaysRun = true` on all base-class configuration methods by convention. It removes a whole class of groups-related bugs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

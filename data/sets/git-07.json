@@ -1,0 +1,125 @@
+{
+ "set_id": "git-07",
+ "kind": "topic",
+ "topic": "git",
+ "topic_name": "Git",
+ "day": 7,
+ "title": "Git - Day 7: Collaboration at scale",
+ "label": "Git · Day 7",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 3,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "Code review etiquette and CODEOWNERS",
+  "Forks vs branches",
+  "Line endings breaking tests",
+  "Recovering from a bad force-push"
+ ],
+ "pdf": "pdf/sets/git-07.pdf",
+ "data": "data/sets/git-07.json",
+ "questions": [
+  {
+   "key": "git-07:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "Forks vs branches",
+   "section": "git",
+   "topic_tags": [
+    "Forks vs branches"
+   ],
+   "question": "When would you use a fork-based workflow vs a shared-repository branch workflow for automation code?",
+   "interview_answer": "- Shared repository with branches: everyone on the team has write access and creates feature branches in the same repo. Simple, and the common choice for internal teams. Protected branches enforce reviews.\n- Forks: each contributor has a personal copy of the repo and opens PRs from the fork to the upstream. Used for open source, or when contributors shouldn't have write access (contractors, other departments contributing to a shared framework under inner-source).\n\nFor an internal QA team, I'd use branches in a shared repo. For a cross-organisation shared framework library, forks or restricted write access with CODEOWNERS reviews.",
+   "explanation": "Security with forks in CI: PRs from forks shouldn't receive secrets automatically (GitHub Actions restricts them by default with `pull_request` vs `pull_request_target`; misusing `pull_request_target` is a known security risk).\n\nKeep forks in sync: `git remote add upstream ...`, then `git fetch upstream` and rebase.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-07:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "theory",
+   "topic": "Code review etiquette and CODEOWNERS",
+   "section": "git",
+   "topic_tags": [
+    "Code review etiquette and CODEOWNERS"
+   ],
+   "question": "How do you set up code ownership and review rules for a framework repo used by many teams, so quality stays high without blocking everyone?",
+   "interview_answer": "- A CODEOWNERS file mapping paths to owners: `/framework/core/ @qa-platform-team`, `/tests/payments/ @payments-qa`, `/ci/ @devops`. The owners are automatically requested and required for changes in their areas.\n- Branch protection: 1–2 approvals, CODEOWNER approval for core paths, status checks required (build, unit tests of the framework, lint), conversation resolution required.\n- Review SLAs (for example a first response within 1 business day), and a rotation for the platform team.\n- Guidelines: what reviewers check (the checklist), tone (kind, specific, suggest rather than command), and approve with minor comments to avoid ping-pong.\n- Lightweight paths for low-risk changes (docs, test data) with fewer approvals.",
+   "explanation": "Measure the review health: time to first review, PR cycle time, the PR size distribution. Large PRs correlate with slow and poor reviews.\n\nPairing or mob reviews for major framework changes accelerate knowledge sharing.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-07:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Recovering from a bad force-push",
+   "section": "git",
+   "topic_tags": [
+    "Recovering from a bad force-push"
+   ],
+   "question": "Someone force-pushed an old local copy to the shared `release/5.0` branch, wiping out 12 commits from others (including test fixes). How do you recover?",
+   "interview_answer": "1. Stop further damage: tell the team not to pull or push to the branch, and temporarily lock it.\n2. Find the lost tip: anyone who fetched recently has the old `origin/release/5.0` in their reflog (`git reflog show origin/release/5.0`) or in the remote-tracking ref. The hosting provider also often shows the previous SHA (GitHub's activity view, the push events API, or GitLab's push audit). CI logs show the SHAs built.\n3. Restore: `git push origin <old-sha>:refs/heads/release/5.0 --force-with-lease=release/5.0:<bad-sha>` (restoring exactly the lost tip), then re-apply any legitimate new commits from the force-pusher on top (cherry-pick).\n4. Verify with the team and CI that all 12 commits are present and the build is green.\n5. Prevent it: protect the release and main branches (no force pushes), use `--force-with-lease` only on personal branches, and educate the team.",
+   "explanation": "Commits are rarely truly lost in Git when there are multiple clones: someone's reflog or the server-side records almost always have them.\n\nBranch protection rules are the real fix: \"Allow force pushes: off\" for shared branches.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "git-07:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "Line endings breaking tests",
+   "section": "git",
+   "topic_tags": [
+    "Line endings breaking tests"
+   ],
+   "question": "A test comparing a downloaded CSV against an expected file passes on Windows developer machines and fails on Linux CI (or vice versa). Git is involved. What's the likely cause, and how do you fix it?",
+   "interview_answer": "Line ending normalisation: with `core.autocrlf=true` on Windows, Git converts LF to CRLF on checkout, so the expected file contains `\\r\\n` locally but `\\n` in Linux CI (or the reverse for files committed with CRLF). The byte-for-byte comparison then fails on one platform.\n\nFix: add `.gitattributes` to control it explicitly (`* text=auto`, `*.csv text eol=lf`, or `-text` for files that must stay byte-exact, like binary fixtures), then renormalise the files (`git add --renormalize .`). Also make the comparison robust (normalise the line endings in the test, or compare parsed content rather than raw bytes).",
+   "explanation": "`.gitattributes` settings in the repo override the individual developers' `core.autocrlf` settings, which makes behaviour consistent across machines.\n\nSimilar issues: file encoding (UTF-8 with a BOM vs without), trailing newlines, and platform-specific path separators in expected outputs.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

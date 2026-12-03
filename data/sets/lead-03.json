@@ -1,0 +1,125 @@
+{
+ "set_id": "lead-03",
+ "kind": "topic",
+ "topic": "lead",
+ "topic_name": "Lead-level Scenarios",
+ "day": 3,
+ "title": "Lead-level Scenarios - Day 3: Delivery and risk",
+ "label": "Lead-level Scenarios · Day 3",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Critical production incident",
+  "Release readiness report",
+  "Testing is the bottleneck",
+  "Unstable test environment"
+ ],
+ "pdf": "pdf/sets/lead-03.pdf",
+ "data": "data/sets/lead-03.json",
+ "questions": [
+  {
+   "key": "lead-03:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "Release readiness report",
+   "section": "lead",
+   "topic_tags": [
+    "Release readiness report"
+   ],
+   "question": "What does a release readiness (quality) report contain, and who's the audience?",
+   "interview_answer": "Audience: the PO, engineering manager, release manager and business stakeholders.\n\nContents:\n1. A summary recommendation: Go, Go with risks, or No-go, in one line.\n2. The scope delivered vs planned.\n3. Test status by risk area: critical flows green/amber/red.\n4. Open defects by severity, with the impact and workaround for each major or above.\n5. Automation results: regression pass rate, flaky or quarantined items.\n6. Non-functional results: performance against the SLAs, security scan findings.\n7. What wasn't tested and why.\n8. Known risks and mitigations (feature flags, monitoring, rollback plan).\n9. Sign-offs needed.\n\nOne page, visual, with drill-down links.",
+   "explanation": "Traffic-light area summaries let busy executives decide in 2 minutes.\n\nInclude the rollback or kill-switch readiness. Release safety isn't only about testing.\n\nAfter release: a short post-release report (incidents, escaped defects, lessons learned).",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-03:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Unstable test environment",
+   "section": "lead",
+   "topic_tags": [
+    "Unstable test environment"
+   ],
+   "question": "Your shared QA environment is down or broken 30% of the time (bad deployments, data corruption, third-party sandbox outages), blocking testing and making automation unreliable. What do you do?",
+   "interview_answer": "1. Quantify it: log the downtime, its causes and the hours lost per week. It makes a business case.\n2. Short term: an environment health check before each suite (fail fast, with a clear \"ENV DOWN\" status instead of 300 red tests), a deployment schedule and ownership, smoke tests after each deploy, an environment status channel.\n3. Data: automated seed and reset scripts; per-test data creation through APIs; no shared mutable accounts.\n4. Third parties: stubs and service virtualisation (WireMock, Mountebank, Hoverfly) for unreliable sandboxes in most test runs; real sandboxes only in a dedicated integration suite.\n5. Long term: infrastructure as code, ephemeral environments per PR or branch (Kubernetes namespaces, Testcontainers for the dependencies), with the platform or DevOps team as partners.",
+   "explanation": "Present the cost to management: \"30% downtime × 8 testers = 2.4 FTE lost; ephemeral environments cost X in cloud spend.\"\n\nService virtualisation also enables testing the error paths (timeouts, 500s) that real sandboxes can't simulate.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-03:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Critical production incident",
+   "section": "lead",
+   "topic_tags": [
+    "Critical production incident"
+   ],
+   "question": "Friday evening, a production incident: customers are being charged twice for orders. As the QA lead, what's your role during and after the incident?",
+   "interview_answer": "During:\n1. Join the incident bridge. Support the incident commander with fast reproduction in staging, analysing logs and data to scope the impact (how many customers, since when, which payment method), and verifying the hotfix or rollback.\n2. Help decide on mitigation: disable the feature through its flag, roll back, or hotfix. Run a targeted regression of payments on the fix, quickly but carefully.\n3. Verify in production after the fix (synthetic transaction checks, monitoring the duplicate rate).\n\nAfter:\n1. A blameless postmortem: the timeline, root cause, and why testing didn't catch it (for example, retries in a new payment client not idempotent; tests didn't simulate timeouts).\n2. Actions: regression tests for the failure mode, an idempotency test suite, chaos or fault-injection tests for timeouts, monitoring alerts on duplicate charges, and contract tests with the gateway.\n3. Follow up on the action items and share the learnings across teams.",
+   "explanation": "Communication: a clear status for the customer support teams (refund handling).\n\nPostmortem template: summary, impact, timeline, root causes (often several), what went well, what went poorly, action items with owners and dates.\n\nA testing lesson to highlight: \"test the unhappy paths of distributed systems\": timeouts, retries, duplicates.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-03:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Testing is the bottleneck",
+   "section": "lead",
+   "topic_tags": [
+    "Testing is the bottleneck"
+   ],
+   "question": "The VP says: \"QA is the bottleneck. Features wait a week for testing.\" Do you agree? How do you respond and act?",
+   "interview_answer": "I'd first check the data: measure the flow (time in each status in Jira: in progress, code review, ready for QA, in QA, done). Often the wait is caused upstream: big batch handoffs at sprint end, unstable builds, missing environments, unclear acceptance criteria, or a high defect rate causing loops.\n\nThen I'd respond with the facts, and act on the true constraints:\n- Smaller stories, testing continuously.\n- Developers own more testing (unit, API, desk checks).\n- Automate the regression (it runs in hours, not days).\n- Ephemeral environments.\n- A WIP limit on \"ready for QA\".\n- Testers pair with developers during development.\n\nThe goal: quality as a whole-team activity, with testing woven in rather than a phase at the end. Measure the cycle time improvement.",
+   "explanation": "Theory of Constraints: improve the true bottleneck. Adding testers to a broken process just moves the queue.\n\nValue-stream mapping exercise: visualise the wait times vs the work times. In many teams, more than 70% of the lead time is waiting.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "set_id": "lead-05",
+ "kind": "topic",
+ "topic": "lead",
+ "topic_name": "Lead-level Scenarios",
+ "day": 5,
+ "title": "Lead-level Scenarios - Day 5: Metrics and continuous improvement",
+ "label": "Lead-level Scenarios · Day 5",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 0,
+  "theory": 0,
+  "scenario": 4,
+  "locator": 0
+ },
+ "topics": [
+  "Bug found right after sign-off",
+  "QA KPIs for a lead",
+  "Quality strategy for a high-growth startup",
+  "Retrospective action that sticks"
+ ],
+ "pdf": "pdf/sets/lead-05.pdf",
+ "data": "data/sets/lead-05.json",
+ "questions": [
+  {
+   "key": "lead-05:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "scenario",
+   "topic": "QA KPIs for a lead",
+   "section": "lead",
+   "topic_tags": [
+    "QA KPIs for a lead"
+   ],
+   "question": "Which KPIs would you use to measure your QA team's effectiveness? Which would you never use?",
+   "interview_answer": "Use (team-level, outcome-focused):\n- Defect leakage (escaped defects per release) and severity.\n- Defect detection effectiveness.\n- Mean time to detect and resolve production issues.\n- Regression cycle time.\n- Automation health (pass rate excluding product defects, flakiness rate).\n- Lead time for changes and change failure rate (DORA).\n- Coverage of critical business flows.\n- Stakeholder satisfaction.\n\nNever use: bugs found per tester, test cases written or executed per person, lines of test code, or the automation percentage as a target. They drive gaming and conflict.",
+   "explanation": "DORA metrics (deployment frequency, lead time, change failure rate, time to restore) connect QA work to delivery performance, which leadership cares about.\n\nBalance speed and quality metrics, so optimising one doesn't hurt the other.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-05:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "scenario",
+   "topic": "Retrospective action that sticks",
+   "section": "lead",
+   "topic_tags": [
+    "Retrospective action that sticks"
+   ],
+   "question": "Your team's retrospectives keep listing the same issues (\"flaky tests\", \"late requirements\") with no change. How do you make continuous improvement actually work?",
+   "interview_answer": "1. Fewer actions: commit to 1–2 improvement actions per retro, specific and measurable, each with an owner and a due date (for example \"Fix the top 5 flaky tests by Friday; Priya owns it\").\n2. Visibility: put the actions on the sprint board as real work with capacity, and review them at the start of the next retro.\n3. Root cause: use 5 Whys or fishbone diagrams for recurring themes, rather than symptoms.\n4. Escalate the systemic issues outside the team's control (late requirements) to the right forum, with data.\n5. Vary the formats to keep engagement (sailboat, 4Ls, timeline) and ensure psychological safety.\n6. Celebrate the improvements you complete.",
+   "explanation": "Kaizen mindset: small, continuous improvements compound.\n\nTrack: the action completion rate, and repeat themes declining over time.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-05:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Quality strategy for a high-growth startup",
+   "section": "lead",
+   "topic_tags": [
+    "Quality strategy for a high-growth startup"
+   ],
+   "question": "A 60-engineer startup releases daily, has no dedicated QA function, and is suffering from customer-facing bugs. You're hired as the first QA lead. What's your strategy for the first 6 months?",
+   "interview_answer": "1. Don't become a manual testing gate. Daily releases need built-in quality.\n2. Months 1–2: map the critical user journeys and incident history. Add production monitoring and alerting (error tracking with Sentry, synthetic checks on the critical flows every 5 minutes). Set up a lightweight bug triage. Quick wins: smoke automation of the top 10 journeys in CI after deploy.\n3. Months 2–4: a test strategy with the engineering leadership. Developers own unit and API tests (definition of done, coverage on changed code); contract tests between services; a thin end-to-end suite; feature flags for safe rollouts; a canary deploy process.\n4. Months 4–6: hire 2–3 SDETs as embedded quality coaches; build the framework and CI templates; run exploratory testing on big launches; set up the quality metrics (escaped defects, change failure rate) reviewed at the engineering all-hands.\n5. Culture: blameless postmortems, quality champions in each team.",
+   "explanation": "Key message: in high-velocity organisations, prevention and fast detection plus recovery (observability, rollback) matter more than gatekeeping.\n\nPrioritise by customer impact: payments and onboarding flows first.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "lead-05:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "scenario",
+   "topic": "Bug found right after sign-off",
+   "section": "lead",
+   "topic_tags": [
+    "Bug found right after sign-off"
+   ],
+   "question": "Hours after you signed off the release, a tester finds a serious bug in production that was in an area you marked \"tested\". Your manager asks what happened. What do you say and do?",
+   "interview_answer": "Own it, without blame or defensiveness:\n1. Immediate: assess the impact with the team and support the mitigation (hotfix, rollback, feature flag).\n2. Transparent communication: \"This escaped our testing. Here's the impact and the fix plan.\" No finger-pointing at the tester or developers.\n3. Analyse why it escaped: the data variation wasn't covered? The environment differed (a config or feature flag)? A late change after testing? A test that existed but was skipped?\n4. Fix the process: add a regression test, close the environment or config gap, enforce a re-test policy for late changes, and update the sign-off checklist.\n5. Share the learnings with the team.",
+   "explanation": "Leadership is about accountability: \"my team\" means taking responsibility publicly and coaching privately.\n\nSign-off isn't a guarantee of zero defects. It's a risk-informed statement. Make that understanding explicit with stakeholders beforehand.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}

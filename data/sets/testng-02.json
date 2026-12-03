@@ -1,0 +1,126 @@
+{
+ "set_id": "testng-02",
+ "kind": "topic",
+ "topic": "testng",
+ "topic_name": "TestNG",
+ "day": 2,
+ "title": "TestNG - Day 2: DataProviders and parameterisation",
+ "label": "TestNG · Day 2",
+ "minutes": 15,
+ "question_count": 4,
+ "tiers": {
+  "easy": 1,
+  "moderate": 1,
+  "difficult": 1,
+  "tricky": 1
+ },
+ "types": {
+  "coding": 1,
+  "theory": 2,
+  "scenario": 1,
+  "locator": 0
+ },
+ "topics": [
+  "@Parameters vs @DataProvider",
+  "DataProvider from a CSV file",
+  "DataProvider returning nothing",
+  "Parallel DataProvider with shared state"
+ ],
+ "pdf": "pdf/sets/testng-02.pdf",
+ "data": "data/sets/testng-02.json",
+ "questions": [
+  {
+   "key": "testng-02:1",
+   "id": 1,
+   "tier": "easy",
+   "type": "theory",
+   "topic": "@Parameters vs @DataProvider",
+   "section": "testng",
+   "topic_tags": [
+    "@Parameters vs @DataProvider"
+   ],
+   "question": "Compare `@Parameters` and `@DataProvider` in TestNG. When do you use each?",
+   "interview_answer": "`@Parameters({\"browser\",\"env\"})` injects values from testng.xml (or from `@Optional` defaults). It's suite-level configuration: the browser, the environment URL, the grid on/off flag. One value per `<test>` block.\n\n`@DataProvider` is a method returning `Object[][]` or `Iterator<Object[]>`. The test runs once per row. It's data-driven testing: many input/expected combinations for the same logic (login variants, boundary values, and so on).\n\nSo the rule is: configuration goes through `@Parameters` or system properties, and test data variation goes through a DataProvider. In CI, I usually override configuration with `-Dbrowser=firefox` rather than editing XML.",
+   "explanation": "DataProvider details:\n- `@DataProvider(name = \"logins\", parallel = true)` runs the rows concurrently (the pool size is `data-provider-thread-count`, default 10).\n- `dataProviderClass = TestData.class` shares providers across classes. The method must then be static.\n- The provider can take a `Method` or `ITestContext` parameter, so one provider serves several tests.\n- Lazy `Iterator<Object[]>` suits large data sets, such as streaming a CSV.\n\nReporting: override `toString()` in the data objects, or use `ITest`, so reports show meaningful row names instead of `[Ljava.lang.Object;@1a2b`.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-02:2",
+   "id": 2,
+   "tier": "moderate",
+   "type": "coding",
+   "topic": "DataProvider from a CSV file",
+   "section": "testng",
+   "topic_tags": [
+    "DataProvider from a CSV file"
+   ],
+   "question": "Write a TestNG DataProvider that reads login test data from a CSV file (`username,password,expectedResult`), skips the header and blank lines, and supports quoted values with commas. Explain your design choices.",
+   "interview_answer": "I'd use a proper CSV parser (OpenCSV or Apache Commons CSV) rather than `split(\",\")`, because quoted fields with commas break naive splitting. I'd map each row to a `LoginCase` record so the tests are type-safe and reports show readable names. I'd return an `Iterator<Object[]>` to keep memory flat for large files, and load the file from the classpath (`src/test/resources`) so it works in CI.",
+   "explanation": "Design choices worth mentioning:\n- Records or POJOs over raw `Object[]` columns: refactor-safe, self-documenting, nicer `toString()`.\n- Classpath resources, not absolute paths, for portability.\n- Fail clearly if the file is missing or malformed (throw an `IllegalStateException` with the file name and line number). A DataProvider that silently returns zero rows leads to \"0 tests ran, build green\".\n- For complex data, JSON or YAML with Jackson beats CSV.\n- Keep secrets (real passwords) out of data files and inject them from the vault or environment.",
+   "solution_code": "// Display-only: TestNG DataProvider backed by Apache Commons CSV\npublic record LoginCase(String username, String password, String expected) {\n    @Override public String toString() { return username + \" -> \" + expected; }\n}\n\npublic class LoginData {\n    @DataProvider(name = \"logins\")\n    public static Iterator<Object[]> logins() throws IOException {\n        InputStream in = LoginData.class.getResourceAsStream(\"/data/logins.csv\");\n        if (in == null) throw new IllegalStateException(\"Missing /data/logins.csv on classpath\");\n        CSVParser parser = CSVFormat.DEFAULT.builder()\n                .setHeader().setSkipHeaderRecord(true)   // first row = column names\n                .setIgnoreEmptyLines(true)\n                .setTrim(true)\n                .build()\n                .parse(new InputStreamReader(in, StandardCharsets.UTF_8));\n        List<Object[]> rows = new ArrayList<>();\n        for (CSVRecord r : parser) {                      // quoted values with commas handled by parser\n            rows.add(new Object[]{ new LoginCase(r.get(\"username\"), r.get(\"password\"), r.get(\"expectedResult\")) });\n        }\n        if (rows.isEmpty()) throw new IllegalStateException(\"logins.csv has no data rows\");\n        return rows.iterator();\n    }\n}\n\npublic class LoginTest extends BaseTest {\n    @Test(dataProvider = \"logins\", dataProviderClass = LoginData.class)\n    public void login(LoginCase c) {\n        String result = loginPage().loginAs(c.username(), c.password()).outcome();\n        assertEquals(result, c.expected(), \"Login outcome for \" + c.username());\n    }\n}\n",
+   "code_lang": "java",
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": [],
+   "run_note": "Display-only: needs a real browser/driver or library that Judge0 does not provide."
+  },
+  {
+   "key": "testng-02:3",
+   "id": 3,
+   "tier": "difficult",
+   "type": "scenario",
+   "topic": "Parallel DataProvider with shared state",
+   "section": "testng",
+   "topic_tags": [
+    "Parallel DataProvider with shared state"
+   ],
+   "question": "A DataProvider with `parallel = true` feeds 200 rows into a test that uses a class-level `WebDriver driver` field initialised in `@BeforeClass`. Results are chaotic: wrong pages, stale elements, random failures. Diagnose and fix it.",
+   "interview_answer": "The cause: with `parallel = true`, the DataProvider rows execute concurrently on multiple threads within the same test-class instance. They all share one `driver` field, and one browser, so the threads navigate over each other.\n\nThe fix:\n1. Use a per-thread driver: a `ThreadLocal<WebDriver>` created in `@BeforeMethod` and quit in `@AfterMethod(alwaysRun = true)`. TestNG runs the before/after method hooks per DataProvider invocation, on that invocation's thread.\n2. Remove every other piece of shared mutable state: page objects in fields, counters, SimpleDateFormat, static test data being mutated.\n3. Tune `data-provider-thread-count` to the grid capacity (200 parallel browsers will choke it).\n4. Make each row's data unique, such as distinct users, so rows don't collide in the backend.",
+   "explanation": "Thread-safety checklist for parallel TestNG:\n- Fields in test classes are shared by all methods and rows of that instance.\n- Statics are shared by everything.\n- Factories create multiple instances; DataProviders do not.\n\nThe `data-provider-thread-count` attribute on the `<suite>` is independent of the suite's `thread-count`. Total concurrency can be their product if both are on, which is a common cause of grid overload.\n\nDebug technique: log `Thread.currentThread().getId()` together with the session id in every step. Mismatches reveal the sharing immediately.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  },
+  {
+   "key": "testng-02:4",
+   "id": 4,
+   "tier": "tricky",
+   "type": "theory",
+   "topic": "DataProvider returning nothing",
+   "section": "testng",
+   "topic_tags": [
+    "DataProvider returning nothing"
+   ],
+   "question": "A data-driven test stops running entirely after someone changes the test data file, and the CI build is still green. How is that possible in TestNG, and how do you guard against it?",
+   "interview_answer": "If a DataProvider returns an empty array or iterator, TestNG simply runs the test zero times. There's no failure and no skip, so the suite stays green with fewer tests. The same happens if a provider filters rows (by environment tag, say) and the filter matches nothing.\n\nGuards:\n1. Make the provider throw when it produces zero rows.\n2. Track the executed test count per build in CI and alert on drops (for example, more than 5% fewer tests than the last baseline).\n3. Validate data files in a pre-test step, such as a schema check.\n4. Review data-file changes like code (CODEOWNERS on the test data).",
+   "explanation": "Related silent failures:\n- An exception thrown inside a DataProvider results in the test being skipped (reported with the cause). It must be visible in the report, and should fail the build if skips are unexpected.\n- Mistyped group names in testng.xml include nothing, and zero tests run.\n- A wrong class name in testng.xml is an error in recent versions, but older setups sometimes just ignore it.\n\nThe lead-level answer is to monitor the suite's own health: executed count, skip count, duration. \"Green\" is meaningful only if the expected tests actually ran.",
+   "solution_code": null,
+   "code_lang": null,
+   "complexity": null,
+   "sources": [],
+   "test_harness": null,
+   "main_classes": [],
+   "starter_code": null,
+   "runnable": false,
+   "jvm_args": []
+  }
+ ]
+}
