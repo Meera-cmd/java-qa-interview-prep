@@ -8,7 +8,19 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const BANK_URL = "https://meera-cmd.github.io/java-qa-interview-prep/data/";
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]; // second is used if the first answers 404
+const DEFAULT_MODELS = [
+  "gemini-3.5-flash-lite", // current replacement for the retired 2.5 Flash on new API keys
+  "gemini-3.8-flash",
+  "gemini-3.1-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-flash-latest",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+];
+const modelsToTry = () => {
+  const preferred = (Deno.env.get("GEMINI_MODEL") || "").trim();
+  return [...new Set([preferred, ...DEFAULT_MODELS].filter(Boolean))];
+};
 const DAILY_CAP = 20;
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -53,26 +65,39 @@ const SCHEMA = {
 };
 
 async function callGemini(apiKey: string, prompt: string) {
-  let lastStatus = 0;
-  for (const model of MODELS) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.2 },
-      }),
-    });
-    lastStatus = res.status;
-    if (res.status === 404) continue; // model not available for this key: try the fallback
-    if (!res.ok) { const t = await res.text(); return { ok: false as const, status: res.status, detail: clip(t, 300) }; }
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-    try { return { ok: true as const, model, result: JSON.parse(text) }; }
-    catch { return { ok: false as const, status: 502, detail: "Gemini returned malformed JSON" }; }
+  let lastStatus = 0, lastDetail = "";
+  const tried: string[] = [];
+  for (const model of modelsToTry()) {
+    for (const withThinking of [true, false]) {
+      const generationConfig: Record<string, unknown> = {
+        responseMimeType: "application/json",
+        responseSchema: SCHEMA,
+        temperature: 0.2,
+      };
+      if (withThinking) generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+      });
+      lastStatus = res.status;
+      tried.push(`${model}${withThinking ? "" : " (no thinkingConfig)"}:${res.status}`);
+      if (res.status === 404) break; // model missing: try the next one
+      if (res.status === 400 && withThinking) { lastDetail = clip(await res.text(), 300); continue; }
+      if (!res.ok) { lastDetail = clip(await res.text(), 300); return { ok: false as const, status: res.status, detail: lastDetail, tried }; }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts
+        ?.filter((p: { thought?: boolean }) => !p.thought)
+        ?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+      try { return { ok: true as const, model, result: JSON.parse(text) }; }
+      catch { return { ok: false as const, status: 502, detail: "Gemini returned malformed JSON", tried }; }
+    }
   }
-  return { ok: false as const, status: lastStatus || 404, detail: "No Gemini model available" };
+  return { ok: false as const, status: lastStatus || 404, detail: lastDetail || "No Gemini model available", tried };
 }
 
 Deno.serve(async (req: Request) => {
@@ -157,7 +182,8 @@ CANDIDATE SELF-MARK: ${a.self_mark ?? "none"}`;
     if (g.status === 429) return json(429, { error: "rate_limited", message: "Gemini's free-tier rate limit was hit. Wait a minute and try again." });
     if (g.status === 400 || g.status === 403) return json(502, { error: "gemini_key_rejected", message: "Gemini rejected the request (check that GEMINI_API_KEY is valid and the Generative Language API is enabled)." });
     if (g.status === 503) return json(503, { error: "gemini_busy", message: "Gemini is overloaded right now. Try again in a minute." });
-    return json(502, { error: "gemini_error", message: `AI evaluation failed (${g.status}). Try again shortly.` });
+    const tried = (g as { tried?: string[] }).tried?.join(", ") || "";
+    return json(502, { error: "gemini_error", message: `AI evaluation failed (${g.status}). Try again shortly.` + (tried ? " Tried: " + tried : "") });
   }
 
   const r = g.result;

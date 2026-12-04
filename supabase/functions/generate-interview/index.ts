@@ -8,7 +8,19 @@
 //  - Returns 503 { error: "not_configured" } when the key is missing, so the app can fall back to the static question bank.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const DEFAULT_MODELS = [
+  "gemini-3.5-flash-lite", // current replacement for the retired 2.5 Flash on new API keys
+  "gemini-3.8-flash",
+  "gemini-3.1-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-flash-latest",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+];
+const modelsToTry = () => {
+  const preferred = (Deno.env.get("GEMINI_MODEL") || "").trim();
+  return [...new Set([preferred, ...DEFAULT_MODELS].filter(Boolean))];
+};
 const DAILY_CAP = 5;
 const MAX_RESUME_CHARS = 15000;
 const SECTIONS = ["java", "selenium", "frameworks", "testng", "bdd", "manual", "lead", "ai", "jenkins", "git", "jira", "docker", "webauto", "api"];
@@ -59,25 +71,38 @@ const SCHEMA = {
 
 async function callGemini(apiKey: string, prompt: string) {
   let lastStatus = 0;
-  for (const model of MODELS) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.6 },
-      }),
-    });
-    lastStatus = res.status;
-    if (res.status === 404) continue;
-    if (!res.ok) { await res.text(); return { ok: false as const, status: res.status }; }
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-    try { return { ok: true as const, model, result: JSON.parse(text) }; }
-    catch { return { ok: false as const, status: 502 }; }
+  const tried: string[] = [];
+  for (const model of modelsToTry()) {
+    for (const withThinking of [true, false]) {
+      const generationConfig: Record<string, unknown> = {
+        responseMimeType: "application/json",
+        responseSchema: SCHEMA,
+        temperature: 0.6,
+      };
+      if (withThinking) generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+      });
+      lastStatus = res.status;
+      tried.push(`${model}${withThinking ? "" : " (no thinkingConfig)"}:${res.status}`);
+      if (res.status === 404) break;
+      if (res.status === 400 && withThinking) { await res.text(); continue; }
+      if (!res.ok) { await res.text(); return { ok: false as const, status: res.status, tried }; }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts
+        ?.filter((p: { thought?: boolean }) => !p.thought)
+        ?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+      try { return { ok: true as const, model, result: JSON.parse(text) }; }
+      catch { return { ok: false as const, status: 502, tried }; }
+    }
   }
-  return { ok: false as const, status: lastStatus || 404 };
+  return { ok: false as const, status: lastStatus || 404, tried };
 }
 
 const TIERS = ["easy", "moderate", "difficult", "tricky"];
@@ -122,7 +147,8 @@ Deno.serve(async (req: Request) => {
     if (g.status === 429) return json(429, { error: "rate_limited", message: "Gemini's rate limit was hit. Wait a minute and try again." });
     if (g.status === 400 || g.status === 403) return json(502, { error: "gemini_key_rejected", message: "Gemini rejected the request (check that GEMINI_API_KEY is valid and the Generative Language API is enabled)." });
     if (g.status === 503) return json(503, { error: "gemini_busy", message: "Gemini is overloaded right now. Try again in a minute." });
-    return json(502, { error: "gemini_error", message: `Interview generation failed (${g.status}). Try again shortly.` });
+    const tried = (g as { tried?: string[] }).tried?.join(", ") || "";
+    return json(502, { error: "gemini_error", message: `Interview generation failed (${g.status}). Try again shortly.` + (tried ? " Tried: " + tried : "") });
   }
 
   const r = g.result ?? {};
